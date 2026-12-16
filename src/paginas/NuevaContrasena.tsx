@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { useAuth } from '../auth/contexto'
-import { BotonPrincipal, Campo, Mensaje, PantallaAcceso } from '../componentes/formulario'
+import { BotonPrincipal, Campo, claseEnlace, Mensaje, PantallaAcceso } from '../componentes/formulario'
 import { PantallaCarga } from '../componentes/PantallaCarga'
 import { supabase } from '../lib/supabase'
 
@@ -32,7 +32,7 @@ export function NuevaContrasena() {
       <PantallaAcceso titulo="Enlace no válido">
         <div className="flex flex-col gap-4">
           <Mensaje tipo="aviso">El enlace venció o ya se usó. Pide uno nuevo.</Mensaje>
-          <Link to="/recuperar" className="text-center text-sm text-teal-700 underline">
+          <Link to="/recuperar" className={claseEnlace}>
             Pedir otro enlace
           </Link>
         </div>
