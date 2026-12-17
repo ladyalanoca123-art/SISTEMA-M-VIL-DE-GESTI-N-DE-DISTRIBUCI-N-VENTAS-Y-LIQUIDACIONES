@@ -14,6 +14,7 @@ import {
   type TablaCatalogo,
 } from './catalogos'
 import { listarDistribuciones, mercaderiaEnPoder, obtenerDistribucion } from './distribuciones'
+import { listarDevoluciones, listarVentas, obtenerDevolucion, obtenerVenta, ventaDeDistribucion } from './ventas'
 
 export const claves = {
   proveedores: ['proveedores'] as const,
@@ -30,6 +31,13 @@ export const claves = {
   distribucion: (id: string) => ['distribuciones', id] as const,
   mercaderia: ['mercaderia'] as const,
   mercaderiaDe: (tiendaId: string) => ['mercaderia', tiendaId] as const,
+  ventas: ['ventas'] as const,
+  ventasDe: (tiendaId?: string) => ['ventas', 'lista', tiendaId ?? 'todas'] as const,
+  venta: (id: string) => ['ventas', id] as const,
+  ventaDeDistribucion: (id: string) => ['ventas', 'distribucion', id] as const,
+  devoluciones: ['devoluciones'] as const,
+  devolucionesDe: (tiendaId?: string) => ['devoluciones', 'lista', tiendaId ?? 'todas'] as const,
+  devolucion: (id: string) => ['devoluciones', id] as const,
 }
 
 export const useProveedores = () => useQuery({ queryKey: claves.proveedores, queryFn: listarProveedores })
@@ -46,6 +54,14 @@ export const useDistribuciones = (tiendaId?: string) =>
 export const useDistribucion = (id: string) => useQuery({ queryKey: claves.distribucion(id), queryFn: () => obtenerDistribucion(id) })
 export const useMercaderiaEnPoder = (tiendaId: string) =>
   useQuery({ queryKey: claves.mercaderiaDe(tiendaId), queryFn: () => mercaderiaEnPoder(tiendaId) })
+
+export const useVentas = (tiendaId?: string) => useQuery({ queryKey: claves.ventasDe(tiendaId), queryFn: () => listarVentas(tiendaId) })
+export const useVenta = (id: string) => useQuery({ queryKey: claves.venta(id), queryFn: () => obtenerVenta(id) })
+export const useVentaDeDistribucion = (id: string) =>
+  useQuery({ queryKey: claves.ventaDeDistribucion(id), queryFn: () => ventaDeDistribucion(id) })
+export const useDevoluciones = (tiendaId?: string) =>
+  useQuery({ queryKey: claves.devolucionesDe(tiendaId), queryFn: () => listarDevoluciones(tiendaId) })
+export const useDevolucion = (id: string) => useQuery({ queryKey: claves.devolucion(id), queryFn: () => obtenerDevolucion(id) })
 
 export function usePrecios(productoId: string) {
   const { usuario } = useAuth()

@@ -14,6 +14,7 @@ interface FilaTienda {
   credito_autorizado: boolean
   credito_autorizado_en: string | null
   credito_motivo: string | null
+  modalidad: 'consignacion' | 'firme' | null
 }
 
 function tienda(id: string, nombre: string, extra: Partial<FilaTienda> = {}): FilaTienda {
@@ -29,6 +30,7 @@ function tienda(id: string, nombre: string, extra: Partial<FilaTienda> = {}): Fi
     credito_autorizado: false,
     credito_autorizado_en: null,
     credito_motivo: null,
+    modalidad: 'consignacion',
     ...extra,
   }
 }
@@ -92,7 +94,9 @@ async function simularCatalogos(page: Page) {
   })
   await page.route('**/rest/v1/productos**', (ruta) => ruta.fulfill({ json: PRODUCTOS }))
   await page.route('**/rest/v1/configuracion**', (ruta) =>
-    ruta.fulfill({ json: esObjeto(ruta) ? { valor: { nombre: 'Mi negocio', moneda: 'Bs' } } : [{ valor: { nombre: 'Mi negocio', moneda: 'Bs' } }] }),
+    ruta.fulfill({
+      json: esObjeto(ruta) ? { valor: { nombre: 'Mi negocio', moneda: 'Bs' } } : [{ valor: { nombre: 'Mi negocio', moneda: 'Bs' } }],
+    }),
   )
   return { tiendas, insertadas }
 }
@@ -131,9 +135,13 @@ test('el administrador registra una tienda con solo su nombre o apodo', async ({
 
   await page.getByLabel('Nombre o apodo').fill('La señora del mercado')
   await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByText('Elige cómo paga esta tienda.')).toBeVisible()
+  expect(insertadas).toHaveLength(0)
+  await page.getByLabel('¿Cómo paga esta tienda?').selectOption('consignacion')
+  await page.getByRole('button', { name: 'Guardar' }).click()
   await expect(page.getByRole('heading', { name: 'La señora del mercado' })).toBeVisible()
   expect(insertadas).toHaveLength(1)
-  expect(insertadas[0]).toMatchObject({ nombre: 'La señora del mercado' })
+  expect(insertadas[0]).toMatchObject({ nombre: 'La señora del mercado', modalidad: 'consignacion' })
 })
 
 test('los productos muestran su precio vigente con la moneda configurada y se buscan por código', async ({ page }) => {

@@ -12,6 +12,12 @@ import { useGuardar } from '../../datos/useGuardar'
 import { formatoCantidad, formatoFecha, formatoImporte, numeroDocumento } from '../../lib/formato'
 import { InsigniaEstado } from '../ventas/comunes'
 
+const TEXTO_MODALIDAD = {
+  consignacion: 'Paga solo lo que vende (consignación)',
+  firme: 'Debe todo lo que se le deja (venta en firme)',
+  sin: 'Sin definir',
+} as const
+
 export function FichaTienda() {
   const { id = '' } = useParams()
   const { usuario } = useAuth()
@@ -29,9 +35,16 @@ export function FichaTienda() {
               {admin && <EnlaceBoton to={`/tiendas/${id}/editar`}>Editar</EnlaceBoton>}
             </div>
             {!tienda.activo && <Mensaje tipo="aviso">Esta tienda está inactiva.</Mensaje>}
+            {tienda.modalidad === null && (
+              <Mensaje tipo="aviso">
+                Falta definir si esta tienda paga solo lo que vende o debe todo lo que se le deja.{' '}
+                {admin ? 'Defínelo en Editar antes de distribuir.' : 'El administrador debe definirlo antes de distribuir.'}
+              </Mensaje>
+            )}
 
             <Tarjeta titulo="Datos">
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                <Dato nombre="Forma de pago" valor={TEXTO_MODALIDAD[tienda.modalidad ?? 'sin']} />
                 <Dato nombre="Responsable" valor={tienda.responsable} />
                 <Dato nombre="Teléfono" valor={tienda.telefono} />
                 <Dato nombre="Dirección" valor={tienda.direccion} />
@@ -47,7 +60,7 @@ export function FichaTienda() {
 
             <PanelCredito tienda={tienda} admin={admin} />
 
-            <MercaderiaEnTienda tiendaId={tienda.id} activa={tienda.activo} />
+            <MercaderiaEnTienda tienda={tienda} />
             <UltimasDistribuciones tiendaId={tienda.id} />
             <p className="text-sm text-slate-500">
               Ventas, devoluciones, pagos y deuda de esta tienda aparecerán aquí desde las Capas 5 y 6.
@@ -126,31 +139,54 @@ function PanelCredito({ tienda, admin }: { tienda: Tienda; admin: boolean }) {
   )
 }
 
-/** Mercadería en poder de la tienda, por producto, calculada desde el kardex (Capa 1, 3.6). */
-function MercaderiaEnTienda({ tiendaId, activa }: { tiendaId: string; activa: boolean }) {
-  const { data, isLoading, error } = useMercaderiaEnPoder(tiendaId)
+/** Entregado, vendido, devuelto y en poder de la tienda, por producto, desde el kardex (Capa 1, 3.6). */
+function MercaderiaEnTienda({ tienda }: { tienda: Tienda }) {
+  const { data, isLoading, error } = useMercaderiaEnPoder(tienda.id)
+  const puedeOperar = tienda.activo && tienda.modalidad !== null
+  const consignacion = tienda.modalidad === 'consignacion'
+  const conPoder = (data ?? []).some((m) => m.en_poder > 0)
   return (
-    <Tarjeta
-      titulo="Mercadería en tienda"
-      acciones={activa && <EnlaceBoton to={`/ventas/distribuciones/nueva?tienda=${tiendaId}`}>Distribuir</EnlaceBoton>}
-    >
+    <Tarjeta titulo="Mercadería">
+      {puedeOperar && (
+        <div className="mb-3 flex flex-wrap gap-2">
+          <EnlaceBoton to={`/ventas/distribuciones/nueva?tienda=${tienda.id}`}>Distribuir</EnlaceBoton>
+          {consignacion && conPoder && <EnlaceBoton to={`/ventas/ventas/nueva?tienda=${tienda.id}`}>Vender</EnlaceBoton>}
+          {consignacion && conPoder && <EnlaceBoton to={`/ventas/devoluciones/nueva?tienda=${tienda.id}`}>Devolver</EnlaceBoton>}
+        </div>
+      )}
       <EstadoConsulta cargando={isLoading} error={error}>
         {(data ?? []).length === 0 ? (
           <p className="text-sm text-slate-500">Esta tienda no tiene mercadería entregada.</p>
         ) : (
-          <ul className="divide-y divide-slate-100 text-sm" aria-label="Mercadería en tienda">
-            {(data ?? []).map((m) => (
-              <li key={m.producto_id} className="flex justify-between gap-2 py-2">
-                <span>
-                  <span className="block font-medium text-slate-900">{m.productos?.nombre}</span>
-                  <span className="block text-slate-500">{m.productos?.codigo}</span>
-                </span>
-                <span className="font-semibold whitespace-nowrap">
-                  {formatoCantidad(m.en_poder)} {m.productos?.unidad}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className="-mx-4 overflow-x-auto px-4">
+            <table className="w-full text-sm" aria-label="Mercadería en tienda">
+              <thead>
+                <tr className="text-left text-xs text-slate-500">
+                  <th className="py-1 font-medium">Producto</th>
+                  <th className="py-1 text-right font-medium">Entregado</th>
+                  <th className="py-1 text-right font-medium">Vendido</th>
+                  <th className="py-1 text-right font-medium">Devuelto</th>
+                  <th className="py-1 text-right font-medium">En poder</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {(data ?? []).map((m) => (
+                  <tr key={m.producto_id}>
+                    <td className="py-2 pr-2">
+                      <span className="block font-medium text-slate-900">{m.productos?.nombre}</span>
+                      <span className="block text-xs text-slate-500">
+                        {m.productos?.codigo} · {m.productos?.unidad}
+                      </span>
+                    </td>
+                    <td className="py-2 text-right">{formatoCantidad(m.entregado)}</td>
+                    <td className="py-2 text-right">{formatoCantidad(m.vendido)}</td>
+                    <td className="py-2 text-right">{formatoCantidad(m.devuelto)}</td>
+                    <td className="py-2 text-right font-semibold">{formatoCantidad(m.en_poder)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </EstadoConsulta>
     </Tarjeta>

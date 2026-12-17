@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../../auth/contexto'
 import { esAdministrador } from '../../auth/tipos'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
 import { AreaTexto, Boton, EnlaceBoton, EstadoConsulta, Tarjeta, Volver } from '../../componentes/ui'
 import { leerDatosNegocio } from '../../datos/catalogos'
-import { claves, useDistribucion, useMoneda } from '../../datos/consultas'
+import { claves, useDistribucion, useMoneda, useVentaDeDistribucion } from '../../datos/consultas'
 import { anularDistribucion, descartarBorrador, type DistribucionConLineas } from '../../datos/distribuciones'
 import { useGuardar } from '../../datos/useGuardar'
 import { formatoCantidad, formatoFecha, formatoImporte, numeroDocumento } from '../../lib/formato'
@@ -77,10 +77,26 @@ function Contenido({ d }: { d: DistribucionConLineas }) {
         {d.observacion && <p className="mt-3 text-sm text-slate-600">Observación: {d.observacion}</p>}
       </Tarjeta>
 
+      {d.estado !== 'borrador' && <VentaGenerada distribucionId={d.id} />}
       {d.estado === 'borrador' && (propio || admin) && <AccionesBorrador d={d} />}
       {d.estado === 'confirmada' && <BotonComprobante d={d} />}
       {d.estado === 'confirmada' && admin && <PanelAnular d={d} />}
     </>
+  )
+}
+
+/** En tiendas que deben todo lo entregado, la distribución genera su venta (RF-49). */
+function VentaGenerada({ distribucionId }: { distribucionId: string }) {
+  const { data } = useVentaDeDistribucion(distribucionId)
+  if (!data) return null
+  return (
+    <p className="text-sm text-slate-600">
+      Esta entrega generó la venta{' '}
+      <Link className="text-teal-700 underline" to={`/ventas/ventas/${data.id}`}>
+        {numeroDocumento('VEN', data.numero)}
+      </Link>
+      {data.estado === 'anulada' && ' (anulada junto con la distribución)'}.
+    </p>
   )
 }
 
@@ -152,7 +168,7 @@ function BotonComprobante({ d }: { d: DistribucionConLineas }) {
 function PanelAnular({ d }: { d: DistribucionConLineas }) {
   const [abierto, setAbierto] = useState(false)
   const [motivo, setMotivo] = useState('')
-  const anular = useGuardar((m: string) => anularDistribucion(d.id, m), [claves.distribuciones, claves.mercaderia])
+  const anular = useGuardar((m: string) => anularDistribucion(d.id, m), [claves.distribuciones, claves.mercaderia, claves.ventas])
   if (!abierto) {
     return (
       <Boton variante="peligro" onClick={() => setAbierto(true)}>
@@ -173,8 +189,8 @@ function PanelAnular({ d }: { d: DistribucionConLineas }) {
         }}
       >
         <p className="text-sm text-slate-600">
-          Anular corrige un registro equivocado: la entrega deja de contar. Si la tienda devolvió mercadería, eso se registra como
-          devolución (Capa 5).
+          Anular corrige un registro equivocado: la entrega deja de contar y, si generó una venta, esa venta también se anula. Si la tienda
+          devolvió mercadería, eso se registra como devolución.
         </p>
         {anular.mensajeError && <Mensaje tipo="error">{anular.mensajeError}</Mensaje>}
         <AreaTexto etiqueta="Motivo (obligatorio)" value={motivo} onChange={(e) => setMotivo(e.target.value)} />

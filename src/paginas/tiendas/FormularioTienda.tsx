@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
-import { AreaTexto, Boton, Casilla, Entrada, EstadoConsulta, Volver } from '../../componentes/ui'
+import { AreaTexto, Boton, Casilla, Entrada, EstadoConsulta, Selector, Volver } from '../../componentes/ui'
 import { guardarTienda, type DatosTienda } from '../../datos/catalogos'
 import { claves, useTienda } from '../../datos/consultas'
 import { useGuardar } from '../../datos/useGuardar'
@@ -22,6 +22,7 @@ const esquema = z.object({
   zona: opcional,
   notas: opcional,
   activo: z.boolean(),
+  modalidad: z.enum(['consignacion', 'firme'], { error: 'Elige cómo paga esta tienda.' }),
 })
 type Entrada_ = z.input<typeof esquema>
 
@@ -56,6 +57,7 @@ function Formulario({ id, inicial }: { id?: string; inicial?: DatosTienda }) {
       zona: inicial?.zona ?? '',
       notas: inicial?.notas ?? '',
       activo: inicial?.activo ?? true,
+      modalidad: (inicial?.modalidad ?? '') as 'consignacion',
     },
   })
 
@@ -76,12 +78,28 @@ function Formulario({ id, inicial }: { id?: string; inicial?: DatosTienda }) {
           error={errors.nombre?.message}
           {...register('nombre')}
         />
+        <Selector
+          etiqueta="¿Cómo paga esta tienda?"
+          ayuda="Se elige por tienda. Cambiarlo solo afecta las entregas futuras."
+          error={errors.modalidad?.message}
+          {...register('modalidad')}
+        >
+          <option value="">Elegir…</option>
+          <option value="consignacion">Paga solo lo que vende y devuelve el resto</option>
+          <option value="firme">Debe todo lo que se le deja</option>
+        </Selector>
         <Entrada etiqueta="Responsable (opcional)" {...register('responsable')} />
         <Entrada etiqueta="Teléfono (opcional)" type="tel" inputMode="tel" {...register('telefono')} />
         <Entrada etiqueta="Dirección (opcional)" {...register('direccion')} />
         <Entrada etiqueta="Zona (opcional)" {...register('zona')} />
         <AreaTexto etiqueta="Notas (opcional)" {...register('notas')} />
-        {id && <Casilla etiqueta="Tienda activa" ayuda="Una tienda inactiva no se borra: queda guardada con su historial." {...register('activo')} />}
+        {id && (
+          <Casilla
+            etiqueta="Tienda activa"
+            ayuda="Una tienda inactiva no se borra: queda guardada con su historial."
+            {...register('activo')}
+          />
+        )}
         <Boton type="submit" disabled={!guardar.puedeGuardar}>
           {guardar.isPending ? 'Guardando…' : 'Guardar'}
         </Boton>

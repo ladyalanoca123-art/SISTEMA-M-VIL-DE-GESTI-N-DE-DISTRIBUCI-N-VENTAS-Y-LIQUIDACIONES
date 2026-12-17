@@ -44,8 +44,8 @@ select public.crear_producto(:'proveedor', 'D-001', 'Artículo A', 'UNIDAD', 7.2
 select public.crear_producto(:'proveedor', 'D-002', 'Artículo B', 'KG', 3.33, 2.00) as prod_b \gset
 select public.crear_producto(:'proveedor', 'D-003', 'Artículo inactivo', 'UNIDAD', 1) as prod_inactivo \gset
 update public.productos set activo = false where id = :'prod_inactivo';
-insert into public.tiendas (nombre) values ('Cliente de prueba') returning id as tienda \gset
-insert into public.tiendas (nombre, activo) values ('Cliente inactivo', false) returning id as tienda_inactiva \gset
+insert into public.tiendas (nombre, modalidad) values ('Cliente de prueba', 'consignacion') returning id as tienda \gset
+insert into public.tiendas (nombre, activo, modalidad) values ('Cliente inactivo', false, 'consignacion') returning id as tienda_inactiva \gset
 
 -- ===== Operador: borrador, cálculo y confirmación =====
 select pg_temp.como(:'operador');

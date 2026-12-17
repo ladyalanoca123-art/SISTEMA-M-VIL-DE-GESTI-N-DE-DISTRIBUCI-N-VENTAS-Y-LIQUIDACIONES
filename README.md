@@ -4,7 +4,22 @@ PWA *mobile first* para Android. El diseño completo está en el documento **Cap
 
 El sistema es **genérico**: no tiene nombres de empresas, rubros, precios, unidades ni monedas fijas en el código. Todo eso lo carga el administrador desde la app.
 
-## Estado actual: Capa 4, Distribuciones
+## Estado actual: Capa 5, Ventas y devoluciones
+
+| Incluye | Dónde |
+|---|---|
+| **Forma de pago de cada tienda** (D-01), sin valor por defecto: *paga solo lo que vende* (consignación) o *debe todo lo que se le deja* (venta en firme) | `tiendas.modalidad`, formulario de tienda |
+| **Ventas** en tiendas en consignación: se anota lo vendido o se cuenta lo que queda (D-09 abierta: se permiten las dos formas) | `src/paginas/ventas/FormularioVenta.tsx`, función `registrar_venta` |
+| **Venta al contado** = venta + cobro + aplicación + reparto por producto en una sola operación; saldo 0 y estado Pagado | función interna `crear_venta_interna` |
+| **Venta al crédito** solo a tiendas autorizadas y por usuarios con permiso; saldo = total, estado Pendiente; sin intereses ni vencimientos (D-28) | vista `ventas_estado_pago` |
+| **Venta en firme**: al confirmar la distribución se elige contado o crédito y la venta nace en la misma operación (RF-49) | función `guardar_distribucion` |
+| **Devoluciones** con motivo en tiendas en consignación; no se devuelve más de lo que la tienda tiene | función `registrar_devolucion` |
+| **Anulaciones** solo del administrador, con motivo: una venta al contado se anula junto con su cobro; anular una distribución en firme anula su venta | funciones `anular_venta`, `anular_devolucion`, `anular_distribucion` |
+| Ficha de tienda con **entregado, vendido, devuelto y en poder** por producto | vista `mercaderia_en_poder` |
+
+Pendientes que no se inventaron: **D-25** (devoluciones en tiendas que deben todo: por ahora no se registran), **D-08** (destino de lo devuelto), **D-27** (se mantiene que el contado exige el pago completo). Los pagos en cuotas llegan en la Capa 6.
+
+## Capa 4, Distribuciones
 
 | Incluye | Dónde |
 |---|---|
@@ -72,7 +87,7 @@ Se usan dos proyectos de Supabase, uno de **pruebas** y otro de **producción**.
 ### 1. Supabase
 
 1. Crea el proyecto en [supabase.com](https://supabase.com).
-2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql`, `20261217000002_catalogos.sql` y `20261218000001_distribuciones.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
+2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql`, `20261217000002_catalogos.sql`, `20261218000001_distribuciones.sql` y `20261219000001_ventas.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
 3. En **Authentication → Sign In / Providers**:
    - Desactiva **Allow new users to sign up**: solo el administrador crea cuentas.
    - Deja habilitado solo **Email** (correo y contraseña).

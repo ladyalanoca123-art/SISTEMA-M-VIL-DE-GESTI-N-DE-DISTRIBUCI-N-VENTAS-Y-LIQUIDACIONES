@@ -45,6 +45,8 @@ export interface Tienda {
   credito_autorizado: boolean
   credito_autorizado_en: string | null
   credito_motivo: string | null
+  /** consignacion: paga solo lo vendido. firme: debe todo lo entregado. null: sin definir (D-01). */
+  modalidad: 'consignacion' | 'firme' | null
 }
 
 export interface ElementoCatalogo {

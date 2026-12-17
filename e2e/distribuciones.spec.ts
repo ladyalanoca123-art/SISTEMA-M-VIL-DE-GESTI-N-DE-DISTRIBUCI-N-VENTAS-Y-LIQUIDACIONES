@@ -28,6 +28,7 @@ const TIENDA = {
   credito_autorizado: false,
   credito_autorizado_en: null,
   credito_motivo: null,
+  modalidad: 'consignacion',
 }
 
 const esObjeto = (ruta: Route) => (ruta.request().headers()['accept'] ?? '').includes('vnd.pgrst.object')

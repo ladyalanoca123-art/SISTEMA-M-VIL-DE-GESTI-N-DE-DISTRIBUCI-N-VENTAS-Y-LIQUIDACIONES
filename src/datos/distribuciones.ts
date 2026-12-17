@@ -35,6 +35,8 @@ export interface DistribucionConLineas extends Distribucion {
 export interface MercaderiaEnPoder {
   producto_id: string
   entregado: number
+  vendido: number
+  devuelto: number
   en_poder: number
   ultimo_movimiento: string
   productos: { codigo: string; nombre: string; unidad: string } | null
@@ -75,7 +77,10 @@ export async function obtenerDistribucion(id: string): Promise<DistribucionConLi
 
 export async function mercaderiaEnPoder(tiendaId: string): Promise<MercaderiaEnPoder[]> {
   const filas = exigir(
-    await cliente().from('mercaderia_en_poder').select('producto_id, entregado, en_poder, ultimo_movimiento').eq('tienda_id', tiendaId),
+    await cliente()
+      .from('mercaderia_en_poder')
+      .select('producto_id, entregado, vendido, devuelto, en_poder, ultimo_movimiento')
+      .eq('tienda_id', tiendaId),
   ) as Omit<MercaderiaEnPoder, 'productos'>[]
   if (filas.length === 0) return []
   const productos = exigir(
@@ -89,8 +94,8 @@ export async function mercaderiaEnPoder(tiendaId: string): Promise<MercaderiaEnP
   ) as { id: string; codigo: string; nombre: string; unidad: string }[]
   const porId = new Map(productos.map((p) => [p.id, p]))
   return filas
-    .map((f) => ({ ...aNumero(f, ['entregado', 'en_poder']), productos: porId.get(f.producto_id) ?? null }))
-    .filter((f) => f.en_poder !== 0)
+    .map((f) => ({ ...aNumero(f, ['entregado', 'vendido', 'devuelto', 'en_poder']), productos: porId.get(f.producto_id) ?? null }))
+    .filter((f) => f.entregado !== 0 || f.en_poder !== 0)
     .sort((a, b) => (a.productos?.nombre ?? '').localeCompare(b.productos?.nombre ?? ''))
 }
 
@@ -103,6 +108,10 @@ export interface EnvioDistribucion {
   totalEsperado: number
   id?: string
   version?: number
+  /** Solo en tiendas que deben todo lo entregado (venta en firme). */
+  condicion?: 'contado' | 'credito' | null
+  medioPagoId?: string | null
+  referencia?: string
 }
 
 export async function guardarDistribucion(e: EnvioDistribucion): Promise<string> {
@@ -116,6 +125,9 @@ export async function guardarDistribucion(e: EnvioDistribucion): Promise<string>
       p_total_esperado: e.confirmar ? e.totalEsperado : null,
       p_id: e.id ?? null,
       p_version: e.version ?? null,
+      p_condicion_pago: e.confirmar ? (e.condicion ?? null) : null,
+      p_medio_pago_id: e.confirmar && e.condicion === 'contado' ? (e.medioPagoId ?? null) : null,
+      p_referencia: e.referencia ?? null,
     }),
   ) as string
 }

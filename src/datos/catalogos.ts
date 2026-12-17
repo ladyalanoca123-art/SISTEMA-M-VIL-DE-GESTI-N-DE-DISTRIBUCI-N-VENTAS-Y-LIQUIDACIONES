@@ -22,9 +22,7 @@ export async function listarProveedores(): Promise<Proveedor[]> {
 export type DatosProveedor = Omit<Proveedor, 'id'>
 
 export async function guardarProveedor(datos: DatosProveedor, id?: string): Promise<void> {
-  const consulta = id
-    ? cliente().from('proveedores').update(datos).eq('id', id)
-    : cliente().from('proveedores').insert(datos)
+  const consulta = id ? cliente().from('proveedores').update(datos).eq('id', id) : cliente().from('proveedores').insert(datos)
   exigir(await consulta)
 }
 
@@ -134,7 +132,7 @@ export async function cambiarPrecio(c: CambioPrecio): Promise<void> {
 // ---------- Tiendas ----------
 
 const COLUMNAS_TIENDA =
-  'id, nombre, responsable, telefono, direccion, zona, notas, activo, credito_autorizado, credito_autorizado_en, credito_motivo'
+  'id, nombre, responsable, telefono, direccion, zona, notas, activo, credito_autorizado, credito_autorizado_en, credito_motivo, modalidad'
 
 export async function listarTiendas(): Promise<Tienda[]> {
   return exigir(await cliente().from('tiendas').select(COLUMNAS_TIENDA).order('nombre'))
@@ -144,7 +142,7 @@ export async function obtenerTienda(id: string): Promise<Tienda> {
   return exigir(await cliente().from('tiendas').select(COLUMNAS_TIENDA).eq('id', id).single())
 }
 
-export type DatosTienda = Pick<Tienda, 'nombre' | 'responsable' | 'telefono' | 'direccion' | 'zona' | 'notas' | 'activo'>
+export type DatosTienda = Pick<Tienda, 'nombre' | 'responsable' | 'telefono' | 'direccion' | 'zona' | 'notas' | 'activo' | 'modalidad'>
 
 export async function guardarTienda(datos: DatosTienda, id?: string): Promise<string> {
   if (id) {

@@ -26,7 +26,7 @@ PSQL=("$BIN_DIR/psql" -h /tmp -p "$PUERTO" -U postgres -d postgres -v ON_ERROR_S
 for f in "$RAIZ"/supabase/migrations/*.sql; do "${PSQL[@]}" -f "$f"; done
 for f in "$RAIZ"/supabase/pruebas/[1-9]*.sql; do
   echo "== $(basename "$f")"
-  "${PSQL[@]}" -f "$f" 2>&1 | sed -n 's/.*NOTICE:  //p'
+  "${PSQL[@]}" -f "$f" 2>&1 | sed -n -e 's/.*NOTICE:  //p' -e 's/.*ERROR:  /ERROR: /p'
   [ "${PIPESTATUS[0]}" = "0" ] || exit 1
 done
 echo "Pruebas SQL: todas correctas"

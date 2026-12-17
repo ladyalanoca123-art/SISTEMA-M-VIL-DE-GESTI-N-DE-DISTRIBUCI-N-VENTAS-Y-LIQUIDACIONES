@@ -9,7 +9,9 @@ import { claves, useDistribucion, useMercaderiaEnPoder, useMoneda, useProductos,
 import { guardarDistribucion, type DistribucionConLineas } from '../../datos/distribuciones'
 import type { ProductoConPrecio } from '../../datos/tipos'
 import { useGuardar } from '../../datos/useGuardar'
-import { coincide, formatoCantidad, formatoImporte, leerImporte, numeroDocumento, subtotal } from '../../lib/formato'
+import { coincide, formatoCantidad, formatoImporte, numeroDocumento, subtotal } from '../../lib/formato'
+import { CondicionPago, ElegirTienda } from './comunes'
+import { cantidadValida, faltaEnPago, PAGO_VACIO, type ValorPago } from './logica'
 
 /** Nueva distribución. Acepta ?tienda=<id> para llegar con la tienda elegida desde su ficha. */
 export function NuevaDistribucion() {
@@ -31,14 +33,6 @@ export function EditarDistribucion() {
 
 type Paso = 1 | 2 | 3
 
-/** Cantidad válida: mayor a cero y con 3 decimales como máximo. */
-function cantidadValida(texto: string): number | null {
-  const n = leerImporte(texto)
-  if (!Number.isFinite(n) || n <= 0) return null
-  if (Math.abs(n * 1000 - Math.round(n * 1000)) > 1e-6) return null
-  return n
-}
-
 function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLineas; tiendaInicial: string }) {
   const navegar = useNavigate()
   const qc = useQueryClient()
@@ -56,6 +50,7 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
   )
   const [observacion, setObservacion] = useState(borrador?.observacion ?? '')
   const [pidiendoConfirmacion, setPidiendoConfirmacion] = useState(false)
+  const [pago, setPago] = useState<ValorPago>(PAGO_VACIO)
 
   const guardar = useGuardar(guardarDistribucion, [claves.distribuciones, claves.mercaderia])
 
@@ -83,7 +78,10 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
   )
   const errores = lineas.filter((l) => l.cantidad === null || l.precio === null || !l.producto?.activo)
   const total = Math.round(lineas.reduce((s, l) => s + (l.subtotal ?? 0) * 100, 0)) / 100
-  const listo = tienda && lineas.length > 0 && errores.length === 0
+  const sinModalidad = tienda !== undefined && tienda.modalidad === null
+  const firme = tienda?.modalidad === 'firme'
+  const listo = tienda && !sinModalidad && lineas.length > 0 && errores.length === 0
+  const faltaPago = firme ? faltaEnPago(pago) : null
 
   const enviar = async (confirmar: boolean) => {
     if (!listo) return
@@ -95,10 +93,14 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
         observacion,
         confirmar,
         totalEsperado: total,
+        condicion: firme ? pago.condicion : null,
+        medioPagoId: pago.medioPagoId || null,
+        referencia: pago.referencia,
         id: borrador?.id,
         version: borrador?.version,
       })
       await qc.invalidateQueries({ queryKey: claves.distribucion(id) })
+      if (confirmar && firme) await qc.invalidateQueries({ queryKey: claves.ventas })
       navegar(`/ventas/distribuciones/${id}`, { replace: true })
     } catch {
       setPidiendoConfirmacion(false)
@@ -135,6 +137,7 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
         <EstadoConsulta cargando={tiendas.isLoading} error={tiendas.error}>
           <ElegirTienda
             tiendas={(tiendas.data ?? []).filter((t) => t.activo)}
+            bloqueo={(t) => (t.modalidad === null ? 'Falta definir cómo paga esta tienda' : null)}
             elegida={tiendaId}
             alElegir={(id) => {
               setTiendaId(id)
@@ -149,7 +152,14 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
           {tienda && (
             <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">
               Tienda: <strong>{tienda.nombre}</strong>
+              {firme && ' · debe todo lo que se le deja'}
             </p>
+          )}
+          {sinModalidad && (
+            <Mensaje tipo="aviso">
+              Falta definir si esta tienda paga solo lo que vende o debe todo lo que se le deja. El administrador lo define en la ficha de
+              la tienda.
+            </Mensaje>
           )}
           <ElegirProductos
             productos={productos.data ?? []}
@@ -170,6 +180,12 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
           observacion={observacion}
           alCambiarObservacion={setObservacion}
         />
+      )}
+      {paso === 3 && tienda && firme && (
+        <>
+          <Mensaje tipo="aviso">Esta tienda debe todo lo que se le deja: al confirmar se registra también la venta.</Mensaje>
+          <CondicionPago tienda={tienda} valor={pago} alCambiar={setPago} />
+        </>
       )}
 
       {/* Barra inferior del formulario: total siempre visible y botón principal al alcance del pulgar. */}
@@ -196,7 +212,11 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
               <Boton variante="secundario" className="flex-1" disabled={!listo || !guardar.puedeGuardar} onClick={() => enviar(false)}>
                 Guardar borrador
               </Boton>
-              <Boton className="flex-1" disabled={!listo || !guardar.puedeGuardar} onClick={() => setPidiendoConfirmacion(true)}>
+              <Boton
+                className="flex-1"
+                disabled={!listo || faltaPago !== null || !guardar.puedeGuardar}
+                onClick={() => setPidiendoConfirmacion(true)}
+              >
                 Confirmar
               </Boton>
             </div>
@@ -204,8 +224,9 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
           {paso === 3 && pidiendoConfirmacion && (
             <div className="flex flex-col gap-2" role="group" aria-label="Confirmar distribución">
               <p className="text-sm text-slate-800">
-                ¿Confirmar la entrega a <strong>{tienda?.nombre}</strong> por <strong>{formatoImporte(total, moneda)}</strong>? Después ya
-                no se puede editar, solo anular.
+                ¿Confirmar la entrega a <strong>{tienda?.nombre}</strong> por <strong>{formatoImporte(total, moneda)}</strong>
+                {firme && <> como venta {pago.condicion === 'credito' ? 'al crédito' : 'al contado'}</>}? Después ya no se puede editar,
+                solo anular.
               </p>
               <div className="flex gap-2">
                 <Boton variante="secundario" className="flex-1" onClick={() => setPidiendoConfirmacion(false)}>
@@ -217,48 +238,13 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
               </div>
             </div>
           )}
+          {paso === 3 && faltaPago && !pidiendoConfirmacion && <p className="text-sm text-slate-600">{faltaPago}</p>}
           {paso === 3 && !enLinea && (
             <p className="text-sm text-amber-800">Sin conexión: no se puede guardar ni confirmar hasta recuperar internet.</p>
           )}
         </div>
       )}
     </section>
-  )
-}
-
-function ElegirTienda({
-  tiendas,
-  elegida,
-  alElegir,
-}: {
-  tiendas: { id: string; nombre: string; responsable: string | null; zona: string | null; direccion: string | null }[]
-  elegida: string
-  alElegir: (id: string) => void
-}) {
-  const [busqueda, setBusqueda] = useState('')
-  const lista = tiendas.filter((t) => coincide(busqueda, [t.nombre, t.responsable, t.zona, t.direccion]))
-  return (
-    <div className="flex flex-col gap-3">
-      <Buscador valor={busqueda} alCambiar={setBusqueda} texto="Buscar tienda por nombre o apodo" />
-      {lista.length === 0 ? (
-        <ListaVacia>{tiendas.length === 0 ? 'Primero registra una tienda en la pestaña Tiendas.' : 'Ninguna tienda coincide.'}</ListaVacia>
-      ) : (
-        <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Elegir tienda">
-          {lista.map((t) => (
-            <li key={t.id}>
-              <button
-                type="button"
-                onClick={() => alElegir(t.id)}
-                className={`flex w-full flex-col items-start px-4 py-3 text-left hover:bg-slate-50 ${t.id === elegida ? 'bg-teal-50' : ''}`}
-              >
-                <span className="font-medium text-slate-900">{t.nombre}</span>
-                <span className="text-sm text-slate-500">{[t.responsable, t.zona].filter(Boolean).join(' · ')}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   )
 }
 
