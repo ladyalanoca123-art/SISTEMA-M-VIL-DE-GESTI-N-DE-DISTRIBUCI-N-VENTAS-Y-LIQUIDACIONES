@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import type { ValorAuth } from '../auth/tipos'
@@ -7,10 +8,13 @@ import { rutas } from './rutas'
 
 function abrir(ruta: string, valor: ValorAuth) {
   const router = createMemoryRouter(rutas, { initialEntries: [ruta] })
+  const consultas = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
-    <ConAuth valor={valor}>
-      <RouterProvider router={router} />
-    </ConAuth>,
+    <QueryClientProvider client={consultas}>
+      <ConAuth valor={valor}>
+        <RouterProvider router={router} />
+      </ConAuth>
+    </QueryClientProvider>,
   )
   return router
 }

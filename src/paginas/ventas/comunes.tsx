@@ -1,0 +1,135 @@
+import { useState } from 'react'
+import { Buscador, Entrada, Insignia, ListaVacia, Selector } from '../../componentes/ui'
+import { useCatalogo } from '../../datos/consultas'
+import type { Tienda } from '../../datos/tipos'
+import type { EstadoPago } from '../../datos/ventas'
+import { usePuedeVenderCredito, type ValorPago } from './logica'
+import { coincide } from '../../lib/formato'
+import type { EstadoDocumento } from '../../datos/distribuciones'
+
+export function InsigniaEstado({ estado }: { estado: EstadoDocumento }) {
+  if (estado === 'confirmada') return <Insignia tono="verde">Confirmada</Insignia>
+  if (estado === 'borrador') return <Insignia tono="ambar">Borrador</Insignia>
+  return <Insignia tono="gris">Anulada</Insignia>
+}
+
+export function ElegirTienda({
+  tiendas,
+  elegida,
+  alElegir,
+  bloqueo,
+}: {
+  tiendas: Tienda[]
+  elegida: string
+  alElegir: (id: string) => void
+  /** Si devuelve un texto, la tienda se muestra pero no se puede elegir. */
+  bloqueo?: (t: Tienda) => string | null
+}) {
+  const [busqueda, setBusqueda] = useState('')
+  const lista = tiendas.filter((t) => coincide(busqueda, [t.nombre, t.responsable, t.zona, t.direccion]))
+  return (
+    <div className="flex flex-col gap-3">
+      <Buscador valor={busqueda} alCambiar={setBusqueda} texto="Buscar tienda por nombre o apodo" />
+      {lista.length === 0 ? (
+        <ListaVacia>{tiendas.length === 0 ? 'Primero registra una tienda en la pestaña Tiendas.' : 'Ninguna tienda coincide.'}</ListaVacia>
+      ) : (
+        <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Elegir tienda">
+          {lista.map((t) => {
+            const motivo = bloqueo?.(t) ?? null
+            return (
+              <li key={t.id}>
+                <button
+                  type="button"
+                  disabled={motivo !== null}
+                  onClick={() => alElegir(t.id)}
+                  className={`flex w-full flex-col items-start px-4 py-3 text-left hover:bg-slate-50 disabled:opacity-60 ${t.id === elegida ? 'bg-marino-50' : ''}`}
+                >
+                  <span className="font-medium text-slate-900">{t.nombre}</span>
+                  <span className="text-sm text-slate-500">{motivo ?? [t.responsable, t.zona].filter(Boolean).join(' · ')}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+export function InsigniaPago({ estado }: { estado: EstadoPago | undefined }) {
+  if (estado === 'pagado') return <Insignia tono="verde">Pagado</Insignia>
+  if (estado === 'pago_parcial') return <Insignia tono="ambar">Pago parcial</Insignia>
+  if (estado === 'pendiente') return <Insignia tono="ambar">Pendiente</Insignia>
+  return null
+}
+
+/** Condición de pago (6.3): contado con medio de pago, o crédito solo si la tienda está autorizada y el usuario tiene permiso. */
+export function CondicionPago({ tienda, valor, alCambiar }: { tienda: Tienda; valor: ValorPago; alCambiar: (v: ValorPago) => void }) {
+  const puedeCredito = usePuedeVenderCredito()
+  const medios = useCatalogo('medios_pago')
+  const activos = (medios.data ?? []).filter((m) => m.activo)
+  const avisoCredito = !tienda.credito_autorizado
+    ? 'Esta tienda no tiene crédito autorizado: solo al contado.'
+    : !puedeCredito
+      ? 'No tienes permiso para vender al crédito: lo registra el administrador.'
+      : null
+  return (
+    <fieldset className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm">
+      <legend className="sr-only">Condición de pago</legend>
+      <p className="text-lg font-semibold text-slate-900">Condición de pago</p>
+      <div className="grid grid-cols-2 gap-2">
+        {(['contado', 'credito'] as const).map((c) => {
+          const bloqueado = c === 'credito' && avisoCredito !== null
+          return (
+            <label
+              key={c}
+              className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-3 font-semibold ${
+                valor.condicion === c ? 'border-marino-900 bg-marino-50 text-marino-900' : 'border-slate-300 text-slate-700'
+              } ${bloqueado ? 'opacity-50' : ''}`}
+            >
+              <input
+                type="radio"
+                name="condicion"
+                value={c}
+                disabled={bloqueado}
+                checked={valor.condicion === c}
+                onChange={() => alCambiar({ ...valor, condicion: c })}
+              />
+              {c === 'contado' ? 'Contado' : 'Crédito'}
+            </label>
+          )
+        })}
+      </div>
+      {avisoCredito && <p className="text-sm text-slate-500">{avisoCredito}</p>}
+      {valor.condicion === 'credito' && (
+        <p className="text-sm text-slate-600">La venta queda con saldo igual al total y estado Pendiente. Sin intereses ni vencimientos.</p>
+      )}
+      {valor.condicion === 'contado' && (
+        <>
+          {activos.length === 0 && !medios.isLoading ? (
+            <p className="text-sm text-red-700">No hay medios de pago activos. El administrador los agrega en Configuración.</p>
+          ) : (
+            <Selector
+              etiqueta="Medio de pago"
+              value={valor.medioPagoId}
+              onChange={(e) => alCambiar({ ...valor, medioPagoId: e.target.value })}
+            >
+              <option value="">Elegir…</option>
+              {activos.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.nombre}
+                </option>
+              ))}
+            </Selector>
+          )}
+          <Entrada
+            etiqueta="Referencia (opcional)"
+            ayuda="Por ejemplo, el número de la transferencia."
+            value={valor.referencia}
+            onChange={(e) => alCambiar({ ...valor, referencia: e.target.value })}
+          />
+        </>
+      )}
+    </fieldset>
+  )
+}

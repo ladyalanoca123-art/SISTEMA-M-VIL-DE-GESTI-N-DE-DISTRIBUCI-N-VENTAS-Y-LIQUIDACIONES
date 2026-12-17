@@ -14,38 +14,22 @@ import {
   IconoTiendas,
   IconoVentas,
 } from '../componentes/iconos'
+import { useResumenDelDia } from '../datos/consultas'
+import type { ResumenDelDia } from '../datos/inicio'
 import { formatoBs, formatoFechaLarga } from '../lib/formato'
 
 type Icono = ComponentType<SVGProps<SVGSVGElement>>
-
-/** Totales del día. Solo se llenan con datos reales registrados en el sistema. */
-export interface ResumenDelDia {
-  ventasDelDia: number
-  pagosDelDia: number
-  /** null si el dato todavía no existe en el sistema. */
-  tiendas: number | null
-}
 
 export interface AvisoImportante {
   id: string
   texto: string
 }
 
-/**
- * Datos del día para Inicio.
- *
- * Las ventas, los pagos y las tiendas se registran a partir de las Capas 3 a 5:
- * todavía no existen en la base de datos, así que aquí no hay nada que leer y
- * no se inventa ningún número. Cuando esas tablas existan, este es el único
- * lugar que hay que conectar.
- */
-function useDatosDelDia(): { resumen: ResumenDelDia | null; avisos: AvisoImportante[] } {
-  return { resumen: null, avisos: [] }
-}
-
 export function Inicio() {
   const { usuario } = useAuth()
-  const { resumen, avisos } = useDatosDelDia()
+  const { data: resumen } = useResumenDelDia()
+  // Los avisos (pagos pendientes, etc.) se calculan en la Capa 8; mientras tanto no se muestra ninguno.
+  const avisos: AvisoImportante[] = []
   const [hoy] = useState(() => new Date())
 
   return (
@@ -61,7 +45,7 @@ export function Inicio() {
         </p>
       </header>
 
-      <ResumenHoy resumen={resumen} />
+      <ResumenHoy resumen={resumen ?? null} />
 
       {avisos.length > 0 && <Avisos avisos={avisos} />}
 
@@ -71,28 +55,35 @@ export function Inicio() {
 }
 
 export function ResumenHoy({ resumen }: { resumen: ResumenDelDia | null }) {
+  const ventas = resumen?.ventasDelDia ?? null
+  const pagos = resumen?.pagosDelDia ?? null
+  const tiendas = resumen?.tiendas ?? null
+  const hayMovimientos = (ventas ?? 0) > 0 || (pagos ?? 0) > 0
+
   return (
     <section aria-labelledby="titulo-resumen">
       <h2 id="titulo-resumen" className="mb-3 text-base font-semibold text-marino-900">
         Hoy
       </h2>
-      {resumen ? (
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Indicador Icono={IconoVentas} nombre="Ventas del día" valor={formatoBs(resumen.ventasDelDia)} />
-          <Indicador Icono={IconoMoneda} nombre="Pagos recibidos hoy" valor={formatoBs(resumen.pagosDelDia)} />
-          {resumen.tiendas !== null && <Indicador Icono={IconoTiendas} nombre="Tiendas registradas" valor={String(resumen.tiendas)} />}
-        </div>
-      ) : (
-        <Tarjeta className="flex items-center gap-4 p-5">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-marino-50 text-marino-600">
-            <IconoBandeja className="size-6" />
-          </span>
-          <div>
-            <p className="font-semibold text-marino-900">Todavía no hay movimientos registrados</p>
-            <p className="mt-0.5 text-sm text-slate-500">Cuando se registren ventas y pagos, aquí verás los totales del día en bolivianos (Bs).</p>
-          </div>
-        </Tarjeta>
-      )}
+      <div className="grid gap-3 sm:grid-cols-3">
+        {hayMovimientos ? (
+          <>
+            {ventas !== null && <Indicador Icono={IconoVentas} nombre="Ventas del día" valor={formatoBs(ventas)} />}
+            {pagos !== null && <Indicador Icono={IconoMoneda} nombre="Pagos recibidos hoy" valor={formatoBs(pagos)} />}
+          </>
+        ) : (
+          <Tarjeta className={`flex items-center gap-4 p-5 ${tiendas ? 'sm:col-span-2' : 'sm:col-span-3'}`}>
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-marino-50 text-marino-600">
+              <IconoBandeja className="size-6" />
+            </span>
+            <div>
+              <p className="font-semibold text-marino-900">Todavía no hay movimientos registrados</p>
+              <p className="mt-0.5 text-sm text-slate-500">Cuando se registren ventas y pagos hoy, aquí verás los totales en bolivianos (Bs).</p>
+            </div>
+          </Tarjeta>
+        )}
+        {tiendas !== null && tiendas > 0 && <Indicador Icono={IconoTiendas} nombre="Tiendas registradas" valor={String(tiendas)} />}
+      </div>
     </section>
   )
 }

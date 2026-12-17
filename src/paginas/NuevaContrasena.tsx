@@ -56,8 +56,20 @@ export function NuevaContrasena() {
     <PantallaAcceso titulo="Nueva contraseña">
       <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
         {error && <Mensaje tipo="error">{error}</Mensaje>}
-        <Campo etiqueta="Contraseña nueva" type="password" autoComplete="new-password" error={errors.contrasena?.message} {...register('contrasena')} />
-        <Campo etiqueta="Repite la contraseña" type="password" autoComplete="new-password" error={errors.confirmacion?.message} {...register('confirmacion')} />
+        <Campo
+          etiqueta="Contraseña nueva"
+          type="password"
+          autoComplete="new-password"
+          error={errors.contrasena?.message}
+          {...register('contrasena')}
+        />
+        <Campo
+          etiqueta="Repite la contraseña"
+          type="password"
+          autoComplete="new-password"
+          error={errors.confirmacion?.message}
+          {...register('confirmacion')}
+        />
         <BotonPrincipal type="submit" disabled={isSubmitting}>
           Guardar contraseña
         </BotonPrincipal>

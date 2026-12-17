@@ -2,7 +2,69 @@
 
 PWA *mobile first* para Android. El diseño completo está en el documento **Capa 1: Análisis y diseño** (versión 6). Este repositorio avanza por capas, y cada capa se aprueba antes de empezar la siguiente.
 
-## Estado actual: Capa 2, Fundaciones
+El sistema es **genérico**: no tiene nombres de empresas, rubros, precios, unidades ni monedas fijas en el código. Todo eso lo carga el administrador desde la app.
+
+## Estado actual: Capa 6, Pagos en cuotas, saldos y deudas
+
+| Incluye | Dónde |
+|---|---|
+| **Pagos de una venta al crédito**: monto, medio de pago y referencia; nunca más que el saldo y con 2 decimales como máximo | `src/paginas/ventas/Pagos.tsx`, función `registrar_pago` |
+| **Máximo de pagos por venta** configurable por el administrador (empieza en 4; puede ser *sin límite*). Los pagos anulados no cuentan (D-26 en consulta) | Configuración → Parámetros comerciales, funciones `max_pagos_por_venta`, `guardar_max_pagos` |
+| **Resumen después de cada pago** con importe original, pagado antes, este pago, total pagado, saldo y estado (RF-52), más **comprobante PDF** para compartir | `src/lib/pdfPago.ts` |
+| **Historial de pagos** de la venta numerado (Pago n.º 1, 2…) y **anulación** solo del administrador, con motivo | vista `pagos_venta`, función `anular_pago` |
+| **Deuda por tienda**: saldo total, ventas con saldo y últimos pagos en la ficha; deuda en la lista de tiendas | vista `deudas_tiendas` |
+| Pestaña **Cobros** en Ventas | `ListaCobros` |
+| Solo ven pagos y deudas el administrador y los operadores con permiso de *ver deudas* o *registrar pagos* | función `puede_ver_pagos`, políticas de `cobros` y `aplicacion_cobro` |
+
+Pendientes que no se inventaron: **D-22** (cómo se reparte un pago al crédito entre los productos de la venta: se define con las comisiones de la Capa 7; por ahora el pago queda sin reparto), **D-10** (un pago corresponde a una sola venta) y **D-12** (no se acepta pagar de más). No hay intereses, recargos, vencimientos ni límites de crédito.
+
+## Capa 5, Ventas y devoluciones
+
+| Incluye | Dónde |
+|---|---|
+| **Forma de pago de cada tienda** (D-01), sin valor por defecto: *paga solo lo que vende* (consignación) o *debe todo lo que se le deja* (venta en firme) | `tiendas.modalidad`, formulario de tienda |
+| **Ventas** en tiendas en consignación: se anota lo vendido o se cuenta lo que queda (D-09 abierta: se permiten las dos formas) | `src/paginas/ventas/FormularioVenta.tsx`, función `registrar_venta` |
+| **Venta al contado** = venta + cobro + aplicación + reparto por producto en una sola operación; saldo 0 y estado Pagado | función interna `crear_venta_interna` |
+| **Venta al crédito** solo a tiendas autorizadas y por usuarios con permiso; saldo = total, estado Pendiente; sin intereses ni vencimientos (D-28) | vista `ventas_estado_pago` |
+| **Venta en firme**: al confirmar la distribución se elige contado o crédito y la venta nace en la misma operación (RF-49) | función `guardar_distribucion` |
+| **Devoluciones** con motivo en tiendas en consignación; no se devuelve más de lo que la tienda tiene | función `registrar_devolucion` |
+| **Anulaciones** solo del administrador, con motivo: una venta al contado se anula junto con su cobro; anular una distribución en firme anula su venta | funciones `anular_venta`, `anular_devolucion`, `anular_distribucion` |
+| Ficha de tienda con **entregado, vendido, devuelto y en poder** por producto | vista `mercaderia_en_poder` |
+
+Pendientes que no se inventaron: **D-25** (devoluciones en tiendas que deben todo: por ahora no se registran), **D-08** (destino de lo devuelto), **D-27** (se mantiene que el contado exige el pago completo).
+
+## Capa 4, Distribuciones
+
+| Incluye | Dónde |
+|---|---|
+| **Nueva distribución en 3 pasos**: tienda, productos (buscador, botones + y −, cantidades con coma decimal) y resumen con la tienda en grande | `src/paginas/ventas/FormularioDistribucion.tsx` |
+| **Cantidad × Precio = Subtotal** y total siempre visible; la base de datos vuelve a calcular todo y, si un precio cambió, avisa antes de confirmar | función `guardar_distribucion` |
+| Precio y costo **congelados** en cada línea: un cambio de precio posterior no altera lo entregado | `detalle_distribucion` |
+| **Borrador, confirmar y anular**: el borrador no cuenta; lo confirmado no se edita; solo el administrador anula, con motivo | `DetalleDistribucion.tsx`, funciones `descartar_borrador_distribucion` y `anular_distribucion` |
+| **Sin duplicados**: clave de operación creada al abrir el formulario; reenviar no registra dos veces | `clave_operacion` (única) |
+| **Kardex** inmutable y **mercadería en poder de cada tienda**, visible en su ficha con el botón Distribuir | `movimientos_inventario`, vista `mercaderia_en_poder` |
+| **Comprobante PDF de entrega** para compartir por WhatsApp (solo distribuciones confirmadas) | `src/lib/pdfDistribucion.ts` |
+| Pestaña **Ventas** con la lista de distribuciones, buscador y filtro por estado | `src/paginas/ventas/Ventas.tsx` |
+
+Según D-03, la mercadería va directo a las tiendas: no hay recepciones ni stock propio. Si una distribución genera además una venta (D-01) se resuelve en la Capa 5.
+
+## Capa 3, Catálogos
+
+| Incluye | Dónde |
+|---|---|
+| **Tiendas** (clientes): nombre libre o apodo, responsable, teléfono, dirección, zona y notas; buscador sin importar tildes ni mayúsculas; activar o desactivar sin borrar | `src/paginas/tiendas/` |
+| Autorizar o retirar crédito a una tienda, con motivo obligatorio (solo administrador). No fija montos, plazos ni intereses | `FichaTienda.tsx`, función `cambiar_credito_tienda` |
+| **Productos**: código, código de barras opcional, descripción, unidad (texto libre), categoría opcional; buscador por código, código de barras o nombre | `src/paginas/productos/` |
+| **Precios con historial**: el precio de venta y el costo opcional se cambian con fecha de inicio y motivo; nunca se sobrescribe un precio anterior; el operador no ve el costo | `DetalleProducto.tsx`, funciones `crear_producto`, `cambiar_precio`, `precio_vigente` |
+| **Proveedores**: uno o varios; con uno solo, el selector se oculta (RF-42) | `src/paginas/configuracion/Proveedores.tsx` |
+| **Usuarios y permisos**: dar de alta en la app las cuentas creadas en Supabase, cambiar rol, permisos y estado con motivo; nadie puede quitarse a sí mismo el rol ni dejar el sistema sin administrador | `src/paginas/configuracion/Usuarios.tsx` |
+| **Datos del negocio**: nombre, identificación fiscal, teléfono, dirección y símbolo de moneda; medios de pago y motivos de devolución editables | `src/paginas/configuracion/Negocio.tsx` |
+| **Historial de cambios** inmutable de todos los catálogos y usuarios (quién, cuándo, antes, después, motivo) | `supabase/migrations/20261217000001_auditoria.sql` |
+| Seguridad por filas: todos los usuarios activos leen los catálogos; solo el administrador los modifica; nada se borra | `supabase/migrations/20261217000002_catalogos.sql` |
+
+El único dato inicial es el medio de pago "Efectivo", que el administrador puede desactivar.
+
+## Capa 2, Fundaciones
 
 | Incluye | Dónde |
 |---|---|
@@ -39,7 +101,7 @@ Se usan dos proyectos de Supabase, uno de **pruebas** y otro de **producción**.
 ### 1. Supabase
 
 1. Crea el proyecto en [supabase.com](https://supabase.com).
-2. Aplica la migración: en **SQL Editor**, pega y ejecuta el contenido de `supabase/migrations/20261215000001_usuarios.sql`. También puedes usar `supabase db push` con la CLI de Supabase.
+2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql`, `20261217000002_catalogos.sql`, `20261218000001_distribuciones.sql`, `20261219000001_ventas.sql` y `20261220000001_pagos.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
 3. En **Authentication → Sign In / Providers**:
    - Desactiva **Allow new users to sign up**: solo el administrador crea cuentas.
    - Deja habilitado solo **Email** (correo y contraseña).
@@ -55,8 +117,12 @@ Se usan dos proyectos de Supabase, uno de **pruebas** y otro de **producción**.
      insert into public.usuarios (id, nombre, rol) values ('UID-copiado', 'Nombre del jefe', 'administrador');
      ```
 
-   Los operadores se crean igual, con `'operador'`. Desde la Capa 3 se gestionarán desde la app.
-6. En **Project Settings → API Keys**, copia la **URL del proyecto** y la **clave pública** (*publishable* o *anon*).
+   Este paso por SQL solo se hace para el **primer** administrador.
+6. Para cada usuario nuevo después:
+   - En **Authentication → Users → Add user** (o **Invite user**), crea la cuenta con su correo.
+   - En la app, el administrador entra a **Configuración → Usuarios y permisos → Cuentas por dar de alta**, le pone nombre y rol.
+   - Así la app nunca necesita la clave secreta de Supabase.
+7. En **Project Settings → API Keys**, copia la **URL del proyecto** y la **clave pública** (*publishable* o *anon*).
    - **Nunca** uses la clave `service_role` ni la clave secreta en la app.
 
 ### 2. Cloudflare Pages (despliegue automático)
@@ -91,5 +157,7 @@ npm run dev
 
 ## Decisiones pendientes que afectan a esta capa
 
-- **D-14** (matriz de permisos): la tabla `usuarios` ya tiene los tres permisos individuales, desactivados por defecto. Qué ve cada rol se ajustará cuando se responda.
+- **D-14** (matriz de permisos): la tabla `usuarios` ya tiene los tres permisos individuales, desactivados por defecto. Qué ve cada rol se ajustará cuando se responda. Por ahora, el operador ve tiendas y productos con su precio de venta, pero no el costo ni el historial de cambios.
+- **Proveedores**: el sistema admite uno o varios.
+- **Unidades**: texto libre por producto (por ejemplo PZA, CAJA, KG), sin lista fija.
 - **Tiempo de inactividad (RF-04)**: el valor de 30 minutos es técnico y provisional.

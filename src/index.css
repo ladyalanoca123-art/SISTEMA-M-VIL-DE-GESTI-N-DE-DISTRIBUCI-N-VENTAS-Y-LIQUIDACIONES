@@ -37,6 +37,7 @@
   font-family: var(--font-sans);
   color: var(--color-slate-900);
   -webkit-tap-highlight-color: transparent;
+  accent-color: var(--color-marino-800);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

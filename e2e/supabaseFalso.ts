@@ -48,7 +48,15 @@ export async function simularSupabase(page: Page, usuarios: UsuarioPrueba[] = [A
         expires_in: 3600,
         expires_at: ahora + 3600,
         refresh_token: `renovacion-${usuario.id}`,
-        user: { id: usuario.id, aud: 'authenticated', role: 'authenticated', email: usuario.correo, app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() },
+        user: {
+          id: usuario.id,
+          aud: 'authenticated',
+          role: 'authenticated',
+          email: usuario.correo,
+          app_metadata: {},
+          user_metadata: {},
+          created_at: new Date().toISOString(),
+        },
       },
     })
   })

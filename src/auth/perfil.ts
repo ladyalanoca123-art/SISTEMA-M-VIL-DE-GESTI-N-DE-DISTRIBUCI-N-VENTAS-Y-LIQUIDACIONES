@@ -5,10 +5,7 @@ import type { Perfil } from './tipos'
 const CLAVE_PERFIL = `${PREFIJO}perfil`
 const COLUMNAS = 'id, nombre, rol, activo, puede_vender_credito, puede_registrar_pagos, puede_ver_deudas'
 
-export type ResultadoPerfil =
-  | { tipo: 'ok'; perfil: Perfil }
-  | { tipo: 'sin_acceso' }
-  | { tipo: 'sin_conexion' }
+export type ResultadoPerfil = { tipo: 'ok'; perfil: Perfil } | { tipo: 'sin_acceso' } | { tipo: 'sin_conexion' }
 
 /** Lee el perfil vigente del usuario desde la base de datos. */
 export async function leerPerfil(cliente: SupabaseClient, usuarioId: string): Promise<ResultadoPerfil> {

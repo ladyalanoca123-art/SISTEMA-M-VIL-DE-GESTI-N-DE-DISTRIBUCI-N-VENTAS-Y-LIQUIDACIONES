@@ -41,7 +41,14 @@ export function RecuperarContrasena() {
       ) : (
         <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
           {error && <Mensaje tipo="error">{error}</Mensaje>}
-          <Campo etiqueta="Correo" type="email" autoComplete="username" inputMode="email" error={errors.correo?.message} {...register('correo')} />
+          <Campo
+            etiqueta="Correo"
+            type="email"
+            autoComplete="username"
+            inputMode="email"
+            error={errors.correo?.message}
+            {...register('correo')}
+          />
           <BotonPrincipal type="submit" disabled={isSubmitting}>
             Enviar enlace
           </BotonPrincipal>
