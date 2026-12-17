@@ -1,6 +1,7 @@
 interface ErrorBase {
   code?: string
   message?: string
+  details?: string | null
 }
 
 /** Convierte un error de la base de datos en un mensaje claro para el usuario. */
@@ -16,6 +17,7 @@ export function mensajeDeError(error: unknown): string {
     case '23514':
     case 'P0002':
     case 'SDV01':
+    case 'SDV02':
     case '40001':
       return texto || 'Hay un dato no válido.'
     case '23503':
@@ -27,8 +29,10 @@ export function mensajeDeError(error: unknown): string {
 
 export class ErrorDatos extends Error {
   code?: string
+  detalle?: string | null
   constructor(origen: ErrorBase) {
     super(mensajeDeError(origen))
     this.code = origen.code
+    this.detalle = origen.details
   }
 }
