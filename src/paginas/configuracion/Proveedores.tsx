@@ -46,7 +46,11 @@ export function Proveedores() {
           <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Lista de proveedores">
             {(data ?? []).map((p) => (
               <li key={p.id}>
-                <button type="button" onClick={() => setEditando(p)} className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-slate-50">
+                <button
+                  type="button"
+                  onClick={() => setEditando(p)}
+                  className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-slate-50"
+                >
                   <span>
                     <span className="block font-medium">{p.nombre}</span>
                     <span className="block text-sm text-slate-500">{[p.contacto, p.telefono].filter(Boolean).join(' · ')}</span>
@@ -81,7 +85,11 @@ function FormularioProveedor({ proveedor, alTerminar }: { proveedor?: Proveedor;
 
   return (
     <Tarjeta titulo={proveedor ? 'Editar proveedor' : 'Nuevo proveedor'}>
-      <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit(async (d) => guardar.mutateAsync(d).then(alTerminar, () => {}))}>
+      <form
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={handleSubmit(async (d) => guardar.mutateAsync(d).then(alTerminar, () => {}))}
+      >
         {guardar.mensajeError && <Mensaje tipo="error">{guardar.mensajeError}</Mensaje>}
         <Entrada etiqueta="Nombre" error={errors.nombre?.message} {...register('nombre')} />
         <Entrada etiqueta="Identificación fiscal (opcional)" {...register('identificacion_fiscal')} />

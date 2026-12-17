@@ -11,6 +11,7 @@ import type { Tienda } from '../../datos/tipos'
 import { useGuardar } from '../../datos/useGuardar'
 import { formatoCantidad, formatoFecha, formatoImporte, numeroDocumento } from '../../lib/formato'
 import { InsigniaEstado } from '../ventas/comunes'
+import { DeudaDeTienda } from '../ventas/Pagos'
 
 const TEXTO_MODALIDAD = {
   consignacion: 'Paga solo lo que vende (consignación)',
@@ -59,12 +60,10 @@ export function FichaTienda() {
             </Tarjeta>
 
             <PanelCredito tienda={tienda} admin={admin} />
+            <DeudaDeTienda tiendaId={tienda.id} />
 
             <MercaderiaEnTienda tienda={tienda} />
             <UltimasDistribuciones tiendaId={tienda.id} />
-            <p className="text-sm text-slate-500">
-              Ventas, devoluciones, pagos y deuda de esta tienda aparecerán aquí desde las Capas 5 y 6.
-            </p>
           </>
         )}
       </EstadoConsulta>

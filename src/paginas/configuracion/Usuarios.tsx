@@ -24,13 +24,19 @@ export function Usuarios() {
         <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Lista de usuarios">
           {(usuarios.data ?? []).map((u) => (
             <li key={u.id}>
-              <button type="button" onClick={() => setEditando(u)} className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50">
+              <button
+                type="button"
+                onClick={() => setEditando(u)}
+                className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50"
+              >
                 <span className="min-w-0">
                   <span className="block font-medium">{u.nombre}</span>
                   <span className="block truncate text-sm text-slate-500">{u.correo}</span>
                 </span>
                 <span className="flex flex-col items-end gap-1">
-                  <Insignia tono={u.rol === 'administrador' ? 'verde' : 'gris'}>{u.rol === 'administrador' ? 'Administrador' : 'Operador'}</Insignia>
+                  <Insignia tono={u.rol === 'administrador' ? 'verde' : 'gris'}>
+                    {u.rol === 'administrador' ? 'Administrador' : 'Operador'}
+                  </Insignia>
                   {!u.activo && <Insignia tono="ambar">Desactivado</Insignia>}
                 </span>
               </button>
@@ -119,9 +125,21 @@ function EditarUsuario({ usuario, alTerminar }: { usuario: UsuarioApp; alTermina
         {datos.rol === 'operador' && (
           <fieldset className="flex flex-col gap-1">
             <legend className="mb-1 text-sm font-medium text-slate-700">Permisos del operador</legend>
-            <Casilla etiqueta="Puede vender al crédito" checked={datos.puede_vender_credito} onChange={(e) => cambiar('puede_vender_credito', e.target.checked)} />
-            <Casilla etiqueta="Puede registrar pagos" checked={datos.puede_registrar_pagos} onChange={(e) => cambiar('puede_registrar_pagos', e.target.checked)} />
-            <Casilla etiqueta="Puede ver deudas" checked={datos.puede_ver_deudas} onChange={(e) => cambiar('puede_ver_deudas', e.target.checked)} />
+            <Casilla
+              etiqueta="Puede vender al crédito"
+              checked={datos.puede_vender_credito}
+              onChange={(e) => cambiar('puede_vender_credito', e.target.checked)}
+            />
+            <Casilla
+              etiqueta="Puede registrar pagos"
+              checked={datos.puede_registrar_pagos}
+              onChange={(e) => cambiar('puede_registrar_pagos', e.target.checked)}
+            />
+            <Casilla
+              etiqueta="Puede ver deudas"
+              checked={datos.puede_ver_deudas}
+              onChange={(e) => cambiar('puede_ver_deudas', e.target.checked)}
+            />
           </fieldset>
         )}
         <Casilla

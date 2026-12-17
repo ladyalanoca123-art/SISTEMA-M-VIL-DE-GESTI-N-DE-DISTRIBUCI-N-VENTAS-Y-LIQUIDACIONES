@@ -3,6 +3,7 @@ import type { RouteObject } from 'react-router'
 import { Layout } from '../componentes/Layout'
 import { Configuracion } from '../paginas/Configuracion'
 import { Negocio } from '../paginas/configuracion/Negocio'
+import { Parametros } from '../paginas/configuracion/Parametros'
 import { Proveedores } from '../paginas/configuracion/Proveedores'
 import { Usuarios } from '../paginas/configuracion/Usuarios'
 import { Inicio } from '../paginas/Inicio'
@@ -33,6 +34,7 @@ const PANTALLAS_CONFIGURACION: Record<string, ReactNode> = {
   proveedores: <Proveedores />,
   usuarios: <Usuarios />,
   negocio: <Negocio />,
+  parametros: <Parametros />,
 }
 
 const pantallaDe = (ruta: string) => {

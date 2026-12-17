@@ -173,10 +173,7 @@ function Precios({ productoId, admin }: { productoId: string; admin: boolean }) 
   })
 
   return (
-    <Tarjeta
-      titulo="Precio"
-      acciones={<span className="text-xl font-semibold text-slate-900">{formatoImporte(actual, moneda)}</span>}
-    >
+    <Tarjeta titulo="Precio" acciones={<span className="text-xl font-semibold text-slate-900">{formatoImporte(actual, moneda)}</span>}>
       {admin && !cambiando && (
         <Boton variante="secundario" className="mb-3 w-full" onClick={() => setCambiando(true)}>
           Cambiar precio
@@ -205,8 +202,18 @@ function Precios({ productoId, admin }: { productoId: string; admin: boolean }) 
           })}
         >
           {guardar.mensajeError && <Mensaje tipo="error">{guardar.mensajeError}</Mensaje>}
-          <Entrada etiqueta="Nuevo precio de venta" inputMode="decimal" error={errors.precio_venta?.message} {...register('precio_venta')} />
-          <Entrada etiqueta="Nuevo costo (opcional)" inputMode="decimal" error={errors.costo_empresa?.message} {...register('costo_empresa')} />
+          <Entrada
+            etiqueta="Nuevo precio de venta"
+            inputMode="decimal"
+            error={errors.precio_venta?.message}
+            {...register('precio_venta')}
+          />
+          <Entrada
+            etiqueta="Nuevo costo (opcional)"
+            inputMode="decimal"
+            error={errors.costo_empresa?.message}
+            {...register('costo_empresa')}
+          />
           <Entrada
             etiqueta="Rige desde (opcional)"
             type="date"
@@ -238,7 +245,9 @@ function Precios({ productoId, admin }: { productoId: string; admin: boolean }) 
               <span className="text-right">
                 <span className="block font-medium">{formatoImporte(Number(p.precio_venta), moneda)}</span>
                 {admin && p.costo_empresa !== undefined && (
-                  <span className="block text-xs text-slate-500">Costo: {formatoImporte(p.costo_empresa === null ? null : Number(p.costo_empresa), moneda)}</span>
+                  <span className="block text-xs text-slate-500">
+                    Costo: {formatoImporte(p.costo_empresa === null ? null : Number(p.costo_empresa), moneda)}
+                  </span>
                 )}
               </span>
             </li>

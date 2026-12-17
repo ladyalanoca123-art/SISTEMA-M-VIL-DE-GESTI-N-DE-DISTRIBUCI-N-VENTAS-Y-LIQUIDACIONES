@@ -41,7 +41,16 @@ export function NuevoProducto() {
     formState: { errors },
   } = useForm<Campos, unknown, z.output<typeof esquema>>({
     resolver: zodResolver(esquema),
-    defaultValues: { proveedor_id: '', codigo: '', codigo_barras: '', nombre: '', unidad: '', categoria: '', precio_venta: '', costo_empresa: '' },
+    defaultValues: {
+      proveedor_id: '',
+      codigo: '',
+      codigo_barras: '',
+      nombre: '',
+      unidad: '',
+      categoria: '',
+      precio_venta: '',
+      costo_empresa: '',
+    },
   })
 
   // Con un solo proveedor activo no se muestra el selector (RF-42).
@@ -51,9 +60,7 @@ export function NuevoProducto() {
   }, [unico, setValue])
 
   const enviar = handleSubmit(async (d) => {
-    const id = await guardar
-      .mutateAsync({ ...d, precio_venta: d.precio_venta as number, costo_empresa: d.costo_empresa })
-      .catch(() => null)
+    const id = await guardar.mutateAsync({ ...d, precio_venta: d.precio_venta as number, costo_empresa: d.costo_empresa }).catch(() => null)
     if (id) navegar(`/configuracion/productos/${id}`, { replace: true })
   })
 

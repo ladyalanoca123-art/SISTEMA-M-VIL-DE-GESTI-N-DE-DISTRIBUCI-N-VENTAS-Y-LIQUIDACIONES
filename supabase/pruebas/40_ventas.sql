@@ -56,7 +56,7 @@ insert into public.tiendas (nombre, modalidad) values ('Firme sin crédito', 'fi
 insert into public.tiendas (nombre, modalidad) values ('Firme con crédito', 'firme') returning id as t_firme_cred \gset
 select public.cambiar_credito_tienda(:'t_cons_cred', true, 'Prueba');
 select public.cambiar_credito_tienda(:'t_firme_cred', true, 'Prueba');
-select public.actualizar_usuario(:'operador', 'Operador', 'operador', true, false, false, false, 'Sin crédito para la prueba');
+select public.actualizar_usuario(:'operador', 'Operador', 'operador', true, false, false, true, 'Sin crédito para la prueba');
 
 -- ===== Modalidad obligatoria =====
 select pg_temp.espera_error(format($$select public.guardar_distribucion(gen_random_uuid(), %L, %L, null, true)$$, :'t_sin',
@@ -95,7 +95,7 @@ select pg_temp.espera_error(format($$select public.registrar_venta(gen_random_uu
   pg_temp.lineas(:'px', '2')), '42501', 'un operador sin permiso no puede vender al crédito');
 
 select pg_temp.como(:'admin');
-select public.actualizar_usuario(:'operador', 'Operador', 'operador', true, true, false, false, 'Prueba de permiso');
+select public.actualizar_usuario(:'operador', 'Operador', 'operador', true, true, false, true, 'Prueba de permiso');
 select pg_temp.como(:'operador');
 select public.registrar_venta(gen_random_uuid(), :'t_cons_cred', 'credito', pg_temp.lineas(:'px', '2'), 20.00) as v_credito \gset
 select pg_temp.comprobar((select saldo = 20 and pagado = 0 and estado_pago = 'pendiente' from public.ventas_estado_pago where venta_id = :'v_credito'),

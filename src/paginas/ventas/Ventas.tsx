@@ -6,10 +6,11 @@ import { useDevoluciones, useDistribuciones, useMoneda, useVentas } from '../../
 import type { EstadoDocumento } from '../../datos/distribuciones'
 import { coincide, formatoFecha, formatoImporte, numeroDocumento } from '../../lib/formato'
 import { InsigniaEstado, InsigniaPago } from './comunes'
+import { ListaCobros } from './Pagos'
 
-type TipoLista = 'distribuciones' | 'ventas' | 'devoluciones'
+type TipoLista = 'distribuciones' | 'ventas' | 'devoluciones' | 'cobros'
 
-const PESTANAS: { tipo: TipoLista | 'cobros'; nombre: string }[] = [
+const PESTANAS: { tipo: TipoLista; nombre: string }[] = [
   { tipo: 'distribuciones', nombre: 'Distribuciones' },
   { tipo: 'ventas', nombre: 'Ventas' },
   { tipo: 'devoluciones', nombre: 'Devoluciones' },
@@ -35,6 +36,12 @@ const DESCRIPCION: Record<TipoLista, { texto: string; nueva: string; prefijo: st
     prefijo: 'DEV',
     vacia: 'Todavía no hay devoluciones.',
   },
+  cobros: {
+    texto: 'Dinero recibido. Para registrar un pago, abre la venta al crédito.',
+    nueva: '',
+    prefijo: 'COB',
+    vacia: 'Todavía no hay cobros.',
+  },
 }
 
 interface Fila {
@@ -49,44 +56,37 @@ interface Fila {
 
 export function Ventas() {
   const [parametros, setParametros] = useSearchParams()
-  const tipo = (['ventas', 'devoluciones'].includes(parametros.get('tipo') ?? '') ? parametros.get('tipo') : 'distribuciones') as TipoLista
+  const tipo = (
+    ['ventas', 'devoluciones', 'cobros'].includes(parametros.get('tipo') ?? '') ? parametros.get('tipo') : 'distribuciones'
+  ) as TipoLista
   const d = DESCRIPCION[tipo]
 
   return (
     <section className="flex flex-col gap-4">
       <Encabezado titulo="Ventas" />
       <nav aria-label="Tipo de operación" className="-mt-2 flex gap-1 overflow-x-auto">
-        {PESTANAS.map((p) =>
-          p.tipo === 'cobros' ? (
-            <span
-              key={p.tipo}
-              title="Llega en la Capa 6"
-              className="rounded-full bg-slate-200 px-3 py-1.5 text-sm whitespace-nowrap text-slate-500"
-            >
-              {p.nombre}
-            </span>
-          ) : (
-            <button
-              key={p.tipo}
-              type="button"
-              aria-current={tipo === p.tipo ? 'page' : undefined}
-              onClick={() => setParametros(p.tipo === 'distribuciones' ? {} : { tipo: p.tipo }, { replace: true })}
-              className={`rounded-full px-3 py-1.5 text-sm whitespace-nowrap ${
-                tipo === p.tipo ? 'bg-teal-700 font-semibold text-white' : 'bg-white text-slate-700 ring-1 ring-slate-300'
-              }`}
-            >
-              {p.nombre}
-            </button>
-          ),
-        )}
+        {PESTANAS.map((p) => (
+          <button
+            key={p.tipo}
+            type="button"
+            aria-current={tipo === p.tipo ? 'page' : undefined}
+            onClick={() => setParametros(p.tipo === 'distribuciones' ? {} : { tipo: p.tipo }, { replace: true })}
+            className={`rounded-full px-3 py-1.5 text-sm whitespace-nowrap ${
+              tipo === p.tipo ? 'bg-teal-700 font-semibold text-white' : 'bg-white text-slate-700 ring-1 ring-slate-300'
+            }`}
+          >
+            {p.nombre}
+          </button>
+        ))}
       </nav>
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-slate-600">{d.texto}</p>
-        <EnlaceBoton to={d.nueva}>+ Nueva</EnlaceBoton>
+        {d.nueva && <EnlaceBoton to={d.nueva}>+ Nueva</EnlaceBoton>}
       </div>
       {tipo === 'distribuciones' && <ListaDistribuciones />}
       {tipo === 'ventas' && <ListaVentas />}
       {tipo === 'devoluciones' && <ListaDevoluciones />}
+      {tipo === 'cobros' && <ListaCobros />}
     </section>
   )
 }
@@ -136,7 +136,7 @@ function ListaDevoluciones() {
   return <Lista tipo="devoluciones" filas={filas} cargando={isLoading} error={error} />
 }
 
-function Lista({ tipo, filas, cargando, error }: { tipo: TipoLista; filas: Fila[]; cargando: boolean; error: unknown }) {
+function Lista({ tipo, filas, cargando, error }: { tipo: Exclude<TipoLista, 'cobros'>; filas: Fila[]; cargando: boolean; error: unknown }) {
   const moneda = useMoneda()
   const d = DESCRIPCION[tipo]
   const [busqueda, setBusqueda] = useState('')

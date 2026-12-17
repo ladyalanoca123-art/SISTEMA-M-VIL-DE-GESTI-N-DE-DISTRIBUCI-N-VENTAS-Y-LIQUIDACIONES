@@ -1,12 +1,6 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import {
-  asegurarPropietario,
-  borrarDatosDeLaApp,
-  borrarTodo,
-  inactividadVencida,
-  registrarActividad,
-} from '../lib/datosLocales'
+import { asegurarPropietario, borrarDatosDeLaApp, borrarTodo, inactividadVencida, registrarActividad } from '../lib/datosLocales'
 import { AuthContext } from './contexto'
 import { guardarCopiaPerfil, leerCopiaPerfil, leerPerfil } from './perfil'
 import type { EstadoSesion, Perfil, ValorAuth } from './tipos'

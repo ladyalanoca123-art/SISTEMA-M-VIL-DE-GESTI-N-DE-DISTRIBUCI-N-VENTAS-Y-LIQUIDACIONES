@@ -24,7 +24,11 @@ const estilosBoton: Record<Variante, string> = {
   peligro: 'border border-red-300 bg-white text-red-700 hover:bg-red-50',
 }
 
-export function Boton({ variante = 'principal', className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variante?: Variante }) {
+export function Boton({
+  variante = 'principal',
+  className = '',
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variante?: Variante }) {
   return (
     <button
       type="button"
@@ -152,16 +156,13 @@ export function Insignia({ tono, children }: { tono: 'verde' | 'gris' | 'ambar';
 }
 
 /** Muestra carga o error de una consulta; si hay datos, muestra el contenido. */
-export function EstadoConsulta({
-  cargando,
-  error,
-  children,
-}: {
-  cargando: boolean
-  error: unknown
-  children: ReactNode
-}) {
-  if (cargando) return <p className="py-6 text-center text-slate-500" role="status">Cargando…</p>
+export function EstadoConsulta({ cargando, error, children }: { cargando: boolean; error: unknown; children: ReactNode }) {
+  if (cargando)
+    return (
+      <p className="py-6 text-center text-slate-500" role="status">
+        Cargando…
+      </p>
+    )
   if (error) return <Mensaje tipo="error">{error instanceof Error ? error.message : 'No se pudieron cargar los datos.'}</Mensaje>
   return <>{children}</>
 }

@@ -11,7 +11,7 @@ export const SECCIONES_CONFIGURACION: SeccionConfiguracion[] = [
   { ruta: 'proveedores', titulo: 'Proveedores', soloAdministrador: true, capa: 3 },
   { ruta: 'usuarios', titulo: 'Usuarios y permisos', soloAdministrador: true, capa: 3 },
   { ruta: 'negocio', titulo: 'Datos del negocio y catálogos', soloAdministrador: true, capa: 3 },
-  { ruta: 'parametros', titulo: 'Parámetros comerciales', soloAdministrador: true, capa: 7 },
+  { ruta: 'parametros', titulo: 'Parámetros comerciales', soloAdministrador: true, capa: 6 },
   { ruta: 'historial', titulo: 'Historial de movimientos', soloAdministrador: true, capa: 9 },
   { ruta: 'respaldo', titulo: 'Respaldo', soloAdministrador: true, capa: 9 },
 ]

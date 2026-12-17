@@ -4,13 +4,19 @@ import { useAuth } from '../../auth/contexto'
 import { esAdministrador } from '../../auth/tipos'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Buscador, EnlaceBoton, EstadoConsulta, Insignia, ListaVacia } from '../../componentes/ui'
-import { useTiendas } from '../../datos/consultas'
-import { coincide } from '../../lib/formato'
+import { useDeudas, useMoneda, useTiendas } from '../../datos/consultas'
+import { puedeVerPagos } from '../../datos/pagos'
+import { coincide, formatoImporte } from '../../lib/formato'
 
 export function Tiendas() {
   const { usuario } = useAuth()
   const admin = esAdministrador(usuario)
   const { data, isLoading, error } = useTiendas()
+  const moneda = useMoneda()
+  const verDeudas = puedeVerPagos(usuario)
+  const deudas = useDeudas(verDeudas)
+  const deudaDe = useMemo(() => new Map((deudas.data ?? []).map((d) => [d.tienda_id, d.deuda])), [deudas.data])
+  const deudaTotal = (deudas.data ?? []).reduce((s, d) => s + d.deuda, 0)
   const [busqueda, setBusqueda] = useState('')
   const [verInactivas, setVerInactivas] = useState(false)
 
@@ -33,6 +39,11 @@ export function Tiendas() {
         <input type="checkbox" checked={verInactivas} onChange={(e) => setVerInactivas(e.target.checked)} />
         Mostrar también las inactivas
       </label>
+      {verDeudas && deudas.data && (
+        <p className="rounded-xl bg-white px-4 py-3 text-sm text-slate-600">
+          Deuda total de las tiendas: <strong className="text-slate-900">{formatoImporte(deudaTotal, moneda)}</strong>
+        </p>
+      )}
       <EstadoConsulta cargando={isLoading} error={error}>
         {lista.length === 0 ? (
           <ListaVacia>{busqueda ? 'Ninguna tienda coincide con la búsqueda.' : 'Todavía no hay tiendas registradas.'}</ListaVacia>
@@ -46,6 +57,9 @@ export function Tiendas() {
                     <span className="block text-sm text-slate-500">{[t.responsable, t.zona].filter(Boolean).join(' · ')}</span>
                   </span>
                   <span className="flex flex-col items-end gap-1">
+                    {(deudaDe.get(t.id) ?? 0) > 0 && (
+                      <span className="text-sm font-semibold text-amber-700">Debe {formatoImporte(deudaDe.get(t.id) ?? 0, moneda)}</span>
+                    )}
                     {t.credito_autorizado && <Insignia tono="verde">Crédito</Insignia>}
                     {!t.activo && <Insignia tono="gris">Inactiva</Insignia>}
                   </span>

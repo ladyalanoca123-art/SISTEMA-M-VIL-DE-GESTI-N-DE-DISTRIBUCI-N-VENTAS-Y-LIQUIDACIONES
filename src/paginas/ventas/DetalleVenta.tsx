@@ -10,6 +10,7 @@ import { useGuardar } from '../../datos/useGuardar'
 import { anularDevolucion, anularVenta } from '../../datos/ventas'
 import { formatoCantidad, formatoFecha, formatoImporte, numeroDocumento } from '../../lib/formato'
 import { InsigniaEstado, InsigniaPago } from './comunes'
+import { PanelPagos } from './Pagos'
 
 export function DetalleVenta() {
   const { id = '' } = useParams()
@@ -75,31 +76,7 @@ export function DetalleVenta() {
               {v.observacion && <p className="mt-3 text-sm text-slate-600">Observación: {v.observacion}</p>}
             </Tarjeta>
 
-            {v.estado === 'confirmada' && v.ventas_estado_pago && (
-              <Tarjeta titulo="Pago">
-                <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm">
-                  <dt className="text-slate-500">Importe de la venta</dt>
-                  <dd className="text-right">{formatoImporte(v.total, moneda)}</dd>
-                  <dt className="text-slate-500">Pagado</dt>
-                  <dd className="text-right">{formatoImporte(v.ventas_estado_pago.pagado, moneda)}</dd>
-                  <dt className="font-semibold">Saldo pendiente</dt>
-                  <dd className="text-right font-semibold" aria-label="Saldo pendiente">
-                    {formatoImporte(v.ventas_estado_pago.saldo, moneda)}
-                  </dd>
-                </dl>
-                {v.cobros
-                  .filter((c) => c.estado === 'confirmado')
-                  .map((c) => (
-                    <p key={c.numero} className="mt-2 text-sm text-slate-600">
-                      Cobro {numeroDocumento('COB', c.numero)}: {formatoImporte(c.monto, moneda)} · {c.medios_pago?.nombre}
-                      {c.referencia && ` · ${c.referencia}`}
-                    </p>
-                  ))}
-                {v.condicion_pago === 'credito' && (
-                  <p className="mt-2 text-sm text-slate-500">Los pagos en cuotas se registran desde la Capa 6.</p>
-                )}
-              </Tarjeta>
-            )}
+            {v.ventas_estado_pago && <PanelPagos venta={v} />}
 
             {v.estado === 'confirmada' && admin && !v.distribucion_id && (
               <PanelAnular
@@ -107,10 +84,10 @@ export function DetalleVenta() {
                 aviso={
                   v.condicion_pago === 'contado'
                     ? 'Se anulan juntos la venta y su cobro, y la mercadería vuelve a la tienda.'
-                    : 'La venta deja de sumar en la deuda y la mercadería vuelve a la tienda.'
+                    : 'La venta deja de sumar en la deuda y la mercadería vuelve a la tienda. Si tiene pagos vigentes, primero anúlalos uno por uno.'
                 }
                 accion={(m) => anularVenta(v.id, m)}
-                invalidar={[claves.ventas, claves.mercaderia]}
+                invalidar={[claves.ventas, claves.mercaderia, claves.pagos]}
               />
             )}
             {v.estado === 'confirmada' && admin && v.distribucion_id && (

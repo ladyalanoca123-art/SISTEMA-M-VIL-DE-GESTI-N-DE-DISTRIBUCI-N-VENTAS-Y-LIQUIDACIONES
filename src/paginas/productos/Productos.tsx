@@ -42,7 +42,10 @@ export function Productos() {
           <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Lista de productos">
             {lista.map((p) => (
               <li key={p.id}>
-                <Link to={`/configuracion/productos/${p.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
+                <Link
+                  to={`/configuracion/productos/${p.id}`}
+                  className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50"
+                >
                   <span className="min-w-0">
                     <span className="block truncate font-medium text-slate-900">{p.nombre}</span>
                     <span className="block text-sm text-slate-500">

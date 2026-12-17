@@ -4,7 +4,21 @@ PWA *mobile first* para Android. El diseño completo está en el documento **Cap
 
 El sistema es **genérico**: no tiene nombres de empresas, rubros, precios, unidades ni monedas fijas en el código. Todo eso lo carga el administrador desde la app.
 
-## Estado actual: Capa 5, Ventas y devoluciones
+## Estado actual: Capa 6, Pagos en cuotas, saldos y deudas
+
+| Incluye | Dónde |
+|---|---|
+| **Pagos de una venta al crédito**: monto, medio de pago y referencia; nunca más que el saldo y con 2 decimales como máximo | `src/paginas/ventas/Pagos.tsx`, función `registrar_pago` |
+| **Máximo de pagos por venta** configurable por el administrador (empieza en 4; puede ser *sin límite*). Los pagos anulados no cuentan (D-26 en consulta) | Configuración → Parámetros comerciales, funciones `max_pagos_por_venta`, `guardar_max_pagos` |
+| **Resumen después de cada pago** con importe original, pagado antes, este pago, total pagado, saldo y estado (RF-52), más **comprobante PDF** para compartir | `src/lib/pdfPago.ts` |
+| **Historial de pagos** de la venta numerado (Pago n.º 1, 2…) y **anulación** solo del administrador, con motivo | vista `pagos_venta`, función `anular_pago` |
+| **Deuda por tienda**: saldo total, ventas con saldo y últimos pagos en la ficha; deuda en la lista de tiendas | vista `deudas_tiendas` |
+| Pestaña **Cobros** en Ventas | `ListaCobros` |
+| Solo ven pagos y deudas el administrador y los operadores con permiso de *ver deudas* o *registrar pagos* | función `puede_ver_pagos`, políticas de `cobros` y `aplicacion_cobro` |
+
+Pendientes que no se inventaron: **D-22** (cómo se reparte un pago al crédito entre los productos de la venta: se define con las comisiones de la Capa 7; por ahora el pago queda sin reparto), **D-10** (un pago corresponde a una sola venta) y **D-12** (no se acepta pagar de más). No hay intereses, recargos, vencimientos ni límites de crédito.
+
+## Capa 5, Ventas y devoluciones
 
 | Incluye | Dónde |
 |---|---|
@@ -17,7 +31,7 @@ El sistema es **genérico**: no tiene nombres de empresas, rubros, precios, unid
 | **Anulaciones** solo del administrador, con motivo: una venta al contado se anula junto con su cobro; anular una distribución en firme anula su venta | funciones `anular_venta`, `anular_devolucion`, `anular_distribucion` |
 | Ficha de tienda con **entregado, vendido, devuelto y en poder** por producto | vista `mercaderia_en_poder` |
 
-Pendientes que no se inventaron: **D-25** (devoluciones en tiendas que deben todo: por ahora no se registran), **D-08** (destino de lo devuelto), **D-27** (se mantiene que el contado exige el pago completo). Los pagos en cuotas llegan en la Capa 6.
+Pendientes que no se inventaron: **D-25** (devoluciones en tiendas que deben todo: por ahora no se registran), **D-08** (destino de lo devuelto), **D-27** (se mantiene que el contado exige el pago completo).
 
 ## Capa 4, Distribuciones
 
@@ -87,7 +101,7 @@ Se usan dos proyectos de Supabase, uno de **pruebas** y otro de **producción**.
 ### 1. Supabase
 
 1. Crea el proyecto en [supabase.com](https://supabase.com).
-2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql`, `20261217000002_catalogos.sql`, `20261218000001_distribuciones.sql` y `20261219000001_ventas.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
+2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql`, `20261217000002_catalogos.sql`, `20261218000001_distribuciones.sql`, `20261219000001_ventas.sql` y `20261220000001_pagos.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
 3. En **Authentication → Sign In / Providers**:
    - Desactiva **Allow new users to sign up**: solo el administrador crea cuentas.
    - Deja habilitado solo **Email** (correo y contraseña).

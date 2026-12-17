@@ -32,7 +32,14 @@ export function Ingresar() {
       <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
         {aviso && <Mensaje tipo="aviso">{aviso}</Mensaje>}
         {error && <Mensaje tipo="error">{error}</Mensaje>}
-        <Campo etiqueta="Correo" type="email" autoComplete="username" inputMode="email" error={errors.correo?.message} {...register('correo')} />
+        <Campo
+          etiqueta="Correo"
+          type="email"
+          autoComplete="username"
+          inputMode="email"
+          error={errors.correo?.message}
+          {...register('correo')}
+        />
         <Campo
           etiqueta="Contraseña"
           type="password"

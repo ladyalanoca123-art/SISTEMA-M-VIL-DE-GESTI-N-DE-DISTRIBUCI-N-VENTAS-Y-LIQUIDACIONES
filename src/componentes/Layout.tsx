@@ -3,7 +3,6 @@ import { useAuth } from '../auth/contexto'
 import { AvisoConexion } from './AvisoConexion'
 import { PESTANAS } from './pestanas'
 
-
 const claseEnlace = (activo: boolean, lateral: boolean) =>
   [
     'flex items-center gap-1 rounded-lg text-xs font-medium transition-colors',

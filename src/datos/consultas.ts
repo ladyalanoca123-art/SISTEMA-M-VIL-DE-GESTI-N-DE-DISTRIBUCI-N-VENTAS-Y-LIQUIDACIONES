@@ -14,6 +14,7 @@ import {
   type TablaCatalogo,
 } from './catalogos'
 import { listarDistribuciones, mercaderiaEnPoder, obtenerDistribucion } from './distribuciones'
+import { deudasTiendas, listarCobros, maxPagosPorVenta, pagosDeVenta } from './pagos'
 import { listarDevoluciones, listarVentas, obtenerDevolucion, obtenerVenta, ventaDeDistribucion } from './ventas'
 
 export const claves = {
@@ -38,6 +39,11 @@ export const claves = {
   devoluciones: ['devoluciones'] as const,
   devolucionesDe: (tiendaId?: string) => ['devoluciones', 'lista', tiendaId ?? 'todas'] as const,
   devolucion: (id: string) => ['devoluciones', id] as const,
+  pagos: ['pagos'] as const,
+  pagosDe: (ventaId: string) => ['pagos', 'venta', ventaId] as const,
+  cobrosDe: (tiendaId?: string) => ['pagos', 'cobros', tiendaId ?? 'todas'] as const,
+  deudas: ['pagos', 'deudas'] as const,
+  maxPagos: ['parametros', 'max_pagos'] as const,
 }
 
 export const useProveedores = () => useQuery({ queryKey: claves.proveedores, queryFn: listarProveedores })
@@ -62,6 +68,13 @@ export const useVentaDeDistribucion = (id: string) =>
 export const useDevoluciones = (tiendaId?: string) =>
   useQuery({ queryKey: claves.devolucionesDe(tiendaId), queryFn: () => listarDevoluciones(tiendaId) })
 export const useDevolucion = (id: string) => useQuery({ queryKey: claves.devolucion(id), queryFn: () => obtenerDevolucion(id) })
+
+export const usePagosDeVenta = (ventaId: string, habilitado = true) =>
+  useQuery({ queryKey: claves.pagosDe(ventaId), queryFn: () => pagosDeVenta(ventaId), enabled: habilitado })
+export const useCobros = (tiendaId?: string, habilitado = true) =>
+  useQuery({ queryKey: claves.cobrosDe(tiendaId), queryFn: () => listarCobros(tiendaId), enabled: habilitado })
+export const useDeudas = (habilitado = true) => useQuery({ queryKey: claves.deudas, queryFn: deudasTiendas, enabled: habilitado })
+export const useMaxPagos = () => useQuery({ queryKey: claves.maxPagos, queryFn: maxPagosPorVenta })
 
 export function usePrecios(productoId: string) {
   const { usuario } = useAuth()
