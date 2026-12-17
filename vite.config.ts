@@ -12,7 +12,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Sistema de distribución, ventas y liquidaciones',
+        name: 'Distribución y Ventas',
         short_name: 'Distribución',
         description: 'Gestión de distribución, ventas, cobros y liquidaciones',
         lang: 'es',
@@ -21,7 +21,7 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#ffffff',
-        theme_color: '#0f766e',
+        theme_color: '#101c33',
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },

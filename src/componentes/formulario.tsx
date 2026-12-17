@@ -1,4 +1,5 @@
-import type { InputHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
+import { Logotipo } from './Logotipo'
 
 interface CampoProps extends InputHTMLAttributes<HTMLInputElement> {
   etiqueta: string
@@ -8,7 +9,7 @@ interface CampoProps extends InputHTMLAttributes<HTMLInputElement> {
 export function Campo({ etiqueta, error, id, ...props }: CampoProps) {
   const idCampo = id ?? props.name
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={idCampo} className="text-sm font-medium text-slate-700">
         {etiqueta}
       </label>
@@ -16,7 +17,11 @@ export function Campo({ etiqueta, error, id, ...props }: CampoProps) {
         id={idCampo}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${idCampo}-error` : undefined}
-        className="rounded-lg border border-slate-300 px-3 py-3 text-base focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/30"
+        className={`rounded-xl border bg-white px-3.5 py-3 text-base text-slate-900 shadow-sm transition-colors duration-200 placeholder:text-slate-400 focus:outline-none focus:ring-4 ${
+          error
+            ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15'
+            : 'border-slate-300 hover:border-slate-400 focus:border-marino-600 focus:ring-marino-600/15'
+        }`}
         {...props}
       />
       {error && (
@@ -28,10 +33,10 @@ export function Campo({ etiqueta, error, id, ...props }: CampoProps) {
   )
 }
 
-export function BotonPrincipal({ children, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+export function BotonPrincipal({ children, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
-      className="w-full rounded-lg bg-teal-700 px-4 py-3 text-base font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+      className="w-full rounded-xl bg-marino-900 px-4 py-3 text-base font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-marino-800 active:bg-marino-950 disabled:cursor-not-allowed disabled:opacity-60"
       {...props}
     >
       {children}
@@ -42,23 +47,30 @@ export function BotonPrincipal({ children, ...props }: React.ButtonHTMLAttribute
 export function Mensaje({ tipo, children }: { tipo: 'error' | 'aviso' | 'exito'; children: ReactNode }) {
   const estilos = {
     error: 'bg-red-50 text-red-800 border-red-200',
-    aviso: 'bg-amber-50 text-amber-900 border-amber-200',
-    exito: 'bg-teal-50 text-teal-900 border-teal-200',
+    aviso: 'bg-dorado-50 text-dorado-700 border-dorado-200',
+    exito: 'bg-emerald-50 text-emerald-900 border-emerald-200',
   }[tipo]
   return (
-    <p role={tipo === 'error' ? 'alert' : 'status'} className={`rounded-lg border px-3 py-2 text-sm ${estilos}`}>
+    <p role={tipo === 'error' ? 'alert' : 'status'} className={`rounded-xl border px-3.5 py-2.5 text-sm ${estilos}`}>
       {children}
     </p>
   )
 }
 
+/** Enlace de texto secundario (por ejemplo, "¿Olvidaste tu contraseña?"). */
+export const claseEnlace = 'text-center text-sm font-medium text-marino-700 underline-offset-4 hover:text-marino-900 hover:underline'
+
 export function PantallaAcceso({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-sm">
-        <p className="mb-1 text-sm font-medium text-teal-700">Distribución y ventas</p>
-        <h1 className="mb-6 text-2xl font-semibold text-slate-900">{titulo}</h1>
-        {children}
+    <main className="flex min-h-dvh flex-col items-center justify-center bg-slate-100 px-4 py-10">
+      <div className="w-full max-w-sm">
+        <div className="mb-6 flex justify-center">
+          <Logotipo />
+        </div>
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-suave sm:p-8">
+          <h1 className="mb-6 text-2xl font-semibold tracking-tight text-marino-900">{titulo}</h1>
+          {children}
+        </div>
       </div>
     </main>
   )

@@ -13,6 +13,7 @@ import {
   obtenerTienda,
   type TablaCatalogo,
 } from './catalogos'
+import { resumenDelDia } from './inicio'
 import { listarDistribuciones, mercaderiaEnPoder, obtenerDistribucion } from './distribuciones'
 import { configuracionesLiquidacion, listarLiquidaciones, obtenerLiquidacion, porPagarEmpresa } from './liquidaciones'
 import { deudasTiendas, listarCobros, maxPagosPorVenta, pagosDeVenta } from './pagos'
@@ -49,6 +50,8 @@ export const claves = {
   liquidacion: (id: string) => ['liquidaciones', id] as const,
   porPagarEmpresa: ['liquidaciones', 'por_pagar'] as const,
   configLiquidacion: ['proveedores', 'liquidacion'] as const,
+  // Empieza con 'ventas' para que se actualice cuando se registran ventas o pagos.
+  resumenHoy: ['ventas', 'resumen-hoy'] as const,
 }
 
 export const useProveedores = () => useQuery({ queryKey: claves.proveedores, queryFn: listarProveedores })
@@ -95,3 +98,5 @@ export function usePrecios(productoId: string) {
 export function useMoneda(): string {
   return useDatosNegocio().data?.moneda ?? ''
 }
+
+export const useResumenDelDia = () => useQuery({ queryKey: claves.resumenHoy, queryFn: resumenDelDia, retry: false })

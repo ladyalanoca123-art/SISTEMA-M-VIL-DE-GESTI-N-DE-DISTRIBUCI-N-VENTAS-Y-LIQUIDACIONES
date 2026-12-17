@@ -1,17 +1,63 @@
 @import 'tailwindcss';
 
+/*
+ * Identidad visual de "Distribución y Ventas".
+ * - Azul marino: color principal (menú, botones, títulos).
+ * - Dorado: acento (logotipo, sección activa, detalles).
+ * - Blanco y gris claro: fondos.
+ */
+@theme {
+  --font-sans: 'Inter', 'Segoe UI', Roboto, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
+  --color-marino-50: #eef2f8;
+  --color-marino-100: #dbe3ef;
+  --color-marino-200: #b6c5dd;
+  --color-marino-300: #879fc2;
+  --color-marino-400: #5b77a1;
+  --color-marino-500: #3d5884;
+  --color-marino-600: #2d4469;
+  --color-marino-700: #223454;
+  --color-marino-800: #182743;
+  --color-marino-900: #101c33;
+  --color-marino-950: #0a1324;
+
+  --color-dorado-50: #fdf8ec;
+  --color-dorado-100: #f9edcc;
+  --color-dorado-200: #f2d993;
+  --color-dorado-300: #eac25b;
+  --color-dorado-400: #e2ac35;
+  --color-dorado-500: #c98f1d;
+  --color-dorado-600: #a77116;
+  --color-dorado-700: #845616;
+
+  --shadow-suave: 0 1px 2px rgb(16 28 51 / 0.05), 0 2px 8px rgb(16 28 51 / 0.05);
+}
+
 :root {
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-  color: #0f172a;
+  font-family: var(--font-sans);
+  color: var(--color-slate-900);
   -webkit-tap-highlight-color: transparent;
+  accent-color: var(--color-marino-800);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   margin: 0;
-  background: #f8fafc;
+  background: var(--color-slate-100);
+}
+
+/* Foco visible y coherente con la identidad al navegar con teclado. */
+:focus-visible {
+  outline: 2px solid var(--color-dorado-400);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

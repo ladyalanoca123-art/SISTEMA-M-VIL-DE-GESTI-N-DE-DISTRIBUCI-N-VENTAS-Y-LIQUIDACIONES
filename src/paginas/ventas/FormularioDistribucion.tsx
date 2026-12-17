@@ -123,7 +123,7 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
               disabled={i + 1 > paso && !(i === 1 && tienda) && !(i === 2 && listo)}
               onClick={() => setPaso((i + 1) as Paso)}
               aria-current={paso === i + 1 ? 'step' : undefined}
-              className={`w-full rounded-full py-1 ${paso === i + 1 ? 'bg-teal-700 text-white' : 'bg-slate-200 text-slate-600'} disabled:opacity-50`}
+              className={`w-full rounded-full py-1 ${paso === i + 1 ? 'bg-marino-900 text-white' : 'bg-slate-200 text-slate-600'} disabled:opacity-50`}
             >
               {i + 1}. {nombre}
             </button>
@@ -150,7 +150,7 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
       {paso === 2 && (
         <EstadoConsulta cargando={productos.isLoading} error={productos.error}>
           {tienda && (
-            <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">
+            <p className="rounded-lg bg-marino-50 px-3 py-2 text-sm text-marino-900">
               Tienda: <strong>{tienda.nombre}</strong>
               {firme && ' · debe todo lo que se le deja'}
             </p>
@@ -285,7 +285,7 @@ function ElegirProductos({
             const invalida = texto !== '' && cantidad === null
             const sinPrecio = p.precio_actual === null
             return (
-              <li key={p.id} className={`rounded-xl bg-white p-3 shadow-sm ${texto !== '' ? 'ring-2 ring-teal-600' : ''}`}>
+              <li key={p.id} className={`rounded-xl bg-white p-3 shadow-sm ${texto !== '' ? 'ring-2 ring-marino-600' : ''}`}>
                 <div className="flex items-start justify-between gap-2">
                   <span className="min-w-0">
                     <span className="block font-medium text-slate-900">{p.nombre}</span>
@@ -366,7 +366,7 @@ function Resumen({
   const tiene = new Map((enPoder.data ?? []).map((m) => [m.producto_id, m.en_poder]))
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-xl bg-teal-700 p-4 text-white">
+      <div className="rounded-xl bg-marino-900 p-4 text-white">
         <p className="text-sm opacity-80">Entregar a</p>
         <p className="text-2xl font-bold">{tiendaNombre}</p>
       </div>

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router'
 import { z } from 'zod'
-import { BotonPrincipal, Campo, Mensaje, PantallaAcceso } from '../componentes/formulario'
+import { BotonPrincipal, Campo, claseEnlace, Mensaje, PantallaAcceso } from '../componentes/formulario'
 import { supabase } from '../lib/supabase'
 
 const esquema = z.object({ correo: z.email({ error: 'Escribe un correo válido.' }) })
@@ -34,7 +34,7 @@ export function RecuperarContrasena() {
       {enviado ? (
         <div className="flex flex-col gap-4">
           <Mensaje tipo="exito">Si el correo está registrado, te llegará un enlace para crear una contraseña nueva.</Mensaje>
-          <Link to="/ingresar" className="text-center text-sm text-teal-700 underline">
+          <Link to="/ingresar" className={claseEnlace}>
             Volver a ingresar
           </Link>
         </div>
@@ -52,7 +52,7 @@ export function RecuperarContrasena() {
           <BotonPrincipal type="submit" disabled={isSubmitting}>
             Enviar enlace
           </BotonPrincipal>
-          <Link to="/ingresar" className="text-center text-sm text-teal-700 underline">
+          <Link to="/ingresar" className={claseEnlace}>
             Volver a ingresar
           </Link>
         </form>

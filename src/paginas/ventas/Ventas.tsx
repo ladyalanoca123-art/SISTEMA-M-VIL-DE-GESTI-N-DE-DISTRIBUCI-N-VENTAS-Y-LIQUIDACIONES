@@ -72,7 +72,7 @@ export function Ventas() {
             aria-current={tipo === p.tipo ? 'page' : undefined}
             onClick={() => setParametros(p.tipo === 'distribuciones' ? {} : { tipo: p.tipo }, { replace: true })}
             className={`rounded-full px-3 py-1.5 text-sm whitespace-nowrap ${
-              tipo === p.tipo ? 'bg-teal-700 font-semibold text-white' : 'bg-white text-slate-700 ring-1 ring-slate-300'
+              tipo === p.tipo ? 'bg-marino-900 font-semibold text-white' : 'bg-white text-slate-700 ring-1 ring-slate-300'
             }`}
           >
             {p.nombre}

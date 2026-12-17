@@ -153,11 +153,11 @@ function Formulario({ tipo }: { tipo: Tipo }) {
 
       {paso === 2 && tienda && (
         <EstadoConsulta cargando={enPoder.isLoading || productos.isLoading} error={enPoder.error ?? productos.error}>
-          <p className="flex items-center justify-between gap-2 rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">
+          <p className="flex items-center justify-between gap-2 rounded-lg bg-marino-50 px-3 py-2 text-sm text-marino-900">
             <span>
               Tienda: <strong>{tienda.nombre}</strong>
             </span>
-            <button type="button" className="text-teal-700 underline" onClick={() => setPaso(1)}>
+            <button type="button" className="text-marino-700 underline" onClick={() => setPaso(1)}>
               Cambiar
             </button>
           </p>
@@ -173,7 +173,7 @@ function Formulario({ tipo }: { tipo: Tipo }) {
                 <label
                   key={valor}
                   className={`flex items-center justify-center gap-2 rounded-lg border px-2 py-2 text-sm font-semibold ${
-                    modo === valor ? 'border-teal-700 bg-teal-50 text-teal-900' : 'border-slate-300 text-slate-700'
+                    modo === valor ? 'border-marino-900 bg-marino-50 text-marino-900' : 'border-slate-300 text-slate-700'
                   }`}
                 >
                   <input
@@ -201,7 +201,7 @@ function Formulario({ tipo }: { tipo: Tipo }) {
                 const linea = lineas.find((l) => l.m.producto_id === m.producto_id)
                 const nombre = m.productos?.nombre ?? ''
                 return (
-                  <li key={m.producto_id} className={`rounded-xl bg-white p-3 shadow-sm ${linea ? 'ring-2 ring-teal-600' : ''}`}>
+                  <li key={m.producto_id} className={`rounded-xl bg-white p-3 shadow-sm ${linea ? 'ring-2 ring-marino-600' : ''}`}>
                     <div className="flex items-start justify-between gap-2">
                       <span className="min-w-0">
                         <span className="block font-medium text-slate-900">{nombre}</span>
@@ -255,7 +255,7 @@ function Formulario({ tipo }: { tipo: Tipo }) {
 
       {paso === 3 && tienda && (
         <>
-          <div className="rounded-xl bg-teal-700 p-4 text-white">
+          <div className="rounded-xl bg-marino-900 p-4 text-white">
             <p className="text-sm opacity-80">{tipo === 'venta' ? 'Venta a' : 'Devolución de'}</p>
             <p className="text-2xl font-bold">{tienda.nombre}</p>
           </div>
