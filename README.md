@@ -2,7 +2,25 @@
 
 PWA *mobile first* para Android. El diseño completo está en el documento **Capa 1: Análisis y diseño** (versión 6). Este repositorio avanza por capas, y cada capa se aprueba antes de empezar la siguiente.
 
-## Estado actual: Capa 2, Fundaciones
+El sistema es **genérico**: no tiene nombres de empresas, rubros, precios, unidades ni monedas fijas en el código. Todo eso lo carga el administrador desde la app.
+
+## Estado actual: Capa 3, Catálogos
+
+| Incluye | Dónde |
+|---|---|
+| **Tiendas** (clientes): nombre libre o apodo, responsable, teléfono, dirección, zona y notas; buscador sin importar tildes ni mayúsculas; activar o desactivar sin borrar | `src/paginas/tiendas/` |
+| Autorizar o retirar crédito a una tienda, con motivo obligatorio (solo administrador). No fija montos, plazos ni intereses | `FichaTienda.tsx`, función `cambiar_credito_tienda` |
+| **Productos**: código, código de barras opcional, descripción, unidad (texto libre), categoría opcional; buscador por código, código de barras o nombre | `src/paginas/productos/` |
+| **Precios con historial**: el precio de venta y el costo opcional se cambian con fecha de inicio y motivo; nunca se sobrescribe un precio anterior; el operador no ve el costo | `DetalleProducto.tsx`, funciones `crear_producto`, `cambiar_precio`, `precio_vigente` |
+| **Proveedores**: uno o varios; con uno solo, el selector se oculta (RF-42) | `src/paginas/configuracion/Proveedores.tsx` |
+| **Usuarios y permisos**: dar de alta en la app las cuentas creadas en Supabase, cambiar rol, permisos y estado con motivo; nadie puede quitarse a sí mismo el rol ni dejar el sistema sin administrador | `src/paginas/configuracion/Usuarios.tsx` |
+| **Datos del negocio**: nombre, identificación fiscal, teléfono, dirección y símbolo de moneda; medios de pago y motivos de devolución editables | `src/paginas/configuracion/Negocio.tsx` |
+| **Historial de cambios** inmutable de todos los catálogos y usuarios (quién, cuándo, antes, después, motivo) | `supabase/migrations/20261217000001_auditoria.sql` |
+| Seguridad por filas: todos los usuarios activos leen los catálogos; solo el administrador los modifica; nada se borra | `supabase/migrations/20261217000002_catalogos.sql` |
+
+El único dato inicial es el medio de pago "Efectivo", que el administrador puede desactivar.
+
+## Capa 2, Fundaciones
 
 | Incluye | Dónde |
 |---|---|
@@ -39,7 +57,7 @@ Se usan dos proyectos de Supabase, uno de **pruebas** y otro de **producción**.
 ### 1. Supabase
 
 1. Crea el proyecto en [supabase.com](https://supabase.com).
-2. Aplica la migración: en **SQL Editor**, pega y ejecuta el contenido de `supabase/migrations/20261215000001_usuarios.sql`. También puedes usar `supabase db push` con la CLI de Supabase.
+2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql` y `20261217000002_catalogos.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
 3. En **Authentication → Sign In / Providers**:
    - Desactiva **Allow new users to sign up**: solo el administrador crea cuentas.
    - Deja habilitado solo **Email** (correo y contraseña).
@@ -55,8 +73,12 @@ Se usan dos proyectos de Supabase, uno de **pruebas** y otro de **producción**.
      insert into public.usuarios (id, nombre, rol) values ('UID-copiado', 'Nombre del jefe', 'administrador');
      ```
 
-   Los operadores se crean igual, con `'operador'`. Desde la Capa 3 se gestionarán desde la app.
-6. En **Project Settings → API Keys**, copia la **URL del proyecto** y la **clave pública** (*publishable* o *anon*).
+   Este paso por SQL solo se hace para el **primer** administrador.
+6. Para cada usuario nuevo después:
+   - En **Authentication → Users → Add user** (o **Invite user**), crea la cuenta con su correo.
+   - En la app, el administrador entra a **Configuración → Usuarios y permisos → Cuentas por dar de alta**, le pone nombre y rol.
+   - Así la app nunca necesita la clave secreta de Supabase.
+7. En **Project Settings → API Keys**, copia la **URL del proyecto** y la **clave pública** (*publishable* o *anon*).
    - **Nunca** uses la clave `service_role` ni la clave secreta en la app.
 
 ### 2. Cloudflare Pages (despliegue automático)
@@ -91,5 +113,7 @@ npm run dev
 
 ## Decisiones pendientes que afectan a esta capa
 
-- **D-14** (matriz de permisos): la tabla `usuarios` ya tiene los tres permisos individuales, desactivados por defecto. Qué ve cada rol se ajustará cuando se responda.
+- **D-14** (matriz de permisos): la tabla `usuarios` ya tiene los tres permisos individuales, desactivados por defecto. Qué ve cada rol se ajustará cuando se responda. Por ahora, el operador ve tiendas y productos con su precio de venta, pero no el costo ni el historial de cambios.
+- **Proveedores**: el sistema admite uno o varios.
+- **Unidades**: texto libre por producto (por ejemplo PZA, CAJA, KG), sin lista fija.
 - **Tiempo de inactividad (RF-04)**: el valor de 30 minutos es técnico y provisional.

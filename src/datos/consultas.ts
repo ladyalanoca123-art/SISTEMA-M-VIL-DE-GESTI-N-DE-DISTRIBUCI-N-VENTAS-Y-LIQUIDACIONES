@@ -1,0 +1,47 @@
+import { useQuery } from '@tanstack/react-query'
+import { useAuth } from '../auth/contexto'
+import { esAdministrador } from '../auth/tipos'
+import {
+  historialPrecios,
+  leerDatosNegocio,
+  listarCatalogo,
+  listarCuentasPendientes,
+  listarProductos,
+  listarProveedores,
+  listarTiendas,
+  listarUsuarios,
+  obtenerTienda,
+  type TablaCatalogo,
+} from './catalogos'
+
+export const claves = {
+  proveedores: ['proveedores'] as const,
+  productos: ['productos'] as const,
+  precios: (id: string, conCosto: boolean) => ['precios', id, conCosto] as const,
+  tiendas: ['tiendas'] as const,
+  tienda: (id: string) => ['tiendas', id] as const,
+  catalogo: (t: TablaCatalogo) => ['catalogo', t] as const,
+  negocio: ['negocio'] as const,
+  usuarios: ['usuarios'] as const,
+  pendientes: ['usuarios', 'pendientes'] as const,
+}
+
+export const useProveedores = () => useQuery({ queryKey: claves.proveedores, queryFn: listarProveedores })
+export const useProductos = () => useQuery({ queryKey: claves.productos, queryFn: listarProductos })
+export const useTiendas = () => useQuery({ queryKey: claves.tiendas, queryFn: listarTiendas })
+export const useTienda = (id: string) => useQuery({ queryKey: claves.tienda(id), queryFn: () => obtenerTienda(id) })
+export const useCatalogo = (t: TablaCatalogo) => useQuery({ queryKey: claves.catalogo(t), queryFn: () => listarCatalogo(t) })
+export const useDatosNegocio = () => useQuery({ queryKey: claves.negocio, queryFn: leerDatosNegocio })
+export const useUsuarios = () => useQuery({ queryKey: claves.usuarios, queryFn: listarUsuarios })
+export const useCuentasPendientes = () => useQuery({ queryKey: claves.pendientes, queryFn: listarCuentasPendientes })
+
+export function usePrecios(productoId: string) {
+  const { usuario } = useAuth()
+  const conCosto = esAdministrador(usuario)
+  return useQuery({ queryKey: claves.precios(productoId, conCosto), queryFn: () => historialPrecios(productoId, conCosto) })
+}
+
+/** Símbolo de moneda definido en los datos del negocio (vacío si no se definió). */
+export function useMoneda(): string {
+  return useDatosNegocio().data?.moneda ?? ''
+}
