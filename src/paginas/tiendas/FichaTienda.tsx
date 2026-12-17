@@ -1,15 +1,16 @@
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { useAuth } from '../../auth/contexto'
 import { esAdministrador } from '../../auth/tipos'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
 import { AreaTexto, Boton, EnlaceBoton, EstadoConsulta, Insignia, Tarjeta, Volver } from '../../componentes/ui'
 import { cambiarCreditoTienda } from '../../datos/catalogos'
-import { claves, useTienda } from '../../datos/consultas'
+import { claves, useDistribuciones, useMercaderiaEnPoder, useMoneda, useTienda } from '../../datos/consultas'
 import type { Tienda } from '../../datos/tipos'
 import { useGuardar } from '../../datos/useGuardar'
-import { formatoFecha } from '../../lib/formato'
+import { formatoCantidad, formatoFecha, formatoImporte, numeroDocumento } from '../../lib/formato'
+import { InsigniaEstado } from '../ventas/comunes'
 
 export function FichaTienda() {
   const { id = '' } = useParams()
@@ -46,11 +47,11 @@ export function FichaTienda() {
 
             <PanelCredito tienda={tienda} admin={admin} />
 
-            <Tarjeta titulo="Mercadería, ventas y pagos">
-              <p className="text-sm text-slate-500">
-                Lo entregado, vendido, cobrado y la deuda de esta tienda aparecerán aquí desde las Capas 4 a 6.
-              </p>
-            </Tarjeta>
+            <MercaderiaEnTienda tiendaId={tienda.id} activa={tienda.activo} />
+            <UltimasDistribuciones tiendaId={tienda.id} />
+            <p className="text-sm text-slate-500">
+              Ventas, devoluciones, pagos y deuda de esta tienda aparecerán aquí desde las Capas 5 y 6.
+            </p>
           </>
         )}
       </EstadoConsulta>
@@ -121,6 +122,68 @@ function PanelCredito({ tienda, admin }: { tienda: Tienda; admin: boolean }) {
           </div>
         </form>
       )}
+    </Tarjeta>
+  )
+}
+
+/** Mercadería en poder de la tienda, por producto, calculada desde el kardex (Capa 1, 3.6). */
+function MercaderiaEnTienda({ tiendaId, activa }: { tiendaId: string; activa: boolean }) {
+  const { data, isLoading, error } = useMercaderiaEnPoder(tiendaId)
+  return (
+    <Tarjeta
+      titulo="Mercadería en tienda"
+      acciones={activa && <EnlaceBoton to={`/ventas/distribuciones/nueva?tienda=${tiendaId}`}>Distribuir</EnlaceBoton>}
+    >
+      <EstadoConsulta cargando={isLoading} error={error}>
+        {(data ?? []).length === 0 ? (
+          <p className="text-sm text-slate-500">Esta tienda no tiene mercadería entregada.</p>
+        ) : (
+          <ul className="divide-y divide-slate-100 text-sm" aria-label="Mercadería en tienda">
+            {(data ?? []).map((m) => (
+              <li key={m.producto_id} className="flex justify-between gap-2 py-2">
+                <span>
+                  <span className="block font-medium text-slate-900">{m.productos?.nombre}</span>
+                  <span className="block text-slate-500">{m.productos?.codigo}</span>
+                </span>
+                <span className="font-semibold whitespace-nowrap">
+                  {formatoCantidad(m.en_poder)} {m.productos?.unidad}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </EstadoConsulta>
+    </Tarjeta>
+  )
+}
+
+function UltimasDistribuciones({ tiendaId }: { tiendaId: string }) {
+  const moneda = useMoneda()
+  const { data, isLoading, error } = useDistribuciones(tiendaId)
+  return (
+    <Tarjeta titulo="Distribuciones">
+      <EstadoConsulta cargando={isLoading} error={error}>
+        {(data ?? []).length === 0 ? (
+          <p className="text-sm text-slate-500">Todavía no hay distribuciones a esta tienda.</p>
+        ) : (
+          <ul className="divide-y divide-slate-100 text-sm" aria-label="Distribuciones de la tienda">
+            {(data ?? []).slice(0, 10).map((d) => (
+              <li key={d.id}>
+                <Link to={`/ventas/distribuciones/${d.id}`} className="flex items-center justify-between gap-2 py-2">
+                  <span>
+                    <span className="block font-medium text-slate-900">{numeroDocumento('DIS', d.numero)}</span>
+                    <span className="block text-slate-500">{formatoFecha(d.confirmado_en ?? d.creado_en)}</span>
+                  </span>
+                  <span className="flex flex-col items-end gap-1">
+                    <span className="font-semibold">{formatoImporte(d.total, moneda)}</span>
+                    <InsigniaEstado estado={d.estado} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </EstadoConsulta>
     </Tarjeta>
   )
 }

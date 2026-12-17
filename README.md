@@ -4,7 +4,22 @@ PWA *mobile first* para Android. El diseño completo está en el documento **Cap
 
 El sistema es **genérico**: no tiene nombres de empresas, rubros, precios, unidades ni monedas fijas en el código. Todo eso lo carga el administrador desde la app.
 
-## Estado actual: Capa 3, Catálogos
+## Estado actual: Capa 4, Distribuciones
+
+| Incluye | Dónde |
+|---|---|
+| **Nueva distribución en 3 pasos**: tienda, productos (buscador, botones + y −, cantidades con coma decimal) y resumen con la tienda en grande | `src/paginas/ventas/FormularioDistribucion.tsx` |
+| **Cantidad × Precio = Subtotal** y total siempre visible; la base de datos vuelve a calcular todo y, si un precio cambió, avisa antes de confirmar | función `guardar_distribucion` |
+| Precio y costo **congelados** en cada línea: un cambio de precio posterior no altera lo entregado | `detalle_distribucion` |
+| **Borrador, confirmar y anular**: el borrador no cuenta; lo confirmado no se edita; solo el administrador anula, con motivo | `DetalleDistribucion.tsx`, funciones `descartar_borrador_distribucion` y `anular_distribucion` |
+| **Sin duplicados**: clave de operación creada al abrir el formulario; reenviar no registra dos veces | `clave_operacion` (única) |
+| **Kardex** inmutable y **mercadería en poder de cada tienda**, visible en su ficha con el botón Distribuir | `movimientos_inventario`, vista `mercaderia_en_poder` |
+| **Comprobante PDF de entrega** para compartir por WhatsApp (solo distribuciones confirmadas) | `src/lib/pdfDistribucion.ts` |
+| Pestaña **Ventas** con la lista de distribuciones, buscador y filtro por estado | `src/paginas/ventas/Ventas.tsx` |
+
+Según D-03, la mercadería va directo a las tiendas: no hay recepciones ni stock propio. Si una distribución genera además una venta (D-01) se resuelve en la Capa 5.
+
+## Capa 3, Catálogos
 
 | Incluye | Dónde |
 |---|---|
@@ -57,7 +72,7 @@ Se usan dos proyectos de Supabase, uno de **pruebas** y otro de **producción**.
 ### 1. Supabase
 
 1. Crea el proyecto en [supabase.com](https://supabase.com).
-2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql` y `20261217000002_catalogos.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
+2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql`, `20261217000002_catalogos.sql` y `20261218000001_distribuciones.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
 3. En **Authentication → Sign In / Providers**:
    - Desactiva **Allow new users to sign up**: solo el administrador crea cuentas.
    - Deja habilitado solo **Email** (correo y contraseña).

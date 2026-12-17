@@ -7,6 +7,24 @@ export function formatoImporte(valor: number | null | undefined, moneda = ''): s
   return moneda ? `${moneda} ${texto}` : texto
 }
 
+const cantidad = new Intl.NumberFormat('es', { maximumFractionDigits: 3 })
+
+/** Cantidad sin decimales innecesarios (3, 2,5, 0,125). */
+export function formatoCantidad(valor: number | null | undefined): string {
+  if (valor === null || valor === undefined || Number.isNaN(valor)) return '—'
+  return cantidad.format(valor)
+}
+
+/** Subtotal de una línea redondeado a 2 decimales, igual que la base de datos. */
+export function subtotal(cant: number, precio: number): number {
+  return Math.round(Math.round(cant * precio * 1e6) / 1e4) / 100
+}
+
+/** Número legible de documento, por ejemplo DIS-000123. */
+export function numeroDocumento(prefijo: string, numero: number): string {
+  return `${prefijo}-${String(numero).padStart(6, '0')}`
+}
+
 export function formatoFecha(iso: string | null | undefined): string {
   if (!iso) return '—'
   return new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))

@@ -15,6 +15,8 @@ export function mensajeDeError(error: unknown): string {
       return 'No tienes permiso para hacer esta operación.'
     case '23514':
     case 'P0002':
+    case 'SDV01':
+    case '40001':
       return texto || 'Hay un dato no válido.'
     case '23503':
       return 'Falta un dato relacionado (por ejemplo, el proveedor).'

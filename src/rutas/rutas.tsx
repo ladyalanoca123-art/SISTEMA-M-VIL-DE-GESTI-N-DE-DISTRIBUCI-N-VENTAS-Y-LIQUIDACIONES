@@ -10,6 +10,9 @@ import { Ingresar } from '../paginas/Ingresar'
 import { NoEncontrada } from '../paginas/NoEncontrada'
 import { NuevaContrasena } from '../paginas/NuevaContrasena'
 import { PaginaPendiente } from '../paginas/PaginaPendiente'
+import { DetalleDistribucion } from '../paginas/ventas/DetalleDistribucion'
+import { EditarDistribucion, NuevaDistribucion } from '../paginas/ventas/FormularioDistribucion'
+import { Ventas } from '../paginas/ventas/Ventas'
 import { DetalleProducto } from '../paginas/productos/DetalleProducto'
 import { NuevoProducto } from '../paginas/productos/NuevoProducto'
 import { Productos } from '../paginas/productos/Productos'
@@ -51,7 +54,10 @@ export const rutas: RouteObject[] = [
         element: <Layout />,
         children: [
           { index: true, element: <Inicio /> },
-          { path: 'ventas', element: <PaginaPendiente titulo="Ventas" capa="4 y 5" /> },
+          { path: 'ventas', element: <Ventas /> },
+          { path: 'ventas/distribuciones/nueva', element: <NuevaDistribucion /> },
+          { path: 'ventas/distribuciones/:id', element: <DetalleDistribucion /> },
+          { path: 'ventas/distribuciones/:id/editar', element: <EditarDistribucion /> },
           { path: 'tiendas', element: <Tiendas /> },
           { path: 'tiendas/:id', element: <FichaTienda /> },
           { path: 'reportes', element: <PaginaPendiente titulo="Reportes" capa="8" /> },
