@@ -9,6 +9,7 @@ import { guardarProveedor, type DatosProveedor } from '../../datos/catalogos'
 import { claves, useProveedores } from '../../datos/consultas'
 import type { Proveedor } from '../../datos/tipos'
 import { useGuardar } from '../../datos/useGuardar'
+import { LiquidacionProveedor } from './LiquidacionProveedor'
 
 const opcional = z
   .string()
@@ -39,6 +40,7 @@ export function Proveedores() {
       </div>
       <p className="text-sm text-slate-500">Empresas que te entregan los productos. Si trabajas con una sola, registra solo esa.</p>
       {editando && <FormularioProveedor proveedor={editando === 'nuevo' ? undefined : editando} alTerminar={() => setEditando(null)} />}
+      {editando && editando !== 'nuevo' && <LiquidacionProveedor proveedorId={editando.id} />}
       <EstadoConsulta cargando={isLoading} error={error}>
         {(data ?? []).length === 0 ? (
           <ListaVacia>Todavía no hay proveedores.</ListaVacia>

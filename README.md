@@ -4,7 +4,23 @@ PWA *mobile first* para Android. El diseño completo está en el documento **Cap
 
 El sistema es **genérico**: no tiene nombres de empresas, rubros, precios, unidades ni monedas fijas en el código. Todo eso lo carga el administrador desde la app.
 
-## Estado actual: Capa 6, Pagos en cuotas, saldos y deudas
+## Estado actual: Capa 7, Liquidaciones y pagos a la empresa
+
+| Incluye | Dónde |
+|---|---|
+| **Forma de liquidar de cada proveedor**, sin valores por defecto: cuándo se le debe (por lo vendido o por lo entregado) y cómo se calcula la ganancia (margen o porcentaje de comisión que escribe el administrador). D-06 y D-07 en consulta: se aplicó la opción recomendada, *se elige en cada proveedor* | Configuración → Proveedores, funciones `configurar_liquidacion_proveedor`, `proveedores_liquidacion` |
+| **Calcular una liquidación** por proveedor y período: entran solo documentos confirmados del período, de productos de ese proveedor y que no estén en otra liquidación vigente. Nace **abierta** para revisarla | Reportes → Liquidaciones, función `generar_liquidacion` |
+| Si un producto se vendió sin costo registrado y la ganancia es por margen, la app pide escribir ese costo antes de liquidar | error `SDV02` |
+| **Cerrar** (los documentos quedan bloqueados) y **anular** con motivo (libera los documentos) | funciones `cerrar_liquidacion`, `anular_liquidacion` |
+| **Pagos a la empresa** de liquidaciones cerradas, nunca más que el saldo; anulación con motivo | funciones `registrar_pago_empresa`, `anular_pago_empresa` |
+| **Por pagar a cada empresa** y **PDF de la liquidación** | vista `por_pagar_empresa`, `src/lib/pdfLiquidacion.ts` |
+| La base, el tipo de ganancia y el porcentaje se copian en cada liquidación: cambiarlos después no altera las anteriores (RF-45) | tabla `liquidaciones` |
+| Un mismo documento no entra en dos liquidaciones vigentes (RF-31); una venta o distribución incluida en una liquidación vigente (abierta o cerrada) no se anula | índice `detalle_liquidacion_origen_unico`, trigger `bloquear_anulacion_liquidada` |
+| Solo el administrador ve liquidaciones, costos, ganancias y la forma de ganancia de cada proveedor | políticas de `liquidaciones`, `detalle_liquidacion`, `pagos_empresa` |
+
+Pendientes que no se inventaron: **D-22** (la liquidación *por lo cobrado* espera saber cómo se reparte un pago parcial entre productos), **D-08** (devoluciones aceptadas por la empresa), **D-11** (no hay período fijo: se elige cada vez), **D-20** (gastos), **D-24** (deudas incobrables). *Por lo recibido* no aplica porque la mercadería va directo a las tiendas (D-03).
+
+## Capa 6, Pagos en cuotas, saldos y deudas
 
 | Incluye | Dónde |
 |---|---|
@@ -101,7 +117,7 @@ Se usan dos proyectos de Supabase, uno de **pruebas** y otro de **producción**.
 ### 1. Supabase
 
 1. Crea el proyecto en [supabase.com](https://supabase.com).
-2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql`, `20261217000002_catalogos.sql`, `20261218000001_distribuciones.sql`, `20261219000001_ventas.sql` y `20261220000001_pagos.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
+2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql`, `20261217000002_catalogos.sql`, `20261218000001_distribuciones.sql`, `20261219000001_ventas.sql`, `20261220000001_pagos.sql` y `20261221000001_liquidaciones.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
 3. En **Authentication → Sign In / Providers**:
    - Desactiva **Allow new users to sign up**: solo el administrador crea cuentas.
    - Deja habilitado solo **Email** (correo y contraseña).

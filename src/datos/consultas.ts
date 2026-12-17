@@ -15,6 +15,7 @@ import {
 } from './catalogos'
 import { resumenDelDia } from './inicio'
 import { listarDistribuciones, mercaderiaEnPoder, obtenerDistribucion } from './distribuciones'
+import { configuracionesLiquidacion, listarLiquidaciones, obtenerLiquidacion, porPagarEmpresa } from './liquidaciones'
 import { deudasTiendas, listarCobros, maxPagosPorVenta, pagosDeVenta } from './pagos'
 import { listarDevoluciones, listarVentas, obtenerDevolucion, obtenerVenta, ventaDeDistribucion } from './ventas'
 
@@ -45,6 +46,10 @@ export const claves = {
   cobrosDe: (tiendaId?: string) => ['pagos', 'cobros', tiendaId ?? 'todas'] as const,
   deudas: ['pagos', 'deudas'] as const,
   maxPagos: ['parametros', 'max_pagos'] as const,
+  liquidaciones: ['liquidaciones'] as const,
+  liquidacion: (id: string) => ['liquidaciones', id] as const,
+  porPagarEmpresa: ['liquidaciones', 'por_pagar'] as const,
+  configLiquidacion: ['proveedores', 'liquidacion'] as const,
   // Empieza con 'ventas' para que se actualice cuando se registran ventas o pagos.
   resumenHoy: ['ventas', 'resumen-hoy'] as const,
 }
@@ -77,6 +82,10 @@ export const usePagosDeVenta = (ventaId: string, habilitado = true) =>
 export const useCobros = (tiendaId?: string, habilitado = true) =>
   useQuery({ queryKey: claves.cobrosDe(tiendaId), queryFn: () => listarCobros(tiendaId), enabled: habilitado })
 export const useDeudas = (habilitado = true) => useQuery({ queryKey: claves.deudas, queryFn: deudasTiendas, enabled: habilitado })
+export const useLiquidaciones = () => useQuery({ queryKey: claves.liquidaciones, queryFn: listarLiquidaciones })
+export const useLiquidacion = (id: string) => useQuery({ queryKey: claves.liquidacion(id), queryFn: () => obtenerLiquidacion(id) })
+export const usePorPagarEmpresa = () => useQuery({ queryKey: claves.porPagarEmpresa, queryFn: porPagarEmpresa })
+export const useConfigLiquidacion = () => useQuery({ queryKey: claves.configLiquidacion, queryFn: configuracionesLiquidacion })
 export const useMaxPagos = () => useQuery({ queryKey: claves.maxPagos, queryFn: maxPagosPorVenta })
 
 export function usePrecios(productoId: string) {

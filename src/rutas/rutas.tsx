@@ -10,7 +10,9 @@ import { Inicio } from '../paginas/Inicio'
 import { Ingresar } from '../paginas/Ingresar'
 import { NoEncontrada } from '../paginas/NoEncontrada'
 import { NuevaContrasena } from '../paginas/NuevaContrasena'
-import { PaginaPendiente } from '../paginas/PaginaPendiente'
+import { DetalleLiquidacion } from '../paginas/liquidaciones/DetalleLiquidacion'
+import { Liquidaciones, NuevaLiquidacion } from '../paginas/liquidaciones/Liquidaciones'
+import { Reportes } from '../paginas/liquidaciones/Reportes'
 import { DetalleDistribucion } from '../paginas/ventas/DetalleDistribucion'
 import { EditarDistribucion, NuevaDistribucion } from '../paginas/ventas/FormularioDistribucion'
 import { DetalleDevolucion, DetalleVenta } from '../paginas/ventas/DetalleVenta'
@@ -68,7 +70,7 @@ export const rutas: RouteObject[] = [
           { path: 'ventas/devoluciones/:id', element: <DetalleDevolucion /> },
           { path: 'tiendas', element: <Tiendas /> },
           { path: 'tiendas/:id', element: <FichaTienda /> },
-          { path: 'reportes', element: <PaginaPendiente titulo="Reportes" capa="8" /> },
+          { path: 'reportes', element: <Reportes /> },
           { path: 'configuracion', element: <Configuracion /> },
           ...SECCIONES_CONFIGURACION.filter((s) => !s.soloAdministrador).map((s) => ({
             path: `configuracion/${s.ruta}`,
@@ -81,6 +83,9 @@ export const rutas: RouteObject[] = [
               { path: 'tiendas/nueva', element: <NuevaTienda /> },
               { path: 'tiendas/:id/editar', element: <EditarTienda /> },
               { path: 'configuracion/productos/nuevo', element: <NuevoProducto /> },
+              { path: 'reportes/liquidaciones', element: <Liquidaciones /> },
+              { path: 'reportes/liquidaciones/nueva', element: <NuevaLiquidacion /> },
+              { path: 'reportes/liquidaciones/:id', element: <DetalleLiquidacion /> },
               ...SECCIONES_CONFIGURACION.filter((s) => s.soloAdministrador).map((s) => ({
                 path: `configuracion/${s.ruta}`,
                 element: pantallaDe(s.ruta),
