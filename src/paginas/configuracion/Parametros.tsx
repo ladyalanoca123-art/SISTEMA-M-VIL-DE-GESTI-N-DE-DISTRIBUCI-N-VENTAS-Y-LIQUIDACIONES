@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
-import { Boton, Entrada, EstadoConsulta, Tarjeta, Volver } from '../../componentes/ui'
-import { claves, useMaxPagos } from '../../datos/consultas'
-import { guardarMaxPagos } from '../../datos/pagos'
+import { Boton, Casilla, Entrada, EstadoConsulta, Tarjeta, Volver } from '../../componentes/ui'
+import { claves, useDevolucionesActivas, useMaxPagos } from '../../datos/consultas'
+import { activarDevoluciones, guardarMaxPagos } from '../../datos/pagos'
 import { useGuardar } from '../../datos/useGuardar'
 
 /** Parámetros comerciales que define el administrador. Ninguno se fija en el código. */
@@ -18,7 +18,10 @@ export function Parametros() {
           {!isLoading && <FormularioMaxPagos inicial={data ?? null} />}
         </EstadoConsulta>
       </Tarjeta>
-      <p className="text-sm text-slate-500">Otros parámetros (comisiones y liquidaciones) se agregan en la Capa 7.</p>
+      <Tarjeta titulo="Devoluciones">
+        <InterruptorDevoluciones />
+      </Tarjeta>
+      <p className="text-sm text-slate-500">La forma de liquidar con cada proveedor se define en Proveedores.</p>
     </section>
   )
 }
@@ -74,5 +77,23 @@ function FormularioMaxPagos({ inicial }: { inicial: number | null }) {
         Guardar
       </Boton>
     </form>
+  )
+}
+
+/** Devoluciones opcionales (D-08): si el negocio no acepta devoluciones, se ocultan en toda la app. */
+function InterruptorDevoluciones() {
+  const activas = useDevolucionesActivas()
+  const guardar = useGuardar(activarDevoluciones, [claves.devolucionesActivas])
+  return (
+    <div className="flex flex-col gap-2">
+      {guardar.mensajeError && <Mensaje tipo="error">{guardar.mensajeError}</Mensaje>}
+      <Casilla
+        etiqueta="El negocio acepta devoluciones de las tiendas"
+        ayuda="Si se desactiva, no se pueden registrar devoluciones nuevas. Las ya registradas se siguen viendo en el historial."
+        checked={activas}
+        disabled={!guardar.puedeGuardar}
+        onChange={(e) => guardar.mutate(e.target.checked)}
+      />
+    </div>
   )
 }

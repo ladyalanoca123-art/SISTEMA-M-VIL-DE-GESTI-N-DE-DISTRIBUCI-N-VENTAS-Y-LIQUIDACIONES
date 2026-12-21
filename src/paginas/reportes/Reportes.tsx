@@ -1,3 +1,4 @@
+import { useDevolucionesActivas } from '../../datos/consultas'
 import { Link } from 'react-router'
 import { useAuth } from '../../auth/contexto'
 import { esAdministrador } from '../../auth/tipos'
@@ -10,7 +11,8 @@ export function Reportes() {
   const { usuario } = useAuth()
   const permitido = usePermisoReporte()
   const admin = esAdministrador(usuario)
-  const visibles = REPORTES.filter((r) => permitido(r.permiso))
+  const conDevoluciones = useDevolucionesActivas()
+  const visibles = REPORTES.filter((r) => permitido(r.permiso) && (r.tipo !== 'devoluciones' || conDevoluciones))
   const ocultos = !admin || !puedeVerPagos(usuario)
   return (
     <section className="flex flex-col gap-4">

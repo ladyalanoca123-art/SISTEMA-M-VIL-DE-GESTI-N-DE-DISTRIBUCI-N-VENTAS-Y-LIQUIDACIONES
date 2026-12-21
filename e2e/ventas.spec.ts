@@ -55,6 +55,7 @@ async function simular(page: Page, descuentoGuardado: { tipo: 'monto' | 'porcent
     })
   })
   await page.route('**/rest/v1/distribuciones**', (ruta) => ruta.fulfill({ json: [] }))
+  await page.route('**/rest/v1/rpc/devoluciones_activas', (ruta) => ruta.fulfill({ json: true }))
   await page.route('**/rest/v1/rpc/precios_para_tienda', (ruta) => {
     const conDescuento = descuentoGuardado && (ruta.request().postDataJSON() as { p_tienda_id: string }).p_tienda_id === 'tc'
     return ruta.fulfill({
@@ -219,6 +220,22 @@ test('con permiso se cambia el precio de una línea al vender', async ({ page })
     p_total_esperado: 18.87,
     p_lineas: [{ producto_id: 'pa', cantidad: 3, descuento: { tipo: 'monto', valor: 1 } }],
   })
+})
+
+test('si el negocio no acepta devoluciones, no se ofrecen', async ({ page }) => {
+  await simular(page)
+  await page.route('**/rest/v1/rpc/devoluciones_activas', (ruta) => ruta.fulfill({ json: false }))
+  await ingresar(page, OPERADOR)
+  await expect(page.getByRole('heading', { name: 'Hola, Omar' })).toBeVisible()
+  await page.goto('/ventas')
+  const pestanas = page.getByRole('navigation', { name: 'Tipo de operación' })
+  await expect(pestanas.getByRole('button', { name: 'Ventas' })).toBeVisible()
+  await expect(pestanas.getByRole('button', { name: 'Devoluciones' })).toHaveCount(0)
+  await page.goto('/tiendas/tc')
+  await expect(page.getByRole('link', { name: 'Vender' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Devolver' })).toHaveCount(0)
+  await page.goto('/ventas/devoluciones/nueva?tienda=tc')
+  await expect(page.getByText('Las devoluciones están desactivadas')).toBeVisible()
 })
 
 test('las pantallas de ventas caben en el celular', async ({ page }) => {
