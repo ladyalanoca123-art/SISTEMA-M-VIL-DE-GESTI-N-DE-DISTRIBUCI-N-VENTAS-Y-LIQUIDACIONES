@@ -1,0 +1,43 @@
+import { Link } from 'react-router'
+import { useAuth } from '../../auth/contexto'
+import { esAdministrador } from '../../auth/tipos'
+import { Encabezado } from '../../componentes/Encabezado'
+import { puedeVerPagos } from '../../datos/pagos'
+import { REPORTES } from './definiciones'
+import { usePermisoReporte } from './permisos'
+
+export function Reportes() {
+  const { usuario } = useAuth()
+  const permitido = usePermisoReporte()
+  const admin = esAdministrador(usuario)
+  const visibles = REPORTES.filter((r) => permitido(r.permiso))
+  const ocultos = !admin || !puedeVerPagos(usuario)
+  return (
+    <section className="flex flex-col gap-4">
+      <Encabezado titulo="Reportes">Elige un reporte. Todos se pueden exportar en PDF y Excel.</Encabezado>
+      <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Reportes disponibles">
+        {visibles.map((r) => (
+          <li key={r.tipo}>
+            <Link to={`/reportes/${r.tipo}`} className="block px-4 py-3 hover:bg-slate-50">
+              <span className="block font-medium text-marino-900">{r.titulo}</span>
+              <span className="block text-sm text-slate-500">{r.descripcion}</span>
+            </Link>
+          </li>
+        ))}
+        {admin && (
+          <li>
+            <Link to="/reportes/liquidaciones" className="block px-4 py-3 hover:bg-slate-50">
+              <span className="block font-medium text-marino-900">Liquidaciones y pagos a la empresa</span>
+              <span className="block text-sm text-slate-500">Cuánto corresponde a cada proveedor y cuánto es ganancia.</span>
+            </Link>
+          </li>
+        )}
+      </ul>
+      {ocultos && (
+        <p className="text-sm text-slate-500">
+          Algunos reportes (deudas, pagos, ganancias o liquidaciones) necesitan un permiso que tu usuario no tiene.
+        </p>
+      )}
+    </section>
+  )
+}

@@ -4,7 +4,18 @@ PWA *mobile first* para Android. El diseño completo está en el documento **Cap
 
 El sistema es **genérico**: no tiene nombres de empresas, rubros, precios, unidades ni monedas fijas en el código. Todo eso lo carga el administrador desde la app.
 
-## Estado actual: Capa 7, Liquidaciones y pagos a la empresa
+## Estado actual: Capa 8, Inicio, reportes y exportación
+
+| Incluye | Dónde |
+|---|---|
+| **Inicio**: vendido al contado y al crédito de hoy y del mes, cobrado, pendiente de cobro, por pagar a la empresa y ganancia (estos dos solo el administrador); alertas (borradores, liquidaciones abiertas, ventas con saldo más antiguas); accesos rápidos; últimos 10 movimientos | `src/paginas/inicio/PanelInicio.tsx`, funciones `alertas_inicio`, `ultimos_movimientos` |
+| **Reportes** con filtro de fechas (hoy, este mes, mes anterior o fechas elegidas): general; ventas al contado y al crédito con cobrado y pendiente; por tienda; por producto; devoluciones | `src/paginas/reportes/`, funciones `reporte_general`, `reporte_por_tienda`, `reporte_por_producto`, `reporte_devoluciones` |
+| **Reportes de crédito** (con permiso de ver deudas o registrar pagos): deudas por cliente y antigüedad (tramos de 30 días, solo para leer: no son vencimientos), clientes con pago parcial y al día, pagos por cliente y por venta | funciones `reporte_deudas_antiguedad`, `reporte_estado_clientes`, `reporte_pagos` |
+| **Ganancias** (solo administrador): liquidada y estimada por proveedor, con la regla de cada proveedor; lo que no se puede estimar aparece aparte como *monto sin dato* | función `reporte_ganancias` |
+| **Exportar PDF y Excel** de cualquier reporte; las librerías se cargan solo al exportar | `src/lib/exportar.ts` (jsPDF y write-excel-file) |
+| Lo vendido y lo cobrado siempre en columnas separadas; cada función respeta los permisos de quien la llama | `supabase/migrations/20261222000001_reportes.sql` |
+
+## Capa 7, Liquidaciones y pagos a la empresa
 
 | Incluye | Dónde |
 |---|---|
@@ -117,7 +128,7 @@ Se usan dos proyectos de Supabase, uno de **pruebas** y otro de **producción**.
 ### 1. Supabase
 
 1. Crea el proyecto en [supabase.com](https://supabase.com).
-2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql`, `20261217000002_catalogos.sql`, `20261218000001_distribuciones.sql`, `20261219000001_ventas.sql`, `20261220000001_pagos.sql` y `20261221000001_liquidaciones.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
+2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql`, `20261217000002_catalogos.sql`, `20261218000001_distribuciones.sql`, `20261219000001_ventas.sql`, `20261220000001_pagos.sql`, `20261221000001_liquidaciones.sql` y `20261222000001_reportes.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
 3. En **Authentication → Sign In / Providers**:
    - Desactiva **Allow new users to sign up**: solo el administrador crea cuentas.
    - Deja habilitado solo **Email** (correo y contraseña).
