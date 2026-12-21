@@ -3,8 +3,8 @@ import { clear, createStore } from 'idb-keyval'
 /**
  * Datos que la app guarda en el celular (Capa 1, apartado 7.5).
  *
- * - Copias de consultas (IndexedDB): se usarán desde la Capa 3. Son copias de
- *   consultas anteriores, no permisos vigentes.
+ * - Copias de consultas (IndexedDB, ver cacheConsultas.ts): copias de consultas
+ *   anteriores, no permisos vigentes. Caducan a las 24 horas.
  * - Marcas propias en localStorage con el prefijo "sdv.".
  * - Sesión de Supabase en localStorage con el prefijo "sb-".
  *
@@ -18,7 +18,7 @@ export const CLAVE_ULTIMA_ACTIVIDAD = `${PREFIJO}ultimaActividad`
 const NOMBRE_BASE_IDB = 'sdv-datos'
 
 let almacen: ReturnType<typeof createStore> | null = null
-function almacenConsultas() {
+export function almacenConsultas() {
   if (typeof indexedDB === 'undefined') return null
   almacen ??= createStore(NOMBRE_BASE_IDB, 'consultas')
   return almacen

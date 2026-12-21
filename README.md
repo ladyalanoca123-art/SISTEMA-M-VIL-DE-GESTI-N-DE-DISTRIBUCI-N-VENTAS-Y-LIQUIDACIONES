@@ -4,7 +4,23 @@ PWA *mobile first* para Android. El diseño completo está en el documento **Cap
 
 El sistema es **genérico**: no tiene nombres de empresas, rubros, precios, unidades ni monedas fijas en el código. Todo eso lo carga el administrador desde la app.
 
-## Estado actual: Capa 8, Inicio, reportes y exportación
+## Estado actual: Capa 9, historial, respaldo y seguridad
+
+| Incluye | Dónde |
+|---|---|
+| **Historial de movimientos** (solo administrador): quién hizo qué y cuándo, con filtros por fecha, usuario, tienda y tipo de operación, y el detalle de lo que cambió. Nadie lo puede editar ni borrar | `src/paginas/configuracion/Historial.tsx`, función `consultar_historial` |
+| **Registro de inicios de sesión** desde el servidor con el gancho *Custom Access Token* de Supabase Auth: inicio con contraseña y acceso por recuperación; las renovaciones de sesión no cuentan. Sin contraseñas ni tokens. La app no puede escribir accesos | función `registrar_acceso` (ver Puesta en marcha, paso 8) |
+| **Respaldo nocturno cifrado** hacia un almacenamiento privado (Cloudflare R2), con clave pública de age. Nunca va al repositorio | `.github/workflows/respaldo.yml`, `scripts/respaldo.sh`, `scripts/restaurar-respaldo.sh` |
+| **Pantalla Respaldo** (solo administrador): fecha de la última copia nocturna, si el registro de accesos está activo y **descarga de una copia completa** con aviso de datos financieros (queda en el historial) | `src/paginas/configuracion/Respaldo.tsx`, función `exportar_datos` |
+| **Consulta sin conexión**: se ven las listas guardadas en el celular (tiendas, productos, mercadería, documentos), solo del usuario que las descargó y por 24 horas. Costos, ganancias, liquidaciones, reportes, usuarios e historial nunca se guardan en disco. Sin conexión no se confirma nada | `src/lib/cacheConsultas.ts` |
+| **Crédito por confianza**: además del administrador, quien tiene el permiso *Puede vender al crédito* marca o quita el crédito de una tienda, con motivo y en el historial. No hay intereses, plazos ni límites | `cambiar_credito_tienda` |
+| **Devoluciones opcionales** (D-08): se activan o desactivan en Parámetros comerciales. Empiezan desactivadas; si están apagadas no aparecen en la app y la base de datos las rechaza | `devoluciones_activas`, `activar_devoluciones` |
+| **Revisión de seguridad automática**: todas las tablas con RLS, nada accesible sin sesión, vistas con permisos de quien consulta, funciones privilegiadas con `search_path` vacío | `supabase/pruebas/90_seguridad.sql` |
+| **Prueba de respaldo y restauración**: llena una base, la respalda cifrada, la restaura en otra y comprueba que los saldos son idénticos | `scripts/probar-respaldo.sh` |
+
+El cierre por inactividad y el borrado de datos al cerrar sesión ya estaban desde la Capa 2. D-20: los gastos (gasolina, viáticos) no se registran en la app.
+
+## Capa 8, Inicio, reportes y exportación
 
 | Incluye | Dónde |
 |---|---|
@@ -124,6 +140,7 @@ Las pantallas de las pestañas están vacías a propósito: se completan en las 
 npm ci
 npm test            # pruebas unitarias (Vitest)
 npm run test:sql    # migraciones y políticas de seguridad en un PostgreSQL temporal (necesita PostgreSQL 15+ instalado)
+npm run test:respaldo  # respaldo cifrado y restauración con los mismos saldos (necesita PostgreSQL y age)
 npm run test:e2e    # Playwright en tamaño de celular (Pixel 7) y de computadora
 npm run lint && npm run typecheck
 ```
@@ -137,7 +154,7 @@ Se usan dos proyectos de Supabase, uno de **pruebas** y otro de **producción**.
 ### 1. Supabase
 
 1. Crea el proyecto en [supabase.com](https://supabase.com).
-2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql`, `20261217000002_catalogos.sql`, `20261218000001_distribuciones.sql`, `20261219000001_ventas.sql`, `20261220000001_pagos.sql`, `20261221000001_liquidaciones.sql` y `20261222000001_reportes.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
+2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql`, `20261217000002_catalogos.sql`, `20261218000001_distribuciones.sql`, `20261219000001_ventas.sql`, `20261220000001_pagos.sql`, `20261221000001_liquidaciones.sql`, `20261222000001_reportes.sql`, `20261223000001_descuentos.sql` y `20261224000001_historial_respaldo.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
 3. En **Authentication → Sign In / Providers**:
    - Desactiva **Allow new users to sign up**: solo el administrador crea cuentas.
    - Deja habilitado solo **Email** (correo y contraseña).
@@ -160,6 +177,31 @@ Se usan dos proyectos de Supabase, uno de **pruebas** y otro de **producción**.
    - Así la app nunca necesita la clave secreta de Supabase.
 7. En **Project Settings → API Keys**, copia la **URL del proyecto** y la **clave pública** (*publishable* o *anon*).
    - **Nunca** uses la clave `service_role` ni la clave secreta en la app.
+
+8. Activa el **registro de inicios de sesión**: en **Authentication → Hooks**, agrega el gancho **Customize Access Token (JWT) Claims**, tipo **Postgres**, esquema `public`, función `registrar_acceso`, y actívalo. Después de entrar una vez, en la app **Configuración → Respaldo** debe decir *Activo*.
+
+### Respaldo nocturno (Cloudflare R2, gratis hasta 10 GB)
+
+1. Crea la clave de cifrado en **tu computadora** (no en la nube) con [age](https://github.com/FiloSottile/age): `age-keygen -o clave-respaldo.txt`.
+   - El archivo `clave-respaldo.txt` es la **clave privada**: guárdala en tu gestor de contraseñas y en una copia impresa. Sin ella nadie puede abrir los respaldos, ni siquiera tú.
+   - La línea `# public key: age1...` es la **clave pública**: esa es la que se usa para cifrar.
+2. En Cloudflare, crea un depósito **R2 privado** (por ejemplo `respaldos-negocio`) y un **token de API de R2** con permiso de lectura y escritura **solo sobre ese depósito**.
+3. En el depósito, agrega dos reglas de ciclo de vida (*Object lifecycle rules*): borrar los objetos con prefijo `diarias/` a los **30 días** y los de `mensuales/` a los **365 días**.
+4. En GitHub, **Settings → Secrets and variables → Actions**, crea estos secretos:
+   - `RESPALDO_DB_URL`: en Supabase, **Connect → Session pooler**, la cadena de conexión con la contraseña de la base.
+   - `RESPALDO_CLAVE_PUBLICA`: la clave pública `age1...`.
+   - `R2_CUENTA_ID`, `R2_CLAVE_ID`, `R2_CLAVE_SECRETA`, `R2_DEPOSITO`: los datos del token y del depósito.
+5. En **Actions → Respaldo nocturno → Run workflow**, ejecútalo una vez a mano. En la app, **Configuración → Respaldo** debe mostrar la fecha de la copia.
+
+La tarea corre cada día a las 07:00 UTC. Mientras falte algún secreto, avisa y no hace nada.
+
+**Prueba de restauración (una vez al mes, con el administrador presente):**
+1. Descarga de R2 la copia más reciente.
+2. En el proyecto **de pruebas** de Supabase, con las migraciones aplicadas, ejecuta:
+   `CONFIRMO_BORRAR_DESTINO=si scripts/restaurar-respaldo.sh respaldo-....sql.gz.age clave-respaldo.txt "cadena-de-conexión-del-proyecto-de-pruebas"`
+3. Compara la huella de saldos en las dos bases: `psql "cadena" -At -f scripts/huella-saldos.sql`. Deben dar el mismo valor.
+
+Nunca restaures sobre producción sin revisarlo antes: el script borra los datos de la base de destino.
 
 ### 2. Cloudflare Pages (despliegue automático)
 

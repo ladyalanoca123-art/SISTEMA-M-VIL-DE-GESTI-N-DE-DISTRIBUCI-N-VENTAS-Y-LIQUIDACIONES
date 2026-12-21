@@ -1,13 +1,22 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useAuth } from '../../auth/contexto'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
 import { AreaTexto, Boton, EstadoConsulta, ListaVacia, Tarjeta, Volver } from '../../componentes/ui'
-import { claves, useCatalogo, useMercaderiaEnPoder, useMoneda, useProductos, useTiendas } from '../../datos/consultas'
+import {
+  claves,
+  useCatalogo,
+  useDevolucionesActivas,
+  useMercaderiaEnPoder,
+  useMoneda,
+  useProductos,
+  useTiendas,
+} from '../../datos/consultas'
 import type { Tienda } from '../../datos/tipos'
 import { useGuardar } from '../../datos/useGuardar'
+import { devolucionesActivas } from '../../datos/pagos'
 import { registrarDevolucion, registrarVenta } from '../../datos/ventas'
 import { formatoCantidad, formatoImporte, subtotal } from '../../lib/formato'
 import { CondicionPago, ElegirTienda } from './comunes'
@@ -21,7 +30,21 @@ type Paso = 1 | 2 | 3
 type ModoVenta = 'vendido' | 'queda'
 
 export const NuevaVenta = () => <Formulario tipo="venta" />
-export const NuevaDevolucion = () => <Formulario tipo="devolucion" />
+export function NuevaDevolucion() {
+  const activas = useDevolucionesActivas()
+  const { isLoading } = useQuery({ queryKey: claves.devolucionesActivas, queryFn: devolucionesActivas })
+  if (isLoading) return null
+  if (!activas)
+    return (
+      <section className="flex flex-col gap-4">
+        <Volver to="/ventas" texto="Ventas" />
+        <Mensaje tipo="aviso">
+          Las devoluciones están desactivadas. El administrador las activa en Configuración, Parámetros comerciales.
+        </Mensaje>
+      </section>
+    )
+  return <Formulario tipo="devolucion" />
+}
 
 const TEXTOS = {
   venta: { titulo: 'Registrar venta', volver: 'Ventas', confirmar: 'Confirmar venta', grupo: 'Confirmar venta' },

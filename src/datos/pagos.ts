@@ -107,6 +107,15 @@ export async function guardarMaxPagos(max: number | null): Promise<void> {
   exigir(await cliente().rpc('guardar_max_pagos', { p_max: max }))
 }
 
+/** Devoluciones opcionales (D-08): el administrador las activa o desactiva. */
+export async function devolucionesActivas(): Promise<boolean> {
+  return Boolean(exigir(await cliente().rpc('devoluciones_activas')))
+}
+
+export async function activarDevoluciones(activas: boolean): Promise<void> {
+  exigir(await cliente().rpc('activar_devoluciones', { p_activas: activas }))
+}
+
 export async function leerNumeroCobro(id: string): Promise<number> {
   const fila = exigir(await cliente().from('cobros').select('numero').eq('id', id).single()) as { numero: number }
   return n(fila.numero)

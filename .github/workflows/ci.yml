@@ -26,6 +26,10 @@ jobs:
         run: npm test
       - name: Pruebas de base de datos
         run: npm run test:sql
+      - name: Prueba de respaldo y restauración
+        run: |
+          sudo apt-get install -y age
+          npm run test:respaldo
       - name: Instalar navegador para Playwright
         run: npx playwright install --with-deps chromium
       - name: Pruebas en tamaño de celular (Playwright)

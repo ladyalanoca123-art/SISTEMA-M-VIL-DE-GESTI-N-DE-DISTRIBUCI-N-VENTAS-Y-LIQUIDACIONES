@@ -6,11 +6,12 @@ import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
 import { AreaTexto, Boton, EnlaceBoton, EstadoConsulta, Insignia, Tarjeta, Volver } from '../../componentes/ui'
 import { cambiarCreditoTienda } from '../../datos/catalogos'
-import { claves, useDistribuciones, useMercaderiaEnPoder, useMoneda, useTienda } from '../../datos/consultas'
+import { claves, useDevolucionesActivas, useDistribuciones, useMercaderiaEnPoder, useMoneda, useTienda } from '../../datos/consultas'
 import type { Tienda } from '../../datos/tipos'
 import { useGuardar } from '../../datos/useGuardar'
 import { formatoCantidad, formatoFecha, formatoImporte, numeroDocumento } from '../../lib/formato'
 import { InsigniaEstado } from '../ventas/comunes'
+import { usePuedeVenderCredito } from '../ventas/logica'
 import { DeudaDeTienda } from '../ventas/Pagos'
 import { PreciosEspeciales } from './PreciosEspeciales'
 
@@ -24,6 +25,7 @@ export function FichaTienda() {
   const { id = '' } = useParams()
   const { usuario } = useAuth()
   const admin = esAdministrador(usuario)
+  const puedeCredito = usePuedeVenderCredito()
   const { data: tienda, isLoading, error } = useTienda(id)
 
   return (
@@ -60,7 +62,7 @@ export function FichaTienda() {
               )}
             </Tarjeta>
 
-            <PanelCredito tienda={tienda} admin={admin} />
+            <PanelCredito tienda={tienda} puedeCambiar={puedeCredito} />
             <DeudaDeTienda tiendaId={tienda.id} />
             <PreciosEspeciales tiendaId={tienda.id} />
 
@@ -82,8 +84,8 @@ function Dato({ nombre, valor }: { nombre: string; valor: string | null }) {
   )
 }
 
-/** Autorizar o retirar crédito (RF-46): solo el administrador y siempre con motivo. */
-function PanelCredito({ tienda, admin }: { tienda: Tienda; admin: boolean }) {
+/** Autorizar o retirar crédito (RF-46): el administrador o quien puede vender al crédito, siempre con motivo. */
+function PanelCredito({ tienda, puedeCambiar }: { tienda: Tienda; puedeCambiar: boolean }) {
   const [motivo, setMotivo] = useState('')
   const [abierto, setAbierto] = useState(false)
   const guardar = useGuardar(
@@ -105,12 +107,12 @@ function PanelCredito({ tienda, admin }: { tienda: Tienda; admin: boolean }) {
             : 'Esta tienda solo puede comprar al contado.'}
         {tienda.credito_motivo && ` Motivo: ${tienda.credito_motivo}`}
       </p>
-      {admin && !abierto && (
+      {puedeCambiar && !abierto && (
         <Boton variante={nuevoEstado ? 'secundario' : 'peligro'} className="mt-3 w-full" onClick={() => setAbierto(true)}>
           {nuevoEstado ? 'Autorizar crédito' : 'Retirar crédito'}
         </Boton>
       )}
-      {admin && abierto && (
+      {puedeCambiar && abierto && (
         <form
           className="mt-3 flex flex-col gap-3"
           onSubmit={async (e) => {
@@ -142,6 +144,7 @@ function PanelCredito({ tienda, admin }: { tienda: Tienda; admin: boolean }) {
 
 /** Entregado, vendido, devuelto y en poder de la tienda, por producto, desde el kardex (Capa 1, 3.6). */
 function MercaderiaEnTienda({ tienda }: { tienda: Tienda }) {
+  const conDevoluciones = useDevolucionesActivas()
   const { data, isLoading, error } = useMercaderiaEnPoder(tienda.id)
   const puedeOperar = tienda.activo && tienda.modalidad !== null
   const consignacion = tienda.modalidad === 'consignacion'
@@ -152,7 +155,9 @@ function MercaderiaEnTienda({ tienda }: { tienda: Tienda }) {
         <div className="mb-3 flex flex-wrap gap-2">
           <EnlaceBoton to={`/ventas/distribuciones/nueva?tienda=${tienda.id}`}>Distribuir</EnlaceBoton>
           {consignacion && conPoder && <EnlaceBoton to={`/ventas/ventas/nueva?tienda=${tienda.id}`}>Vender</EnlaceBoton>}
-          {consignacion && conPoder && <EnlaceBoton to={`/ventas/devoluciones/nueva?tienda=${tienda.id}`}>Devolver</EnlaceBoton>}
+          {consignacion && conPoder && conDevoluciones && (
+            <EnlaceBoton to={`/ventas/devoluciones/nueva?tienda=${tienda.id}`}>Devolver</EnlaceBoton>
+          )}
         </div>
       )}
       <EstadoConsulta cargando={isLoading} error={error}>

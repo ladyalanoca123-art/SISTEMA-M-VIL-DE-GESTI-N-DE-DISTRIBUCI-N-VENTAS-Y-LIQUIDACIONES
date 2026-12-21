@@ -1,0 +1,86 @@
+name: Respaldo nocturno
+
+# Copia cifrada de la base de datos hacia un almacenamiento privado (Capa 1, apartado 2.2).
+# La copia se cifra con la clave PÚBLICA de age antes de salir de esta tarea: sin la clave
+# privada, que guarda solo el administrador, nadie puede leerla.
+# Los registros de esta tarea no muestran datos del negocio.
+# Nunca se guarda en el repositorio ni como archivo adjunto de GitHub.
+#
+# Secretos (Settings > Secrets and variables > Actions):
+#   RESPALDO_DB_URL         cadena de conexión de la base de producción
+#   RESPALDO_CLAVE_PUBLICA  clave pública de age (empieza con age1)
+#   R2_CUENTA_ID            id de la cuenta de Cloudflare
+#   R2_CLAVE_ID, R2_CLAVE_SECRETA  token de R2 con permiso solo sobre el depósito de respaldos
+#   R2_DEPOSITO             nombre del depósito privado
+# Mientras falte alguno, la tarea avisa y termina sin hacer nada.
+
+on:
+  schedule:
+    - cron: '0 7 * * *' # 07:00 UTC, de madrugada en América
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldo
+  cancel-in-progress: false
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RESPALDO_DB_URL: ${{ secrets.RESPALDO_DB_URL }}
+      RESPALDO_CLAVE_PUBLICA: ${{ secrets.RESPALDO_CLAVE_PUBLICA }}
+      R2_CUENTA_ID: ${{ secrets.R2_CUENTA_ID }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_CLAVE_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_CLAVE_SECRETA }}
+      AWS_DEFAULT_REGION: auto
+      R2_DEPOSITO: ${{ secrets.R2_DEPOSITO }}
+    steps:
+      - name: Comprobar configuración
+        id: config
+        run: |
+          for v in RESPALDO_DB_URL RESPALDO_CLAVE_PUBLICA R2_CUENTA_ID AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_DEPOSITO; do
+            if [ -z "${!v}" ]; then
+              echo "::warning::Falta el secreto de $v: el respaldo nocturno todavía no está configurado (ver README, Respaldo)."
+              echo "listo=no" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "listo=si" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: steps.config.outputs.listo == 'si'
+      - name: Instalar cliente de PostgreSQL 17 y age
+        if: steps.config.outputs.listo == 'si'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17 age >/dev/null
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - name: Exportar, comprimir y cifrar
+        if: steps.config.outputs.listo == 'si'
+        run: ./scripts/respaldo.sh "$RUNNER_TEMP/respaldo" | tee "$RUNNER_TEMP/info.txt"
+      - name: Subir a R2 (copia diaria y, el día 1, mensual)
+        if: steps.config.outputs.listo == 'si'
+        run: |
+          ARCHIVO=$(sed -n 's/^archivo=//p' "$RUNNER_TEMP/info.txt")
+          R2="https://${R2_CUENTA_ID}.r2.cloudflarestorage.com"
+          aws s3 cp --only-show-errors --endpoint-url "$R2" "$RUNNER_TEMP/respaldo/$ARCHIVO" "s3://$R2_DEPOSITO/diarias/$ARCHIVO"
+          if [ "$(date -u +%d)" = "01" ]; then
+            aws s3 cp --only-show-errors --endpoint-url "$R2" "$RUNNER_TEMP/respaldo/$ARCHIVO" "s3://$R2_DEPOSITO/mensuales/$ARCHIVO"
+          fi
+      - name: Anotar el respaldo (sin datos del negocio)
+        if: steps.config.outputs.listo == 'si'
+        run: |
+          ARCHIVO=$(sed -n 's/^archivo=//p' "$RUNNER_TEMP/info.txt")
+          BYTES=$(sed -n 's/^bytes=//p' "$RUNNER_TEMP/info.txt")
+          HUELLA=$(sed -n 's/^sha256=//p' "$RUNNER_TEMP/info.txt")
+          echo "insert into public.registro_respaldos (tipo, archivo, bytes, sha256) values ('nocturno', :'archivo', :'bytes', :'huella');" \
+            | psql "$RESPALDO_DB_URL" -v ON_ERROR_STOP=1 -q -v archivo="diarias/$ARCHIVO" -v bytes="$BYTES" -v huella="$HUELLA"
+      - name: Borrar el archivo local
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/respaldo"

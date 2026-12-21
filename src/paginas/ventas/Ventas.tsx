@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Buscador, EnlaceBoton, EstadoConsulta, ListaVacia } from '../../componentes/ui'
-import { useDevoluciones, useDistribuciones, useMoneda, useVentas } from '../../datos/consultas'
+import { useDevoluciones, useDevolucionesActivas, useDistribuciones, useMoneda, useVentas } from '../../datos/consultas'
 import type { EstadoDocumento } from '../../datos/distribuciones'
 import { coincide, formatoFecha, formatoImporte, numeroDocumento } from '../../lib/formato'
 import { InsigniaEstado, InsigniaPago } from './comunes'
@@ -60,12 +60,15 @@ export function Ventas() {
     ['ventas', 'devoluciones', 'cobros'].includes(parametros.get('tipo') ?? '') ? parametros.get('tipo') : 'distribuciones'
   ) as TipoLista
   const d = DESCRIPCION[tipo]
+  const conDevoluciones = useDevolucionesActivas()
+  // Si las devoluciones están desactivadas, la pestaña se muestra solo si se pidió (para ver las ya registradas).
+  const pestanas = PESTANAS.filter((p) => p.tipo !== 'devoluciones' || conDevoluciones || tipo === 'devoluciones')
 
   return (
     <section className="flex flex-col gap-4">
       <Encabezado titulo="Ventas" />
       <nav aria-label="Tipo de operación" className="-mt-2 flex gap-1 overflow-x-auto">
-        {PESTANAS.map((p) => (
+        {pestanas.map((p) => (
           <button
             key={p.tipo}
             type="button"
@@ -81,7 +84,7 @@ export function Ventas() {
       </nav>
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-slate-600">{d.texto}</p>
-        {d.nueva && <EnlaceBoton to={d.nueva}>+ Nueva</EnlaceBoton>}
+        {d.nueva && (tipo !== 'devoluciones' || conDevoluciones) && <EnlaceBoton to={d.nueva}>+ Nueva</EnlaceBoton>}
       </div>
       {tipo === 'distribuciones' && <ListaDistribuciones />}
       {tipo === 'ventas' && <ListaVentas />}

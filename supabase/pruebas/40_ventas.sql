@@ -43,6 +43,8 @@ grant execute on all functions in schema pg_temp to anon, authenticated;
 -- ===== Datos de prueba (genéricos) =====
 set role authenticated;
 select pg_temp.como(:'admin');
+-- Las devoluciones empiezan desactivadas (D-08); estas pruebas las usan.
+select public.activar_devoluciones(true);
 select id as proveedor from public.proveedores limit 1 \gset
 select public.crear_producto(:'proveedor', 'V-001', 'Producto X', 'UNIDAD', 10.00, 6.00) as px \gset
 select public.crear_producto(:'proveedor', 'V-002', 'Producto Y', 'CAJA', 25.50, 20.00) as py \gset

@@ -134,8 +134,16 @@ do $$ begin
   end if;
   raise notice 'ok: el operador no edita productos';
 end $$;
+reset role;
+update public.usuarios set puede_vender_credito = false where id = :'operador';
+set role authenticated;
+select pg_temp.como(:'operador');
 select pg_temp.espera_error(format($$select public.cambiar_credito_tienda(%L, false, 'x')$$, :'tienda'), '42501',
-  'el operador no autoriza ni retira crédito');
+  'el operador sin permiso de vender al crédito no autoriza ni retira crédito');
+reset role;
+update public.usuarios set puede_vender_credito = true where id = :'operador';
+set role authenticated;
+select pg_temp.como(:'operador');
 select pg_temp.espera_error(format($$select public.actualizar_usuario(%L, 'Yo', 'administrador', true, true, true, true)$$, :'operador'), '42501',
   'el operador no puede darse permisos');
 select pg_temp.comprobar((select count(*) from public.historial_movimientos) = 0, 'el operador no ve el historial');

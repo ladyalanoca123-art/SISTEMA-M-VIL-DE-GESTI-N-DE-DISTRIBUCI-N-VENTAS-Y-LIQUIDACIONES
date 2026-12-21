@@ -3,21 +3,15 @@ import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
-import { Boton, Entrada, EstadoConsulta, ListaVacia, Tarjeta, Volver } from '../../componentes/ui'
+import { Boton, EstadoConsulta, ListaVacia, Tarjeta, Volver } from '../../componentes/ui'
 import { leerDatosNegocio } from '../../datos/catalogos'
 import { useMoneda } from '../../datos/consultas'
 import { textoCelda } from '../../lib/exportar'
 import { totales, type Reporte } from '../../lib/reporte'
 import { REPORTES } from './definiciones'
-import { aTexto, limites, type Periodo, type TipoPeriodo } from './periodo'
+import { FiltroPeriodo } from './FiltroPeriodo'
+import { aTexto, limites, type Periodo } from './periodo'
 import { usePermisoReporte } from './permisos'
-
-const PERIODOS: { tipo: TipoPeriodo; nombre: string }[] = [
-  { tipo: 'hoy', nombre: 'Hoy' },
-  { tipo: 'mes', nombre: 'Este mes' },
-  { tipo: 'mes_anterior', nombre: 'Mes anterior' },
-  { tipo: 'personalizado', nombre: 'Elegir fechas' },
-]
 
 export function PaginaReporte() {
   const { tipo = '' } = useParams()
@@ -41,40 +35,7 @@ export function PaginaReporte() {
     <section className="flex flex-col gap-4">
       <Volver to="/reportes" texto="Reportes" />
       <Encabezado titulo={def.titulo}>{def.descripcion}</Encabezado>
-      {def.usaPeriodo && (
-        <Tarjeta>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Período">
-            {PERIODOS.map((p) => (
-              <button
-                key={p.tipo}
-                type="button"
-                aria-pressed={periodo.tipo === p.tipo}
-                onClick={() => setPeriodo((x) => ({ ...x, tipo: p.tipo }))}
-                className={`rounded-full px-3 py-1.5 text-sm font-medium ${periodo.tipo === p.tipo ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'}`}
-              >
-                {p.nombre}
-              </button>
-            ))}
-          </div>
-          {periodo.tipo === 'personalizado' && (
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <Entrada
-                etiqueta="Desde"
-                type="date"
-                value={periodo.desde}
-                onChange={(e) => setPeriodo((x) => ({ ...x, desde: e.target.value }))}
-              />
-              <Entrada
-                etiqueta="Hasta (incluido)"
-                type="date"
-                value={periodo.hasta}
-                onChange={(e) => setPeriodo((x) => ({ ...x, hasta: e.target.value }))}
-              />
-            </div>
-          )}
-          {!rango && <p className="mt-2 text-sm text-red-700">La fecha final debe ser igual o posterior a la inicial.</p>}
-        </Tarjeta>
-      )}
+      {def.usaPeriodo && <FiltroPeriodo periodo={periodo} valido={Boolean(rango)} alCambiar={setPeriodo} />}
       <EstadoConsulta cargando={consulta.isLoading} error={consulta.error}>
         {consulta.data && <TablaReporte r={consulta.data} />}
       </EstadoConsulta>

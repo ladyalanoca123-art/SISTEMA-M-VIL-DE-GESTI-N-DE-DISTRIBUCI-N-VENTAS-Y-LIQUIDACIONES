@@ -3,18 +3,19 @@ import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
 import { Boton, Entrada, EstadoConsulta, Insignia, Tarjeta, Volver } from '../../componentes/ui'
 import { agregarACatalogo, cambiarEstadoCatalogo, guardarDatosNegocio, NEGOCIO_VACIO, type TablaCatalogo } from '../../datos/catalogos'
-import { claves, useCatalogo, useDatosNegocio } from '../../datos/consultas'
+import { claves, useCatalogo, useDatosNegocio, useDevolucionesActivas } from '../../datos/consultas'
 import type { DatosNegocio } from '../../datos/tipos'
 import { useGuardar } from '../../datos/useGuardar'
 
 export function Negocio() {
+  const conDevoluciones = useDevolucionesActivas()
   return (
     <section className="flex flex-col gap-4">
       <Volver to="/configuracion" texto="Configuración" />
       <Encabezado titulo="Datos del negocio y catálogos" />
       <DatosDelNegocio />
       <Catalogo tabla="medios_pago" titulo="Medios de pago" ejemplo="Por ejemplo: Transferencia, QR" />
-      <Catalogo tabla="motivos_devolucion" titulo="Motivos de devolución" ejemplo="Por ejemplo: Producto dañado" />
+      {conDevoluciones && <Catalogo tabla="motivos_devolucion" titulo="Motivos de devolución" ejemplo="Por ejemplo: Producto dañado" />}
     </section>
   )
 }

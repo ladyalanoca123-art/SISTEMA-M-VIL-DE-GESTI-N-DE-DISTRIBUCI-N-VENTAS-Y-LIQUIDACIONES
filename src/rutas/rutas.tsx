@@ -2,9 +2,11 @@ import type { ReactNode } from 'react'
 import type { RouteObject } from 'react-router'
 import { Layout } from '../componentes/Layout'
 import { Configuracion } from '../paginas/Configuracion'
+import { Historial } from '../paginas/configuracion/Historial'
 import { Negocio } from '../paginas/configuracion/Negocio'
 import { Parametros } from '../paginas/configuracion/Parametros'
 import { Proveedores } from '../paginas/configuracion/Proveedores'
+import { Respaldo } from '../paginas/configuracion/Respaldo'
 import { Usuarios } from '../paginas/configuracion/Usuarios'
 import { Inicio } from '../paginas/Inicio'
 import { Ingresar } from '../paginas/Ingresar'
@@ -38,6 +40,8 @@ const PANTALLAS_CONFIGURACION: Record<string, ReactNode> = {
   usuarios: <Usuarios />,
   negocio: <Negocio />,
   parametros: <Parametros />,
+  historial: <Historial />,
+  respaldo: <Respaldo />,
 }
 
 const pantallaDe = (ruta: string) => {
