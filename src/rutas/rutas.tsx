@@ -12,7 +12,8 @@ import { NoEncontrada } from '../paginas/NoEncontrada'
 import { NuevaContrasena } from '../paginas/NuevaContrasena'
 import { DetalleLiquidacion } from '../paginas/liquidaciones/DetalleLiquidacion'
 import { Liquidaciones, NuevaLiquidacion } from '../paginas/liquidaciones/Liquidaciones'
-import { Reportes } from '../paginas/liquidaciones/Reportes'
+import { PaginaReporte } from '../paginas/reportes/PaginaReporte'
+import { Reportes } from '../paginas/reportes/Reportes'
 import { DetalleDistribucion } from '../paginas/ventas/DetalleDistribucion'
 import { EditarDistribucion, NuevaDistribucion } from '../paginas/ventas/FormularioDistribucion'
 import { DetalleDevolucion, DetalleVenta } from '../paginas/ventas/DetalleVenta'
@@ -71,6 +72,7 @@ export const rutas: RouteObject[] = [
           { path: 'tiendas', element: <Tiendas /> },
           { path: 'tiendas/:id', element: <FichaTienda /> },
           { path: 'reportes', element: <Reportes /> },
+          { path: 'reportes/:tipo', element: <PaginaReporte /> },
           { path: 'configuracion', element: <Configuracion /> },
           ...SECCIONES_CONFIGURACION.filter((s) => !s.soloAdministrador).map((s) => ({
             path: `configuracion/${s.ruta}`,
