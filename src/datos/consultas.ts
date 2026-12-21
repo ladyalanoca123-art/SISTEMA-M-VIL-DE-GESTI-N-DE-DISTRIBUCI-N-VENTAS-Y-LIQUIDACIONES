@@ -49,6 +49,9 @@ export const claves = {
   liquidacion: (id: string) => ['liquidaciones', id] as const,
   porPagarEmpresa: ['liquidaciones', 'por_pagar'] as const,
   configLiquidacion: ['proveedores', 'liquidacion'] as const,
+  descuentos: ['descuentos'] as const,
+  preciosTienda: (tiendaId: string) => ['descuentos', 'precios', tiendaId] as const,
+  descuentosTienda: (tiendaId: string) => ['descuentos', 'tienda', tiendaId] as const,
 }
 
 export const useProveedores = () => useQuery({ queryKey: claves.proveedores, queryFn: listarProveedores })

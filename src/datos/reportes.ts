@@ -169,6 +169,19 @@ export const reporteGanancias = (desde: string, hasta: string) =>
     'base_sin_dato',
   ])
 
+export interface DescuentoCliente extends Record<string, unknown> {
+  tienda_id: string
+  tienda: string
+  codigo: string
+  producto: string
+  cantidad: number
+  monto_lista: number
+  monto_cobrado: number
+  descuento: number
+}
+export const reporteDescuentos = (desde: string, hasta: string) =>
+  llamar<DescuentoCliente>('reporte_descuentos', periodo(desde, hasta), ['cantidad', 'monto_lista', 'monto_cobrado', 'descuento'])
+
 export interface Alerta extends Record<string, unknown> {
   tipo: 'borradores' | 'liquidaciones_abiertas' | 'deuda_antigua'
   cantidad: number

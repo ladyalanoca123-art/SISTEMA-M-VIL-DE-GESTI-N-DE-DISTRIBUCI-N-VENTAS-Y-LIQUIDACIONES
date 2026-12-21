@@ -3,7 +3,7 @@ import { PREFIJO } from '../lib/datosLocales'
 import type { Perfil } from './tipos'
 
 const CLAVE_PERFIL = `${PREFIJO}perfil`
-const COLUMNAS = 'id, nombre, rol, activo, puede_vender_credito, puede_registrar_pagos, puede_ver_deudas'
+const COLUMNAS = 'id, nombre, rol, activo, puede_vender_credito, puede_registrar_pagos, puede_ver_deudas, puede_dar_descuentos'
 
 export type ResultadoPerfil = { tipo: 'ok'; perfil: Perfil } | { tipo: 'sin_acceso' } | { tipo: 'sin_conexion' }
 

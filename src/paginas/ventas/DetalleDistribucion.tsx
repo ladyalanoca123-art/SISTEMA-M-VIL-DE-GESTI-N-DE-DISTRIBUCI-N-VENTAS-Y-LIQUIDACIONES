@@ -1,3 +1,4 @@
+import { NotaDescuento } from './descuentos'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../../auth/contexto'
@@ -65,6 +66,7 @@ function Contenido({ d }: { d: DistribucionConLineas }) {
               <p className="text-sm text-slate-500">
                 {l.productos?.codigo} · {formatoCantidad(l.cantidad)} {l.productos?.unidad} × {formatoImporte(l.precio_unitario, moneda)}
               </p>
+              <NotaDescuento lista={l.precio_lista} unitario={l.precio_unitario} cantidad={l.cantidad} moneda={moneda} />
             </li>
           ))}
         </ul>

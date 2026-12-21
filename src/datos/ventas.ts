@@ -34,6 +34,7 @@ export interface VentaConLineas extends Venta {
     producto_id: string
     cantidad: number
     precio_unitario: number
+    precio_lista?: number | null
     subtotal: number
     productos: ProductoResumido | null
   }[]
@@ -98,7 +99,7 @@ export async function obtenerVenta(id: string): Promise<VentaConLineas> {
     await cliente()
       .from('ventas')
       .select(
-        `${COLUMNAS_VENTA}, detalle_venta(id, producto_id, cantidad, precio_unitario, subtotal, productos(codigo, nombre, unidad)), cobros!cobros_venta_contado_id_fkey(numero, monto, estado, referencia, medios_pago(nombre))`,
+        `${COLUMNAS_VENTA}, detalle_venta(id, producto_id, cantidad, precio_unitario, precio_lista, subtotal, productos(codigo, nombre, unidad)), cobros!cobros_venta_contado_id_fkey(numero, monto, estado, referencia, medios_pago(nombre))`,
       )
       .eq('id', id)
       .single(),
@@ -110,6 +111,7 @@ export async function obtenerVenta(id: string): Promise<VentaConLineas> {
       ...l,
       cantidad: n(l.cantidad),
       precio_unitario: n(l.precio_unitario),
+      precio_lista: l.precio_lista === null || l.precio_lista === undefined ? null : n(l.precio_lista),
       subtotal: n(l.subtotal),
     })),
     cobros: (v.cobros ?? []).map((c) => ({ ...c, monto: n(c.monto) })),
@@ -125,7 +127,7 @@ export interface EnvioVenta {
   clave: string
   tiendaId: string
   condicion: CondicionPago
-  lineas: { producto_id: string; cantidad: number }[]
+  lineas: { producto_id: string; cantidad: number; descuento?: { tipo: 'monto' | 'porcentaje'; valor: number } }[]
   totalEsperado: number
   medioPagoId: string | null
   referencia: string

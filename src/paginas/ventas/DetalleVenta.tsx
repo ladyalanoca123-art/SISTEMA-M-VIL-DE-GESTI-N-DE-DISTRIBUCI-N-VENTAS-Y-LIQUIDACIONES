@@ -1,3 +1,4 @@
+import { NotaDescuento } from './descuentos'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../../auth/contexto'
@@ -64,6 +65,7 @@ export function DetalleVenta() {
                       {l.productos?.codigo} · {formatoCantidad(l.cantidad)} {l.productos?.unidad} ×{' '}
                       {formatoImporte(l.precio_unitario, moneda)}
                     </p>
+                    <NotaDescuento lista={l.precio_lista} unitario={l.precio_unitario} cantidad={l.cantidad} moneda={moneda} />
                   </li>
                 ))}
               </ul>

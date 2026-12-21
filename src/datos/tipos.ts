@@ -63,6 +63,7 @@ export interface UsuarioApp {
   puede_vender_credito: boolean
   puede_registrar_pagos: boolean
   puede_ver_deudas: boolean
+  puede_dar_descuentos: boolean
   desactivado_en: string | null
   correo?: string
 }

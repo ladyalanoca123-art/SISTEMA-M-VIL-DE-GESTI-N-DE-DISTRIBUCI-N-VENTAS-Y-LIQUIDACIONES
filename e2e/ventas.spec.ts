@@ -36,7 +36,8 @@ const TIENDAS = [tienda('tc', 'Tienda en consignación', 'consignacion'), tienda
 const esObjeto = (ruta: Route) => (ruta.request().headers()['accept'] ?? '').includes('vnd.pgrst.object')
 const idDe = (ruta: Route) => new URL(ruta.request().url()).searchParams.get('id')?.replace('eq.', '')
 
-async function simular(page: Page) {
+/** descuentoGuardado: precio especial de la tienda en consignación para el Artículo A. */
+async function simular(page: Page, descuentoGuardado: { tipo: 'monto' | 'porcentaje'; valor: number; final: number } | null = null) {
   const llamadas: Record<string, Record<string, unknown>[]> = { venta: [], devolucion: [], distribucion: [] }
   await page.route('**/rest/v1/tiendas**', (ruta) => {
     const id = idDe(ruta)
@@ -54,6 +55,20 @@ async function simular(page: Page) {
     })
   })
   await page.route('**/rest/v1/distribuciones**', (ruta) => ruta.fulfill({ json: [] }))
+  await page.route('**/rest/v1/rpc/precios_para_tienda', (ruta) => {
+    const conDescuento = descuentoGuardado && (ruta.request().postDataJSON() as { p_tienda_id: string }).p_tienda_id === 'tc'
+    return ruta.fulfill({
+      json: [
+        {
+          producto_id: 'pa',
+          precio_lista: 7.29,
+          tipo: conDescuento ? descuentoGuardado.tipo : null,
+          valor: conDescuento ? descuentoGuardado.valor : null,
+          precio_final: conDescuento ? descuentoGuardado.final : 7.29,
+        },
+      ],
+    })
+  })
   await page.route('**/rest/v1/ventas**', (ruta) => ruta.fulfill({ json: [] }))
   await page.route('**/rest/v1/devoluciones**', (ruta) => ruta.fulfill({ json: [] }))
   for (const [funcion, clave] of [
@@ -158,6 +173,52 @@ test('en una tienda que debe todo, al distribuir se elige contado o crédito', a
   // En la lista de ventas, la tienda en firme no se puede elegir para una venta aparte.
   await page.goto('/ventas/ventas/nueva')
   await expect(page.getByRole('button', { name: /Tienda en firme/ })).toBeDisabled()
+})
+
+test('el precio especial de la tienda se aplica solo y sin permiso no se puede cambiar', async ({ page }) => {
+  const llamadas = await simular(page, { tipo: 'porcentaje', valor: 10, final: 6.56 })
+  await ingresar(page, OPERADOR)
+  await expect(page.getByRole('heading', { name: 'Hola, Omar' })).toBeVisible()
+  await page.goto('/ventas/ventas/nueva?tienda=tc')
+  await page.getByLabel('Cantidad vendida de Artículo A').fill('3')
+  await expect(page.getByLabel('Total de la venta')).toHaveText('Bs 19,68')
+  await page.getByRole('button', { name: 'Siguiente: resumen' }).click()
+  const detalle = page.getByRole('list', { name: 'Detalle' })
+  await expect(detalle).toContainText('descuento 10 % (de la tienda)')
+  await expect(page.getByRole('button', { name: /Cambiar precio/ })).toHaveCount(0)
+  await page.getByRole('radio', { name: 'Contado' }).check()
+  await page.getByLabel('Medio de pago').selectOption('m1')
+  await page.getByRole('button', { name: 'Confirmar', exact: true }).click()
+  await page.getByRole('button', { name: 'Sí, confirmar' }).click()
+  await expect.poll(() => llamadas.venta.length).toBe(1)
+  // Sin descuento escrito: la base de datos aplica el guardado.
+  expect(llamadas.venta[0]).toMatchObject({ p_total_esperado: 19.68, p_lineas: [{ producto_id: 'pa', cantidad: 3 }] })
+  expect((llamadas.venta[0].p_lineas as Record<string, unknown>[])[0]).not.toHaveProperty('descuento')
+})
+
+test('con permiso se cambia el precio de una línea al vender', async ({ page }) => {
+  const llamadas = await simular(page)
+  await ingresar(page, ADMIN)
+  await expect(page.getByRole('heading', { name: 'Hola, Ana' })).toBeVisible()
+  await page.goto('/ventas/ventas/nueva?tienda=tc')
+  await page.getByLabel('Cantidad vendida de Artículo A').fill('3')
+  await page.getByRole('button', { name: 'Siguiente: resumen' }).click()
+  await page.getByRole('button', { name: 'Cambiar precio de Artículo A' }).click()
+  await page.getByRole('textbox', { name: 'Descuento de Artículo A' }).fill('7,29')
+  await expect(page.getByText('El precio quedaría en cero.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Confirmar', exact: true })).toBeDisabled()
+  await page.getByRole('textbox', { name: 'Descuento de Artículo A' }).fill('1')
+  await expect(page.getByRole('list', { name: 'Detalle' })).toContainText('descuento Bs 1,00 por unidad')
+  await expect(page.getByLabel('Total de la venta')).toHaveText('Bs 18,87')
+  await page.getByRole('radio', { name: 'Contado' }).check()
+  await page.getByLabel('Medio de pago').selectOption('m1')
+  await page.getByRole('button', { name: 'Confirmar', exact: true }).click()
+  await page.getByRole('button', { name: 'Sí, confirmar' }).click()
+  await expect.poll(() => llamadas.venta.length).toBe(1)
+  expect(llamadas.venta[0]).toMatchObject({
+    p_total_esperado: 18.87,
+    p_lineas: [{ producto_id: 'pa', cantidad: 3, descuento: { tipo: 'monto', valor: 1 } }],
+  })
 })
 
 test('las pantallas de ventas caben en el celular', async ({ page }) => {

@@ -55,6 +55,17 @@ async function simular(page: Page) {
     }),
   )
   await page.route('**/rest/v1/mercaderia_en_poder**', (ruta) => ruta.fulfill({ json: [] }))
+  await page.route('**/rest/v1/rpc/precios_para_tienda', (ruta) =>
+    ruta.fulfill({
+      json: PRODUCTOS.map((p) => ({
+        producto_id: p.id,
+        precio_lista: p.precios_producto[0].precio_venta,
+        tipo: null,
+        valor: null,
+        precio_final: p.precios_producto[0].precio_venta,
+      })),
+    }),
+  )
   await page.route('**/rest/v1/rpc/guardar_distribucion', async (ruta) => {
     const e = ruta.request().postDataJSON() as Envio
     envios.push(e)
