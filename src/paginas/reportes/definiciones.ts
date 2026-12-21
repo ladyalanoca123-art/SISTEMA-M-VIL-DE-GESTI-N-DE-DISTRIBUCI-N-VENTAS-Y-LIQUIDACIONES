@@ -1,4 +1,5 @@
 import {
+  reporteDescuentos,
   reporteDeudas,
   reporteDevoluciones,
   reporteEstadoClientes,
@@ -277,5 +278,26 @@ export const REPORTES: DefinicionReporte[] = [
         ],
       }
     },
+  },
+  {
+    tipo: 'descuentos',
+    titulo: 'Descuentos por cliente',
+    descripcion: 'Cuánto se dejó de cobrar a cada tienda por precios especiales y descuentos.',
+    permiso: 'admin',
+    usaPeriodo: true,
+    cargar: async (desde, hasta, subtitulo) => ({
+      titulo: 'Descuentos por cliente',
+      subtitulo,
+      columnas: [
+        { clave: 'tienda', titulo: 'Tienda', tipo: 'texto' },
+        { clave: 'producto', titulo: 'Producto', tipo: 'texto' },
+        { clave: 'cantidad', titulo: 'Cantidad', tipo: 'cantidad' },
+        { clave: 'monto_lista', titulo: 'A precio de lista', tipo: 'importe', sumar: true },
+        { clave: 'monto_cobrado', titulo: 'Vendido', tipo: 'importe', sumar: true },
+        { clave: 'descuento', titulo: 'Descuento', tipo: 'importe', sumar: true },
+      ],
+      filas: await reporteDescuentos(desde, hasta),
+      notas: ['Solo ventas confirmadas del período con un precio distinto al de lista.'],
+    }),
   },
 ]

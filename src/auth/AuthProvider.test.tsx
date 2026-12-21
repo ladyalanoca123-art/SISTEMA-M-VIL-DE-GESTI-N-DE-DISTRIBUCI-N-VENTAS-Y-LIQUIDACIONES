@@ -16,6 +16,7 @@ const OPERADOR: Perfil = {
   puede_vender_credito: false,
   puede_registrar_pagos: false,
   puede_ver_deudas: false,
+  puede_dar_descuentos: false,
 }
 const sesion = (id = 'u1') => ({ user: { id }, access_token: 't', refresh_token: 'r' })
 

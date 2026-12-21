@@ -194,7 +194,9 @@ export async function listarUsuarios(): Promise<UsuarioApp[]> {
   const [usuarios, correos] = await Promise.all([
     cliente()
       .from('usuarios')
-      .select('id, nombre, rol, activo, puede_vender_credito, puede_registrar_pagos, puede_ver_deudas, desactivado_en')
+      .select(
+        'id, nombre, rol, activo, puede_vender_credito, puede_registrar_pagos, puede_ver_deudas, puede_dar_descuentos, desactivado_en',
+      )
       .order('nombre'),
     cliente().rpc('correos_usuarios'),
   ])
@@ -219,6 +221,7 @@ export interface CambioUsuario {
   puede_vender_credito: boolean
   puede_registrar_pagos: boolean
   puede_ver_deudas: boolean
+  puede_dar_descuentos: boolean
   motivo: string
 }
 
@@ -232,6 +235,7 @@ export async function actualizarUsuario(c: CambioUsuario): Promise<void> {
       p_puede_vender_credito: c.puede_vender_credito,
       p_puede_registrar_pagos: c.puede_registrar_pagos,
       p_puede_ver_deudas: c.puede_ver_deudas,
+      p_puede_dar_descuentos: c.puede_dar_descuentos,
       p_motivo: c.motivo,
     }),
   )

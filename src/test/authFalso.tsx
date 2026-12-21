@@ -10,6 +10,7 @@ export const ADMIN: Perfil = {
   puede_vender_credito: false,
   puede_registrar_pagos: false,
   puede_ver_deudas: false,
+  puede_dar_descuentos: false,
 }
 export const OPERADOR: Perfil = { ...ADMIN, id: 'o', nombre: 'Omar', rol: 'operador' }
 

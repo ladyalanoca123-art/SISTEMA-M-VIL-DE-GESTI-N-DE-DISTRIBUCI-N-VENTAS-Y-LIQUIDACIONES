@@ -11,6 +11,8 @@ import type { ProductoConPrecio } from '../../datos/tipos'
 import { useGuardar } from '../../datos/useGuardar'
 import { coincide, formatoCantidad, formatoImporte, numeroDocumento, subtotal } from '../../lib/formato'
 import { CondicionPago, ElegirTienda } from './comunes'
+import { PrecioConDescuento } from './descuentos'
+import { useDescuentos, usePreciosTienda, usePuedeDarDescuentos, type CambioPrecio, type PrecioLinea } from './usarDescuentos'
 import { cantidadValida, faltaEnPago, PAGO_VACIO, type ValorPago } from './logica'
 
 /** Nueva distribución. Acepta ?tienda=<id> para llegar con la tienda elegida desde su ficha. */
@@ -23,17 +25,43 @@ export function NuevaDistribucion() {
 export function EditarDistribucion() {
   const { id = '' } = useParams()
   const { data, isLoading, error } = useDistribucion(id)
+  const precios = usePreciosTienda(data?.tienda_id ?? '')
   if (data && data.estado !== 'borrador') return <Navigate to={`/ventas/distribuciones/${id}`} replace />
   return (
-    <EstadoConsulta cargando={isLoading} error={error}>
-      {data && <Formulario borrador={data} tiendaInicial={data.tienda_id} />}
+    <EstadoConsulta cargando={isLoading || (Boolean(data) && precios.isLoading)} error={error ?? precios.error}>
+      {data && precios.data && (
+        <Formulario borrador={data} tiendaInicial={data.tienda_id} cambiosIniciales={cambiosDelBorrador(data, precios.data)} />
+      )}
     </EstadoConsulta>
   )
 }
 
 type Paso = 1 | 2 | 3
 
-function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLineas; tiendaInicial: string }) {
+/** Un borrador guarda el precio final de cada línea: si no coincide con el de la tienda, fue un cambio a mano. */
+function cambiosDelBorrador(
+  b: DistribucionConLineas,
+  precios: { producto_id: string; precio_final: number }[],
+): Record<string, CambioPrecio> {
+  const finales = new Map(precios.map((p) => [p.producto_id, p.precio_final]))
+  const cambios: Record<string, CambioPrecio> = {}
+  for (const l of b.detalle_distribucion) {
+    if (!l.precio_lista || finales.get(l.producto_id) === l.precio_unitario) continue
+    const monto = Math.round((l.precio_lista - l.precio_unitario) * 100) / 100
+    cambios[l.producto_id] = { tipo: 'monto', texto: monto === 0 ? '' : monto.toFixed(2).replace('.', ',') }
+  }
+  return cambios
+}
+
+function Formulario({
+  borrador,
+  tiendaInicial,
+  cambiosIniciales,
+}: {
+  borrador?: DistribucionConLineas
+  tiendaInicial: string
+  cambiosIniciales?: Record<string, CambioPrecio>
+}) {
   const navegar = useNavigate()
   const qc = useQueryClient()
   const { enLinea } = useAuth()
@@ -56,6 +84,9 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
 
   const tienda = tiendas.data?.find((t) => t.id === tiendaId)
   const porId = useMemo(() => new Map((productos.data ?? []).map((p) => [p.id, p])), [productos.data])
+  const descuentos = useDescuentos(tiendaId, cambiosIniciales)
+  const puedeDescuento = usePuedeDarDescuentos()
+  const { precioDe } = descuentos
 
   const lineas = useMemo(
     () =>
@@ -64,23 +95,27 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
         .map(([id, texto]) => {
           const producto = porId.get(id)
           const cantidad = cantidadValida(texto)
-          const precio = producto?.precio_actual ?? null
+          const conDescuento = precioDe(id, producto?.precio_actual ?? null)
+          const precio = conDescuento.final
           return {
             producto,
             id,
             texto,
             cantidad,
             precio,
+            conDescuento,
             subtotal: cantidad !== null && precio !== null ? subtotal(cantidad, precio) : null,
           }
         }),
-    [cantidades, porId],
+    [cantidades, porId, precioDe],
   )
   const errores = lineas.filter((l) => l.cantidad === null || l.precio === null || !l.producto?.activo)
+  const erroresPrecio = lineas.filter((l) => l.conDescuento.error)
   const total = Math.round(lineas.reduce((s, l) => s + (l.subtotal ?? 0) * 100, 0)) / 100
   const sinModalidad = tienda !== undefined && tienda.modalidad === null
   const firme = tienda?.modalidad === 'firme'
-  const listo = tienda && !sinModalidad && lineas.length > 0 && errores.length === 0
+  const listo =
+    tienda && !sinModalidad && lineas.length > 0 && errores.length === 0 && !descuentos.consulta.isLoading && !descuentos.consulta.error
   const faltaPago = firme ? faltaEnPago(pago) : null
 
   const enviar = async (confirmar: boolean) => {
@@ -89,7 +124,7 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
       const id = await guardar.mutateAsync({
         clave,
         tiendaId,
-        lineas: lineas.map((l) => ({ producto_id: l.id, cantidad: l.cantidad! })),
+        lineas: lineas.map((l) => ({ producto_id: l.id, cantidad: l.cantidad!, descuento: descuentos.envio(l.id) })),
         observacion,
         confirmar,
         totalEsperado: total,
@@ -106,6 +141,7 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
       setPidiendoConfirmacion(false)
       // Si cambió un precio, se vuelven a leer los productos para mostrar el total nuevo.
       await qc.invalidateQueries({ queryKey: claves.productos })
+      await qc.invalidateQueries({ queryKey: claves.descuentos })
     }
   }
 
@@ -132,6 +168,9 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
       </ol>
 
       {guardar.mensajeError && <Mensaje tipo="error">{guardar.mensajeError}</Mensaje>}
+      {descuentos.consulta.error && (
+        <Mensaje tipo="error">No se pudieron leer los precios especiales de la tienda. Revisa la conexión y vuelve a intentar.</Mensaje>
+      )}
 
       {paso === 1 && (
         <EstadoConsulta cargando={tiendas.isLoading} error={tiendas.error}>
@@ -140,6 +179,7 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
             bloqueo={(t) => (t.modalidad === null ? 'Falta definir cómo paga esta tienda' : null)}
             elegida={tiendaId}
             alElegir={(id) => {
+              if (id !== tiendaId) descuentos.reiniciar()
               setTiendaId(id)
               setPaso(2)
             }}
@@ -164,6 +204,7 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
           <ElegirProductos
             productos={productos.data ?? []}
             cantidades={cantidades}
+            precioDe={precioDe}
             moneda={moneda}
             alCambiar={(id, texto) => setCantidades((c) => ({ ...c, [id]: texto }))}
           />
@@ -177,6 +218,9 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
           lineas={lineas}
           total={total}
           moneda={moneda}
+          puedeDescuento={puedeDescuento}
+          cambios={descuentos.cambios}
+          alCambiarPrecio={descuentos.cambiar}
           observacion={observacion}
           alCambiarObservacion={setObservacion}
         />
@@ -199,7 +243,8 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
               {formatoImporte(total, moneda)}
             </span>
           </div>
-          {errores.length > 0 && (
+          {erroresPrecio.length > 0 && <p className="text-sm text-red-700">Revisa los descuentos marcados en el resumen.</p>}
+          {errores.length > erroresPrecio.length && (
             <p className="text-sm text-red-700">Revisa las cantidades marcadas: deben ser mayores a cero y con 3 decimales como máximo.</p>
           )}
           {paso === 2 && (
@@ -251,11 +296,13 @@ function Formulario({ borrador, tiendaInicial }: { borrador?: DistribucionConLin
 function ElegirProductos({
   productos,
   cantidades,
+  precioDe,
   moneda,
   alCambiar,
 }: {
   productos: ProductoConPrecio[]
   cantidades: Record<string, string>
+  precioDe: (id: string, lista: number | null) => PrecioLinea
   moneda: string
   alCambiar: (id: string, texto: string) => void
 }) {
@@ -284,18 +331,19 @@ function ElegirProductos({
             const cantidad = cantidadValida(texto)
             const invalida = texto !== '' && cantidad === null
             const sinPrecio = p.precio_actual === null
+            const final = precioDe(p.id, p.precio_actual).final
             return (
               <li key={p.id} className={`rounded-xl bg-white p-3 shadow-sm ${texto !== '' ? 'ring-2 ring-marino-600' : ''}`}>
                 <div className="flex items-start justify-between gap-2">
                   <span className="min-w-0">
                     <span className="block font-medium text-slate-900">{p.nombre}</span>
                     <span className="block text-sm text-slate-500">
-                      {p.codigo} · {p.unidad} · {sinPrecio ? 'sin precio vigente' : formatoImporte(p.precio_actual, moneda)}
+                      {p.codigo} · {p.unidad} · {sinPrecio ? 'sin precio vigente' : formatoImporte(final ?? p.precio_actual, moneda)}
                     </span>
                   </span>
-                  {cantidad !== null && p.precio_actual !== null && (
+                  {cantidad !== null && final !== null && (
                     <span className="shrink-0 text-right font-semibold text-slate-900">
-                      {formatoImporte(subtotal(cantidad, p.precio_actual), moneda)}
+                      {formatoImporte(subtotal(cantidad, final), moneda)}
                     </span>
                   )}
                 </div>
@@ -342,6 +390,7 @@ interface LineaResumen {
   producto: ProductoConPrecio | undefined
   cantidad: number | null
   precio: number | null
+  conDescuento: PrecioLinea
   subtotal: number | null
 }
 
@@ -351,6 +400,9 @@ function Resumen({
   lineas,
   total,
   moneda,
+  puedeDescuento,
+  cambios,
+  alCambiarPrecio,
   observacion,
   alCambiarObservacion,
 }: {
@@ -359,6 +411,9 @@ function Resumen({
   lineas: LineaResumen[]
   total: number
   moneda: string
+  puedeDescuento: boolean
+  cambios: Record<string, CambioPrecio>
+  alCambiarPrecio: (id: string, c: CambioPrecio | null) => void
   observacion: string
   alCambiarObservacion: (v: string) => void
 }) {
@@ -382,6 +437,14 @@ function Resumen({
                 {formatoCantidad(l.cantidad)} {l.producto?.unidad} × {formatoImporte(l.precio, moneda)}
                 {l.cantidad !== null && <> · la tienda quedará con {formatoCantidad((tiene.get(l.id) ?? 0) + l.cantidad)}</>}
               </p>
+              <PrecioConDescuento
+                nombre={l.producto?.nombre ?? ''}
+                precio={l.conDescuento}
+                cambio={cambios[l.id]}
+                puede={puedeDescuento}
+                moneda={moneda}
+                alCambiar={(c) => alCambiarPrecio(l.id, c)}
+              />
             </li>
           ))}
         </ul>

@@ -12,6 +12,7 @@ import { useGuardar } from '../../datos/useGuardar'
 import { formatoCantidad, formatoFecha, formatoImporte, numeroDocumento } from '../../lib/formato'
 import { InsigniaEstado } from '../ventas/comunes'
 import { DeudaDeTienda } from '../ventas/Pagos'
+import { PreciosEspeciales } from './PreciosEspeciales'
 
 const TEXTO_MODALIDAD = {
   consignacion: 'Paga solo lo que vende (consignación)',
@@ -61,6 +62,7 @@ export function FichaTienda() {
 
             <PanelCredito tienda={tienda} admin={admin} />
             <DeudaDeTienda tiendaId={tienda.id} />
+            <PreciosEspeciales tiendaId={tienda.id} />
 
             <MercaderiaEnTienda tienda={tienda} />
             <UltimasDistribuciones tiendaId={tienda.id} />

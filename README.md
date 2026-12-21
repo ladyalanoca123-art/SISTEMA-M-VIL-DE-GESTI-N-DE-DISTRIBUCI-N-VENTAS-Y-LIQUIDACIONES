@@ -15,6 +15,15 @@ El sistema es **genérico**: no tiene nombres de empresas, rubros, precios, unid
 | **Exportar PDF y Excel** de cualquier reporte; las librerías se cargan solo al exportar | `src/lib/exportar.ts` (jsPDF y write-excel-file) |
 | Lo vendido y lo cobrado siempre en columnas separadas; cada función respeta los permisos de quien la llama | `supabase/migrations/20261222000001_reportes.sql` |
 
+## Descuentos por cliente (precio negociado), entre la Capa 8 y la 9
+
+- El precio de lista del producto no cambia. Al vender o distribuir, quien tiene permiso puede cambiar el precio de una línea con un descuento en monto por unidad o en porcentaje.
+- Cada línea guarda el precio de lista y el precio final; la diferencia es el descuento. La base de datos vuelve a calcular el precio final y el total.
+- Precio especial por tienda: en la ficha de la tienda se guarda un descuento por producto, que se aplica solo en las siguientes ventas y entregas a esa tienda. Al registrar se puede cambiar.
+- Control: solo el administrador y los operadores con el permiso "Puede dar descuentos" (Configuración, Usuarios). El precio final debe ser mayor a cero y no puede quedar por debajo del costo de la empresa cuando ese costo está registrado. No hay un descuento máximo fijo: el sistema no inventa límites.
+- Reporte "Descuentos por cliente" (solo administrador): lo vendido a precio de lista, lo cobrado y la diferencia, por tienda y producto.
+- Las devoluciones se valoran al precio de lista.
+
 ## Capa 7, Liquidaciones y pagos a la empresa
 
 | Incluye | Dónde |

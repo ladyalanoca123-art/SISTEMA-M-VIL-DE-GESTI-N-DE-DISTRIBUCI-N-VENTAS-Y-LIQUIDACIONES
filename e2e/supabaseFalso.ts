@@ -73,6 +73,7 @@ export async function simularSupabase(page: Page, usuarios: UsuarioPrueba[] = [A
       puede_vender_credito: false,
       puede_registrar_pagos: false,
       puede_ver_deudas: false,
+      puede_dar_descuentos: false,
     }
     const pideObjeto = (ruta.request().headers()['accept'] ?? '').includes('vnd.pgrst.object')
     await ruta.fulfill({ json: pideObjeto ? (fila ?? null) : fila ? [fila] : [] })

@@ -24,6 +24,7 @@ export interface LineaDistribucion {
   producto_id: string
   cantidad: number
   precio_unitario: number
+  precio_lista?: number | null
   subtotal: number
   productos: { codigo: string; nombre: string; unidad: string } | null
 }
@@ -63,14 +64,16 @@ export async function obtenerDistribucion(id: string): Promise<DistribucionConLi
   const fila = exigir(
     await cliente()
       .from('distribuciones')
-      .select(`${COLUMNAS}, detalle_distribucion(id, producto_id, cantidad, precio_unitario, subtotal, productos(codigo, nombre, unidad))`)
+      .select(
+        `${COLUMNAS}, detalle_distribucion(id, producto_id, cantidad, precio_unitario, precio_lista, subtotal, productos(codigo, nombre, unidad))`,
+      )
       .eq('id', id)
       .single(),
   ) as unknown as DistribucionConLineas
   return {
     ...aNumero(fila, ['total']),
     detalle_distribucion: fila.detalle_distribucion
-      .map((l) => aNumero(l, ['cantidad', 'precio_unitario', 'subtotal']))
+      .map((l) => aNumero(l, ['cantidad', 'precio_unitario', 'subtotal', 'precio_lista']))
       .sort((a, b) => (a.productos?.nombre ?? '').localeCompare(b.productos?.nombre ?? '')),
   }
 }
@@ -102,7 +105,7 @@ export async function mercaderiaEnPoder(tiendaId: string): Promise<MercaderiaEnP
 export interface EnvioDistribucion {
   clave: string
   tiendaId: string
-  lineas: { producto_id: string; cantidad: number }[]
+  lineas: { producto_id: string; cantidad: number; descuento?: { tipo: 'monto' | 'porcentaje'; valor: number } }[]
   observacion: string
   confirmar: boolean
   totalEsperado: number

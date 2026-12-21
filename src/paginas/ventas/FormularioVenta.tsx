@@ -11,6 +11,8 @@ import { useGuardar } from '../../datos/useGuardar'
 import { registrarDevolucion, registrarVenta } from '../../datos/ventas'
 import { formatoCantidad, formatoImporte, subtotal } from '../../lib/formato'
 import { CondicionPago, ElegirTienda } from './comunes'
+import { PrecioConDescuento } from './descuentos'
+import { useDescuentos, usePuedeDarDescuentos } from './usarDescuentos'
 import { cantidadValida, faltaEnPago, PAGO_VACIO, type ValorPago } from './logica'
 
 type Tipo = 'venta' | 'devolucion'
@@ -55,6 +57,9 @@ function Formulario({ tipo }: { tipo: Tipo }) {
   const enPoder = useMercaderiaEnPoder(tiendaId)
   const precios = useMemo(() => new Map((productos.data ?? []).map((p) => [p.id, p.precio_actual])), [productos.data])
   const disponibles = (enPoder.data ?? []).filter((m) => m.en_poder > 0)
+  // Descuentos solo en ventas; las devoluciones se valoran al precio de lista.
+  const descuentos = useDescuentos(tipo === 'venta' ? tiendaId : '')
+  const puedeDescuento = usePuedeDarDescuentos()
 
   const guardarVenta = useGuardar(registrarVenta, [claves.ventas, claves.mercaderia])
   const guardarDevolucion = useGuardar(registrarDevolucion, [claves.devoluciones, claves.mercaderia])
@@ -67,7 +72,9 @@ function Formulario({ tipo }: { tipo: Tipo }) {
       const leido = texto.trim() === '0' ? 0 : cantidadValida(texto)
       // En modo "lo que queda", lo vendido es lo que tenía menos lo que queda.
       const cantidad = tipo === 'venta' && modo === 'queda' && leido !== null ? Math.round((m.en_poder - leido) * 1000) / 1000 : leido
-      const precio = precios.get(m.producto_id) ?? null
+      const lista = precios.get(m.producto_id) ?? null
+      const conDescuento = tipo === 'venta' ? descuentos.precioDe(m.producto_id, lista) : null
+      const precio = conDescuento ? conDescuento.final : lista
       const error =
         leido === null
           ? 'Cantidad no válida'
@@ -75,10 +82,17 @@ function Formulario({ tipo }: { tipo: Tipo }) {
             ? `No puede quedar más de lo que tiene (${formatoCantidad(m.en_poder)})`
             : cantidad > m.en_poder
               ? `La tienda solo tiene ${formatoCantidad(m.en_poder)}`
-              : precio === null
+              : lista === null
                 ? 'Sin precio vigente'
-                : null
-      return { m, cantidad: cantidad ?? 0, precio, error, subtotal: error || precio === null ? 0 : subtotal(cantidad ?? 0, precio) }
+                : (conDescuento?.error ?? null)
+      return {
+        m,
+        cantidad: cantidad ?? 0,
+        precio,
+        conDescuento,
+        error,
+        subtotal: error || precio === null ? 0 : subtotal(cantidad ?? 0, precio),
+      }
     })
     .filter((l) => l.error !== null || l.cantidad > 0)
 
@@ -86,7 +100,11 @@ function Formulario({ tipo }: { tipo: Tipo }) {
   const total = Math.round(lineas.reduce((s, l) => s + l.subtotal * 100, 0)) / 100
   const faltaMotivo = tipo === 'devolucion' && lineas.some((l) => !motivosLinea[l.m.producto_id])
   const faltaPago = tipo === 'venta' ? faltaEnPago(pago) : null
-  const listo = tienda && lineas.length > 0 && errores.length === 0
+  const listo =
+    tienda &&
+    lineas.length > 0 &&
+    errores.length === 0 &&
+    (tipo === 'devolucion' || (!descuentos.consulta.isLoading && !descuentos.consulta.error))
 
   const enviar = async () => {
     if (!listo || !tienda) return
@@ -97,7 +115,11 @@ function Formulario({ tipo }: { tipo: Tipo }) {
               clave,
               tiendaId,
               condicion: pago.condicion!,
-              lineas: lineas.map((l) => ({ producto_id: l.m.producto_id, cantidad: l.cantidad })),
+              lineas: lineas.map((l) => ({
+                producto_id: l.m.producto_id,
+                cantidad: l.cantidad,
+                descuento: descuentos.envio(l.m.producto_id),
+              })),
               totalEsperado: total,
               medioPagoId: pago.medioPagoId || null,
               referencia: pago.referencia,
@@ -114,6 +136,7 @@ function Formulario({ tipo }: { tipo: Tipo }) {
       setPidiendoConfirmacion(false)
       await qc.invalidateQueries({ queryKey: claves.productos })
       await qc.invalidateQueries({ queryKey: claves.mercaderia })
+      await qc.invalidateQueries({ queryKey: claves.descuentos })
     }
   }
 
@@ -135,6 +158,9 @@ function Formulario({ tipo }: { tipo: Tipo }) {
       <Encabezado titulo={t.titulo}>Paso {paso} de 3</Encabezado>
 
       {guardar.mensajeError && <Mensaje tipo="error">{guardar.mensajeError}</Mensaje>}
+      {descuentos.consulta.error && (
+        <Mensaje tipo="error">No se pudieron leer los precios especiales de la tienda. Revisa la conexión y vuelve a intentar.</Mensaje>
+      )}
 
       {paso === 1 && (
         <EstadoConsulta cargando={tiendas.isLoading} error={tiendas.error}>
@@ -145,6 +171,7 @@ function Formulario({ tipo }: { tipo: Tipo }) {
             alElegir={(id) => {
               setTiendaId(id)
               setTextos({})
+              descuentos.reiniciar()
               setPaso(2)
             }}
           />
@@ -206,7 +233,13 @@ function Formulario({ tipo }: { tipo: Tipo }) {
                       <span className="min-w-0">
                         <span className="block font-medium text-slate-900">{nombre}</span>
                         <span className="block text-sm text-slate-500">
-                          Tiene {formatoCantidad(m.en_poder)} {m.productos?.unidad} · {formatoImporte(precios.get(m.producto_id), moneda)}
+                          Tiene {formatoCantidad(m.en_poder)} {m.productos?.unidad} ·{' '}
+                          {formatoImporte(
+                            tipo === 'venta'
+                              ? descuentos.precioDe(m.producto_id, precios.get(m.producto_id) ?? null).final
+                              : precios.get(m.producto_id),
+                            moneda,
+                          )}
                         </span>
                       </span>
                       {linea && !linea.error && (
@@ -272,6 +305,16 @@ function Formulario({ tipo }: { tipo: Tipo }) {
                     {formatoCantidad(Math.round((l.m.en_poder - l.cantidad) * 1000) / 1000)}
                     {tipo === 'devolucion' && ` · ${motivosActivos.find((x) => x.id === motivosLinea[l.m.producto_id])?.nombre ?? ''}`}
                   </p>
+                  {l.conDescuento && (
+                    <PrecioConDescuento
+                      nombre={l.m.productos?.nombre ?? ''}
+                      precio={l.conDescuento}
+                      cambio={descuentos.cambios[l.m.producto_id]}
+                      puede={puedeDescuento}
+                      moneda={moneda}
+                      alCambiar={(c) => descuentos.cambiar(l.m.producto_id, c)}
+                    />
+                  )}
                 </li>
               ))}
             </ul>

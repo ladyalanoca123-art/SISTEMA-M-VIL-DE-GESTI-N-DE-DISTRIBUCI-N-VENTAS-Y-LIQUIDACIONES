@@ -102,6 +102,7 @@ function EditarUsuario({ usuario, alTerminar }: { usuario: UsuarioApp; alTermina
     puede_vender_credito: usuario.puede_vender_credito,
     puede_registrar_pagos: usuario.puede_registrar_pagos,
     puede_ver_deudas: usuario.puede_ver_deudas,
+    puede_dar_descuentos: usuario.puede_dar_descuentos,
     motivo: '',
   })
   const guardar = useGuardar(actualizarUsuario, [claves.usuarios])
@@ -139,6 +140,12 @@ function EditarUsuario({ usuario, alTerminar }: { usuario: UsuarioApp; alTermina
               etiqueta="Puede ver deudas"
               checked={datos.puede_ver_deudas}
               onChange={(e) => cambiar('puede_ver_deudas', e.target.checked)}
+            />
+            <Casilla
+              etiqueta="Puede dar descuentos"
+              ayuda="Puede cambiar el precio de una venta o entrega y guardar precios especiales por tienda."
+              checked={datos.puede_dar_descuentos}
+              onChange={(e) => cambiar('puede_dar_descuentos', e.target.checked)}
             />
           </fieldset>
         )}
