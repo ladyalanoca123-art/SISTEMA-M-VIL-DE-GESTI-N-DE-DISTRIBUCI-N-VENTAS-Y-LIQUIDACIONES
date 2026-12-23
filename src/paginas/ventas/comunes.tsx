@@ -56,6 +56,64 @@ export function ElegirTienda({
   )
 }
 
+/**
+ * Buscador y vista "Todos / Elegidos" para listas largas de productos.
+ * `elegidos` es null cuando se ven todos; si no, los productos que estaban elegidos al abrir la vista,
+ * para que una fila no desaparezca mientras se borra la cantidad para escribir otra.
+ */
+export function FiltroProductos({
+  busqueda,
+  alBuscar,
+  texto,
+  idsConCantidad,
+  elegidos,
+  alVerElegidos,
+}: {
+  busqueda: string
+  alBuscar: (v: string) => void
+  texto: string
+  idsConCantidad: string[]
+  elegidos: Set<string> | null
+  alVerElegidos: (v: Set<string> | null) => void
+}) {
+  const clase = (activo: boolean) =>
+    `rounded-lg border px-3 py-2 text-sm font-semibold ${activo ? 'border-marino-900 bg-marino-50 text-marino-900' : 'border-slate-300 bg-white text-slate-700'}`
+  return (
+    <>
+      <Buscador valor={busqueda} alCambiar={alBuscar} texto={texto} />
+      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Productos que se muestran">
+        <button type="button" aria-pressed={elegidos === null} className={clase(elegidos === null)} onClick={() => alVerElegidos(null)}>
+          Todos
+        </button>
+        <button
+          type="button"
+          aria-pressed={elegidos !== null}
+          className={clase(elegidos !== null)}
+          onClick={() => {
+            alBuscar('')
+            alVerElegidos(new Set(idsConCantidad))
+          }}
+        >
+          Elegidos ({idsConCantidad.length})
+        </button>
+      </div>
+    </>
+  )
+}
+
+export function BotonQuitar({ nombre, alQuitar }: { nombre: string; alQuitar: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={`Quitar ${nombre}`}
+      onClick={alQuitar}
+      className="ml-auto h-11 rounded-lg px-3 text-sm font-semibold text-red-700 hover:bg-red-50"
+    >
+      Quitar
+    </button>
+  )
+}
+
 export function InsigniaPago({ estado }: { estado: EstadoPago | undefined }) {
   if (estado === 'pagado') return <Insignia tono="verde">Pagado</Insignia>
   if (estado === 'pago_parcial') return <Insignia tono="ambar">Pago parcial</Insignia>

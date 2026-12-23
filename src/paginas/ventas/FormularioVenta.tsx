@@ -18,11 +18,11 @@ import type { Tienda } from '../../datos/tipos'
 import { useGuardar } from '../../datos/useGuardar'
 import { devolucionesActivas } from '../../datos/pagos'
 import { registrarDevolucion, registrarVenta } from '../../datos/ventas'
-import { formatoCantidad, formatoImporte, subtotal } from '../../lib/formato'
-import { CondicionPago, ElegirTienda } from './comunes'
+import { coincide, formatoCantidad, formatoImporte, subtotal } from '../../lib/formato'
+import { BotonQuitar, CondicionPago, ElegirTienda, FiltroProductos } from './comunes'
 import { PrecioConDescuento } from './descuentos'
 import { useDescuentos, usePuedeDarDescuentos } from './usarDescuentos'
-import { cantidadValida, faltaEnPago, PAGO_VACIO, type ValorPago } from './logica'
+import { cantidadValida, CLASE_BARRA, faltaEnPago, nombrar, PAGO_VACIO, sinCantidad, type ValorPago } from './logica'
 
 type Tipo = 'venta' | 'devolucion'
 type Paso = 1 | 2 | 3
@@ -71,6 +71,8 @@ function Formulario({ tipo }: { tipo: Tipo }) {
   const [paso, setPaso] = useState<Paso>(inicial ? 2 : 1)
   const [modo, setModo] = useState<ModoVenta>('vendido')
   const [textos, setTextos] = useState<Record<string, string>>({})
+  const [busqueda, setBusqueda] = useState('')
+  const [elegidos, setElegidos] = useState<Set<string> | null>(null)
   const [motivosLinea, setMotivosLinea] = useState<Record<string, string>>({})
   const [observacion, setObservacion] = useState('')
   const [pago, setPago] = useState<ValorPago>(PAGO_VACIO)
@@ -92,42 +94,55 @@ function Formulario({ tipo }: { tipo: Tipo }) {
     .filter((m) => (textos[m.producto_id] ?? '').trim() !== '')
     .map((m) => {
       const texto = textos[m.producto_id]
-      const leido = texto.trim() === '0' ? 0 : cantidadValida(texto)
+      const leido = sinCantidad(texto) ? 0 : cantidadValida(texto)
       // En modo "lo que queda", lo vendido es lo que tenía menos lo que queda.
       const cantidad = tipo === 'venta' && modo === 'queda' && leido !== null ? Math.round((m.en_poder - leido) * 1000) / 1000 : leido
       const lista = precios.get(m.producto_id) ?? null
       const conDescuento = tipo === 'venta' ? descuentos.precioDe(m.producto_id, lista) : null
       const precio = conDescuento ? conDescuento.final : lista
-      const error =
+      const errorCantidad =
         leido === null
           ? 'Cantidad no válida'
           : cantidad === null || cantidad < 0
             ? `No puede quedar más de lo que tiene (${formatoCantidad(m.en_poder)})`
             : cantidad > m.en_poder
               ? `La tienda solo tiene ${formatoCantidad(m.en_poder)}`
-              : lista === null
+              : lista === null && cantidad > 0
                 ? 'Sin precio vigente'
-                : (conDescuento?.error ?? null)
+                : null
+      const error = errorCantidad ?? conDescuento?.error ?? null
       return {
         m,
         cantidad: cantidad ?? 0,
         precio,
         conDescuento,
+        errorCantidad,
         error,
         subtotal: error || precio === null ? 0 : subtotal(cantidad ?? 0, precio),
       }
     })
-    .filter((l) => l.error !== null || l.cantidad > 0)
+    .filter((l) => l.errorCantidad !== null || l.cantidad > 0)
 
   const errores = lineas.filter((l) => l.error)
+  const erroresCantidad = lineas.filter((l) => l.errorCantidad)
+  const visibles = disponibles
+    .filter((m) => elegidos === null || (elegidos.has(m.producto_id) && m.producto_id in textos))
+    .filter((m) => coincide(busqueda, [m.productos?.codigo, m.productos?.nombre]))
+  const limpiarLista = () => {
+    setTextos({})
+    setBusqueda('')
+    setElegidos(null)
+  }
   const total = Math.round(lineas.reduce((s, l) => s + l.subtotal * 100, 0)) / 100
   const faltaMotivo = tipo === 'devolucion' && lineas.some((l) => !motivosLinea[l.m.producto_id])
   const faltaPago = tipo === 'venta' ? faltaEnPago(pago) : null
-  const listo =
+  // Un descuento con error se corrige en el resumen: no impide llegar hasta ahí, solo confirmar.
+  const puedeVerResumen =
     tienda &&
     lineas.length > 0 &&
-    errores.length === 0 &&
+    erroresCantidad.length === 0 &&
     (tipo === 'devolucion' || (!descuentos.consulta.isLoading && !descuentos.consulta.error))
+  const listo = puedeVerResumen && errores.length === 0
 
   const enviar = async () => {
     if (!listo || !tienda) return
@@ -193,7 +208,7 @@ function Formulario({ tipo }: { tipo: Tipo }) {
             bloqueo={bloqueo}
             alElegir={(id) => {
               setTiendaId(id)
-              setTextos({})
+              limpiarLista()
               descuentos.reiniciar()
               setPaso(2)
             }}
@@ -232,7 +247,7 @@ function Formulario({ tipo }: { tipo: Tipo }) {
                     checked={modo === valor}
                     onChange={() => {
                       setModo(valor)
-                      setTextos({})
+                      limpiarLista()
                     }}
                   />
                   {texto}
@@ -246,8 +261,23 @@ function Formulario({ tipo }: { tipo: Tipo }) {
           {disponibles.length === 0 ? (
             <ListaVacia>Esta tienda no tiene mercadería en su poder.</ListaVacia>
           ) : (
+            <FiltroProductos
+              busqueda={busqueda}
+              alBuscar={setBusqueda}
+              texto="Buscar producto por código o nombre"
+              idsConCantidad={lineas.map((l) => l.m.producto_id)}
+              elegidos={elegidos}
+              alVerElegidos={setElegidos}
+            />
+          )}
+          {disponibles.length > 0 && visibles.length === 0 && (
+            <ListaVacia>
+              {elegidos !== null && busqueda.trim() === '' ? 'Todavía no hay productos elegidos.' : 'Ningún producto coincide.'}
+            </ListaVacia>
+          )}
+          {visibles.length > 0 && (
             <ul className="flex flex-col gap-2" aria-label="Mercadería de la tienda">
-              {disponibles.map((m) => {
+              {visibles.map((m) => {
                 const linea = lineas.find((l) => l.m.producto_id === m.producto_id)
                 const nombre = m.productos?.nombre ?? ''
                 return (
@@ -277,12 +307,14 @@ function Formulario({ tipo }: { tipo: Tipo }) {
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <input
                         inputMode="decimal"
+                        enterKeyHint="done"
+                        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
                         aria-label={`${tipo === 'devolucion' ? 'Cantidad devuelta' : modo === 'queda' ? 'Queda' : 'Cantidad vendida'} de ${nombre}`}
                         aria-invalid={Boolean(linea?.error)}
                         placeholder={modo === 'queda' && tipo === 'venta' ? 'Queda' : '0'}
                         value={textos[m.producto_id] ?? ''}
                         onChange={(e) => setTextos((x) => ({ ...x, [m.producto_id]: e.target.value }))}
-                        className={`h-11 w-24 rounded-lg border px-2 text-center text-lg ${linea?.error ? 'border-red-500' : 'border-slate-300'}`}
+                        className={`h-11 w-24 scroll-mt-20 scroll-mb-64 rounded-lg border px-2 text-center text-lg ${linea?.error ? 'border-red-500' : 'border-slate-300'}`}
                       />
                       {tipo === 'devolucion' && linea && (
                         <select
@@ -298,6 +330,12 @@ function Formulario({ tipo }: { tipo: Tipo }) {
                             </option>
                           ))}
                         </select>
+                      )}
+                      {linea && (
+                        <BotonQuitar
+                          nombre={nombre}
+                          alQuitar={() => setTextos(({ [m.producto_id]: _quitado, ...resto }) => resto)}
+                        />
                       )}
                     </div>
                     {linea?.error && <p className="mt-1 text-sm text-red-700">{linea.error}</p>}
@@ -348,15 +386,20 @@ function Formulario({ tipo }: { tipo: Tipo }) {
       )}
 
       {paso !== 1 && (
-        <div className="sticky bottom-20 z-10 flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-lg lg:bottom-4">
+        <div className={CLASE_BARRA}>
           <div className="flex items-baseline justify-between">
             <span className="text-sm text-slate-600">{tipo === 'venta' ? 'Total' : 'Valor devuelto'}</span>
             <span className="text-2xl font-bold text-slate-900" aria-label={tipo === 'venta' ? 'Total de la venta' : 'Valor devuelto'}>
               {formatoImporte(total, moneda)}
             </span>
           </div>
+          {paso === 2 && erroresCantidad.length > 0 && (
+            <p className="text-sm text-red-700">
+              Revisa {nombrar(erroresCantidad.map((l) => l.m.productos?.nombre ?? 'un producto'))}, o toca Quitar.
+            </p>
+          )}
           {paso === 2 && (
-            <Boton disabled={!listo || faltaMotivo} onClick={() => setPaso(3)}>
+            <Boton disabled={!puedeVerResumen || faltaMotivo} onClick={() => setPaso(3)}>
               Siguiente: resumen
             </Boton>
           )}

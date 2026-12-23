@@ -11,6 +11,24 @@ export function cantidadValida(texto: string): number | null {
   return n
 }
 
+/** Vacío o cero ("0", "0,", "0,00"): el producto no se lleva y no cuenta como error. */
+export function sinCantidad(texto: string): boolean {
+  return texto.trim() === '' || leerImporte(texto) === 0
+}
+
+/** "A", "A y B" o "A, B y 3 más", para nombrar productos en un aviso corto. */
+export function nombrar(nombres: string[]): string {
+  if (nombres.length <= 2) return nombres.join(' y ')
+  return `${nombres.slice(0, 2).join(', ')} y ${nombres.length - 2} más`
+}
+
+/**
+ * Barra con el total y el botón principal, siempre a la vista. Si queda muy poca altura (teclado abierto en
+ * algunos celulares), pasa al final de la lista para no tapar los productos.
+ */
+export const CLASE_BARRA =
+  'sticky bottom-20 z-10 flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-lg lg:bottom-4 [@media(max-height:480px)]:static'
+
 export interface ValorPago {
   condicion: CondicionPago | null
   medioPagoId: string
