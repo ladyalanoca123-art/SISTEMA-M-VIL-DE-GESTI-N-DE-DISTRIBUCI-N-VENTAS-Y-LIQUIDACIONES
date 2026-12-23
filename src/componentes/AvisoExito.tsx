@@ -24,9 +24,9 @@ export function AvisoExito() {
           type="button"
           title="Cerrar aviso"
           onClick={() => setAviso(null)}
-          className="aviso-exito pointer-events-auto flex min-h-16 w-full max-w-md items-center gap-3 rounded-2xl bg-emerald-700 px-4 py-3 text-left text-[17px] leading-tight font-semibold text-white shadow-lg"
+          className="aviso-exito pointer-events-auto flex min-h-16 w-full max-w-md items-center gap-3 rounded-2xl bg-exito px-4 py-3 text-left text-[17px] leading-tight font-semibold text-white shadow-lg"
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-emerald-700">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-exito">
             <IconoVisto className="size-7" strokeWidth={3} />
           </span>
           {aviso.texto}

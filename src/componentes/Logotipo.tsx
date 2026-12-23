@@ -30,7 +30,7 @@ export function Simbolo({ className = 'size-10' }: { className?: string }) {
 export function Logotipo({ sobreOscuro = false, soloSimbolo = false }: { sobreOscuro?: boolean; soloSimbolo?: boolean }) {
   return (
     <div className="flex items-center gap-3">
-      <Simbolo className={`size-10 shrink-0 rounded-[11px] ${sobreOscuro ? 'ring-1 ring-white/15' : ''}`} />
+      <Simbolo className={`size-10 shrink-0 rounded-[11px] ring-1 ring-white/15`} />
       {soloSimbolo ? (
         <span className="sr-only">{NOMBRE_APP}</span>
       ) : (

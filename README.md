@@ -20,6 +20,13 @@ El sistema es **genérico**: no tiene nombres de empresas, rubros, precios, unid
 
 El cierre por inactividad y el borrado de datos al cerrar sesión ya estaban desde la Capa 2. D-20: los gastos (gasolina, viáticos) no se registran en la app.
 
+## Colores y modo oscuro
+
+- **Montos** (`src/lib/montos.ts`): verde lo cobrado y la ganancia, dorado lo que falta cobrar. En cero no llevan color. El PDF y el Excel no cambian.
+- **Etiqueta de cada tienda**: "Debe Bs …" o "Al día". Solo la ve quien puede ver deudas o registrar pagos.
+- **Círculo con la inicial** (`src/componentes/CirculoTienda.tsx`): el color sale del identificador de la tienda, así que no cambia. Son 8 colores y pueden repetirse.
+- **Modo oscuro** (Configuración → Apariencia): Claro, Oscuro o Como el celular. Empieza en Claro y se guarda en cada celular. Los colores se definen en `src/index.css`: usa `bg-superficie` y `bg-fondo` en vez de blanco y gris, y `bg-marca` o `bg-exito` para rellenos con texto blanco.
+
 ## Capa 8, Inicio, reportes y exportación
 
 | Incluye | Dónde |

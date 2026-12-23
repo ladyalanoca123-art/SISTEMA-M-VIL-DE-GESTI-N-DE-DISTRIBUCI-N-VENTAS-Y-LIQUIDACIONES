@@ -43,7 +43,7 @@ export function Historial() {
       <Encabezado titulo="Historial de movimientos">Quién hizo qué y cuándo. Nadie puede editarlo ni borrarlo.</Encabezado>
       <FiltroPeriodo periodo={periodo} valido={Boolean(rango)} alCambiar={setPeriodo} />
       <Tarjeta>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Selector etiqueta="Usuario" value={usuarioId} onChange={(e) => setUsuarioId(e.target.value)}>
             <option value="">Todos</option>
             {(usuarios.data ?? []).map((u) => (
@@ -95,7 +95,7 @@ function Movimiento({ r }: { r: RegistroHistorial }) {
   const lista = cambios(r.datos_antes, r.datos_despues)
   const etiqueta = etiquetaRegistro(r)
   return (
-    <li className="rounded-xl bg-white p-3 shadow-sm">
+    <li className="rounded-xl bg-superficie p-3 shadow-sm">
       <div className="flex items-start justify-between gap-2">
         <span className="min-w-0">
           <span className="block font-medium text-slate-900">

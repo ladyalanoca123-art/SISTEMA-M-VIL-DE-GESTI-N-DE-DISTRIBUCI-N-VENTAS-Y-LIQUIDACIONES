@@ -78,7 +78,7 @@ export function NuevoProducto() {
             .
           </Mensaje>
         ) : (
-          <form onSubmit={enviar} noValidate className="flex flex-col gap-4 rounded-xl bg-white p-4">
+          <form onSubmit={enviar} noValidate className="flex flex-col gap-4 rounded-xl bg-superficie p-4">
             {guardar.mensajeError && <Mensaje tipo="error">{guardar.mensajeError}</Mensaje>}
             {activos.length > 1 && (
               <Selector etiqueta="Proveedor" error={errors.proveedor_id?.message} {...register('proveedor_id')}>

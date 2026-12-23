@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CirculoTienda } from '../../componentes/CirculoTienda'
 import { Buscador, Entrada, Insignia, ListaVacia, Selector } from '../../componentes/ui'
 import { useCatalogo } from '../../datos/consultas'
 import type { Tienda } from '../../datos/tipos'
@@ -33,7 +34,7 @@ export function ElegirTienda({
       {lista.length === 0 ? (
         <ListaVacia>{tiendas.length === 0 ? 'Primero registra una tienda en la pestaña Tiendas.' : 'Ninguna tienda coincide.'}</ListaVacia>
       ) : (
-        <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Elegir tienda">
+        <ul className="divide-y divide-slate-200 rounded-xl bg-superficie" aria-label="Elegir tienda">
           {lista.map((t) => {
             const motivo = bloqueo?.(t) ?? null
             return (
@@ -42,10 +43,13 @@ export function ElegirTienda({
                   type="button"
                   disabled={motivo !== null}
                   onClick={() => alElegir(t.id)}
-                  className={`flex w-full flex-col items-start px-4 py-4 text-left text-[17px] hover:bg-slate-50 disabled:opacity-60 ${t.id === elegida ? 'bg-marino-50' : ''}`}
+                  className={`flex w-full items-center gap-3 px-4 py-4 text-left text-[17px] hover:bg-slate-50 disabled:opacity-60 ${t.id === elegida ? 'bg-marino-50' : ''}`}
                 >
-                  <span className="font-medium text-slate-900">{t.nombre}</span>
-                  <span className="text-sm text-slate-500">{motivo ?? [t.responsable, t.direccion].filter(Boolean).join(' · ')}</span>
+                  <CirculoTienda id={t.id} nombre={t.nombre} />
+                  <span className="min-w-0">
+                    <span className="block font-medium text-slate-900">{t.nombre}</span>
+                    <span className="block text-sm text-slate-500">{motivo ?? [t.responsable, t.direccion].filter(Boolean).join(' · ')}</span>
+                  </span>
                 </button>
               </li>
             )
@@ -77,7 +81,7 @@ export function FiltroProductos({
   alVerElegidos: (v: Set<string> | null) => void
 }) {
   const clase = (activo: boolean) =>
-    `min-h-13 rounded-2xl border-2 px-3 py-2 text-base font-semibold ${activo ? 'border-marino-900 bg-marino-50 text-marino-900' : 'border-slate-300 bg-white text-slate-700'}`
+    `min-h-13 rounded-2xl border-2 px-3 py-2 text-base font-semibold ${activo ? 'border-marino-900 bg-marino-50 text-marino-900' : 'border-slate-300 bg-superficie text-slate-700'}`
   return (
     <>
       <Buscador valor={busqueda} alCambiar={alBuscar} texto={texto} />
@@ -132,7 +136,7 @@ export function CondicionPago({ tienda, valor, alCambiar }: { tienda: Tienda; va
       ? 'No tienes permiso para vender al crédito: lo registra el administrador.'
       : null
   return (
-    <fieldset className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm">
+    <fieldset className="flex flex-col gap-3 rounded-xl bg-superficie p-4 shadow-sm">
       <legend className="sr-only">Condición de pago</legend>
       <p className="text-lg font-semibold text-slate-900">Condición de pago</p>
       <div className="grid grid-cols-2 gap-2">

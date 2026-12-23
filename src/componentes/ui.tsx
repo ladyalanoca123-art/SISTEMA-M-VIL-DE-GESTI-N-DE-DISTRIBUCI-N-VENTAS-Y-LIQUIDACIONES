@@ -6,7 +6,7 @@ import { IconoFlechaIzquierda } from './iconos'
 
 export function Tarjeta({ titulo, children, acciones }: { titulo?: string; children: ReactNode; acciones?: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-suave sm:p-5">
+    <section className="rounded-2xl border border-slate-200/80 bg-superficie p-4 shadow-suave sm:p-5">
       {(titulo || acciones) && (
         <div className="mb-3 flex items-center justify-between gap-2">
           {titulo && <h2 className="text-lg font-semibold text-marino-900">{titulo}</h2>}
@@ -20,11 +20,11 @@ export function Tarjeta({ titulo, children, acciones }: { titulo?: string; child
 
 type Variante = 'principal' | 'guardar' | 'secundario' | 'peligro'
 const estilosBoton: Record<Variante, string> = {
-  principal: 'bg-marino-900 text-white hover:bg-marino-800',
+  principal: 'bg-marca text-white hover:bg-marca-viva',
   /** Verde: guarda, registra o confirma algo. */
-  guardar: 'bg-emerald-700 text-white hover:bg-emerald-800',
-  secundario: 'border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
-  peligro: 'border-2 border-red-300 bg-white text-red-700 hover:bg-red-50',
+  guardar: 'bg-exito text-white hover:bg-exito-viva',
+  secundario: 'border-2 border-slate-300 bg-superficie text-slate-800 hover:bg-slate-50',
+  peligro: 'border-2 border-red-300 bg-superficie text-red-700 hover:bg-red-50',
 }
 
 export function Boton({
@@ -45,7 +45,7 @@ export function EnlaceBoton({ to, children }: { to: string; children: ReactNode 
   return (
     <Link
       to={to}
-      className="inline-flex min-h-13 shrink-0 items-center justify-center rounded-2xl bg-marino-900 px-5 py-2.5 text-[17px] leading-tight font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-marino-800"
+      className="inline-flex min-h-13 shrink-0 items-center justify-center rounded-2xl bg-marca px-5 py-2.5 text-[17px] leading-tight font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-marca-viva"
     >
       {children}
     </Link>
@@ -54,7 +54,7 @@ export function EnlaceBoton({ to, children }: { to: string; children: ReactNode 
 
 /** Acciones pequeñas dentro de una tarjeta ("Quitar", "Cambiar"): con borde, para que se note que se tocan. */
 const claseAccion =
-  'inline-flex min-h-11 items-center justify-center rounded-xl border bg-white px-4 py-2 text-[15px] leading-tight font-semibold transition-colors duration-200 disabled:opacity-50'
+  'inline-flex min-h-11 items-center justify-center rounded-xl border bg-superficie px-4 py-2 text-[15px] leading-tight font-semibold transition-colors duration-200 disabled:opacity-50'
 export const claseAccionNormal = `${claseAccion} border-marino-200 text-marino-800 hover:bg-marino-50`
 export const claseAccionPeligro = `${claseAccion} border-red-200 text-red-700 hover:bg-red-50`
 
@@ -91,7 +91,7 @@ function Envoltura({ id, etiqueta, error, ayuda, children }: CampoBase & { id: s
 }
 
 const claseEntrada =
-  'min-h-13 rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-base shadow-sm transition-colors duration-200 hover:border-slate-400 focus:border-marino-600 focus:outline-none focus:ring-4 focus:ring-marino-600/15'
+  'min-h-13 rounded-xl border border-slate-300 bg-superficie px-3.5 py-3 text-base shadow-sm transition-colors duration-200 hover:border-slate-400 focus:border-marino-600 focus:outline-none focus:ring-4 focus:ring-marino-600/15'
 
 export const Entrada = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & CampoBase>(function Entrada(
   { etiqueta, error, ayuda, id, ...props },
@@ -159,11 +159,13 @@ export function Buscador({ valor, alCambiar, texto }: { valor: string; alCambiar
   )
 }
 
-export function Insignia({ tono, children }: { tono: 'verde' | 'gris' | 'ambar'; children: ReactNode }) {
+export function Insignia({ tono, children }: { tono: 'verde' | 'gris' | 'ambar' | 'dorado' | 'azul'; children: ReactNode }) {
   const estilos = {
     verde: 'bg-emerald-100 text-emerald-800',
     gris: 'bg-slate-200 text-slate-700',
     ambar: 'bg-amber-100 text-amber-900',
+    dorado: 'bg-dorado-100 text-dorado-700',
+    azul: 'bg-marino-100 text-marino-800',
   }[tono]
   return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${estilos}`}>{children}</span>
 }
@@ -181,5 +183,5 @@ export function EstadoConsulta({ cargando, error, children }: { cargando: boolea
 }
 
 export function ListaVacia({ children }: { children: ReactNode }) {
-  return <p className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-slate-500">{children}</p>
+  return <p className="rounded-xl border border-dashed border-slate-300 bg-superficie p-6 text-center text-slate-500">{children}</p>
 }

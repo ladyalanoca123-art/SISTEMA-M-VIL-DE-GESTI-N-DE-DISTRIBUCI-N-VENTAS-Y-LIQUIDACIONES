@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../../auth/contexto'
 import { esAdministrador } from '../../auth/tipos'
+import { CirculoTienda } from '../../componentes/CirculoTienda'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
 import { AreaTexto, Boton, EnlaceBoton, EstadoConsulta, Insignia, Tarjeta, Volver, claseAccionNormal } from '../../componentes/ui'
@@ -36,7 +37,10 @@ export function FichaTienda() {
         {tienda && (
           <>
             <div className="flex items-start justify-between gap-2">
-              <Encabezado titulo={tienda.nombre}>{tienda.responsable}</Encabezado>
+              <div className="flex min-w-0 items-start gap-3">
+                <CirculoTienda id={tienda.id} nombre={tienda.nombre} grande />
+                <Encabezado titulo={tienda.nombre}>{tienda.responsable}</Encabezado>
+              </div>
               {admin && <EnlaceBoton to={`/tiendas/${id}/editar`}>Editar</EnlaceBoton>}
             </div>
             {!tienda.activo && <Mensaje tipo="aviso">Esta tienda está inactiva.</Mensaje>}
@@ -103,7 +107,7 @@ function PanelCredito({ tienda, puedeCambiar }: { tienda: Tienda; puedeCambiar: 
   return (
     <Tarjeta
       titulo="Crédito"
-      acciones={tienda.credito_autorizado ? <Insignia tono="verde">Autorizado</Insignia> : <Insignia tono="gris">Sin crédito</Insignia>}
+      acciones={tienda.credito_autorizado ? <Insignia tono="azul">Autorizado</Insignia> : <Insignia tono="gris">Sin crédito</Insignia>}
     >
       <p className="text-sm text-slate-600">
         {tienda.credito_autorizado

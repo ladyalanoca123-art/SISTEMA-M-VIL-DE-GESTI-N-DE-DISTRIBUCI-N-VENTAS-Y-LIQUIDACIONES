@@ -12,7 +12,7 @@ const claseLateral = (activo: boolean, contraido: boolean) =>
   [
     'group relative flex items-center gap-3 rounded-xl py-3.5 text-[17px] font-medium transition-colors duration-200',
     contraido ? 'justify-center px-0' : 'px-3',
-    activo ? 'bg-white/10 text-white' : 'text-marino-200 hover:bg-white/5 hover:text-white',
+    activo ? 'bg-white/10 text-white' : 'text-menu-suave hover:bg-white/5 hover:text-white',
   ].join(' ')
 
 const claseInferior = (activo: boolean) =>
@@ -28,10 +28,10 @@ export function Layout() {
   const inicial = usuario?.nombre?.trim().charAt(0).toUpperCase() ?? ''
 
   return (
-    <div className="min-h-dvh bg-slate-100 lg:flex">
+    <div className="min-h-dvh bg-fondo lg:flex">
       {/* Menú lateral en tablet y computadora (Capa 1, 5.2) */}
       <aside
-        className={`sticky top-0 hidden h-dvh shrink-0 flex-col bg-marino-900 transition-[width] duration-300 lg:flex ${contraido ? 'w-20' : 'w-64'}`}
+        className={`sticky top-0 hidden h-dvh shrink-0 flex-col bg-menu transition-[width] duration-300 lg:flex ${contraido ? 'w-20' : 'w-64'}`}
       >
         <div className={`flex h-20 items-center ${contraido ? 'justify-center' : 'px-5'}`}>
           <Logotipo sobreOscuro soloSimbolo={contraido} />
@@ -64,14 +64,14 @@ export function Layout() {
           <div className={`flex items-center gap-3 rounded-xl py-2 ${contraido ? 'justify-center' : 'px-2'}`}>
             <span
               aria-hidden="true"
-              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-dorado-400 text-sm font-semibold text-marino-900"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-dorado-400 text-sm font-semibold text-menu"
             >
               {inicial}
             </span>
             {!contraido && (
               <p className="min-w-0 leading-tight">
                 <span className="block truncate text-sm font-medium text-white">{usuario?.nombre}</span>
-                <span className="block text-xs text-marino-300">{rol}</span>
+                <span className="block text-xs text-menu-suave">{rol}</span>
               </p>
             )}
           </div>
@@ -81,7 +81,7 @@ export function Layout() {
             aria-expanded={!contraido}
             aria-label={contraido ? 'Expandir menú' : 'Contraer menú'}
             title={contraido ? 'Expandir menú' : 'Contraer menú'}
-            className={`mt-1 flex w-full items-center gap-3 rounded-xl py-3 text-[15px] text-marino-300 transition-colors hover:bg-white/5 hover:text-white ${contraido ? 'justify-center' : 'px-3'}`}
+            className={`mt-1 flex w-full items-center gap-3 rounded-xl py-3 text-[15px] text-menu-suave transition-colors hover:bg-white/5 hover:text-white ${contraido ? 'justify-center' : 'px-3'}`}
           >
             {contraido ? <IconoExpandir className="size-5" /> : <IconoContraer className="size-5" />}
             {!contraido && <span>Contraer menú</span>}
@@ -91,12 +91,12 @@ export function Layout() {
 
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
         {/* Encabezado con el logotipo en el celular */}
-        <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-slate-200/80 bg-superficie/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
           <Logotipo />
           <span
             aria-hidden="true"
             title={usuario?.nombre}
-            className="flex size-8 items-center justify-center rounded-full bg-marino-900 text-sm font-semibold text-dorado-300"
+            className="flex size-8 items-center justify-center rounded-full bg-marca text-sm font-semibold text-dorado-300"
           >
             {inicial}
           </span>
@@ -111,7 +111,7 @@ export function Layout() {
       {/* Barra inferior fija en el celular */}
       <nav
         aria-label="Barra inferior"
-        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_12px_rgb(16_28_51/0.06)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-slate-200 bg-superficie/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_12px_rgb(16_28_51/0.06)] backdrop-blur lg:hidden"
       >
         {PESTANAS.map(({ ruta, texto, Icono }) => (
           <NavLink key={ruta} to={ruta} end={ruta === '/'} className={({ isActive }) => claseInferior(isActive)}>

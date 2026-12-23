@@ -9,6 +9,7 @@ import { useMoneda, usePorPagarEmpresa, useVentasAparte } from '../../datos/cons
 import { puedeVerPagos } from '../../datos/pagos'
 import { alertasInicio, reporteGanancias, reporteGeneral, ultimosMovimientos, type Movimiento } from '../../datos/reportes'
 import { formatoFecha, formatoImporte, numeroDocumento } from '../../lib/formato'
+import { colorMonto, type TonoMonto } from '../../lib/montos'
 import { limites } from '../reportes/periodo'
 
 /** Inicio (Capa 1, 5): botones principales, indicadores del día y del mes, alertas y últimos movimientos. */
@@ -61,24 +62,26 @@ function Indicadores({ titulo, periodo, verPagos, admin }: { titulo: string; per
   const g = general.data
   const ganancia = (ganancias.data ?? []).reduce((s, f) => s + f.ganancia_liquidada + f.ganancia_estimada, 0)
   const totalPorPagar = (porPagar.data ?? []).reduce((s, f) => s + f.por_pagar, 0)
-  const tarjetas: [string, number | null | undefined][] = [
+  const tarjetas: [string, number | null | undefined, TonoMonto?][] = [
     ['Vendido al contado', g?.vendido_contado],
     ['Vendido al crédito', g?.vendido_credito],
   ]
-  if (verPagos) tarjetas.push(['Cobrado', g?.cobrado])
-  if (verPagos && periodo === 'mes') tarjetas.push(['Pendiente de cobro', g?.pendiente_cobro])
+  if (verPagos) tarjetas.push(['Cobrado', g?.cobrado, 'cobrado'])
+  if (verPagos && periodo === 'mes') tarjetas.push(['Pendiente de cobro', g?.pendiente_cobro, 'pendiente'])
   if (admin) tarjetas.push(['Por pagar a la empresa', porPagar.data ? Math.round(totalPorPagar * 100) / 100 : undefined])
-  if (admin) tarjetas.push(['Ganancia', ganancias.data ? Math.round(ganancia * 100) / 100 : undefined])
+  if (admin) tarjetas.push(['Ganancia', ganancias.data ? Math.round(ganancia * 100) / 100 : undefined, 'cobrado'])
 
   return (
     <section aria-label={titulo}>
       <h2 className="mb-3 text-base font-semibold text-marino-900">{titulo}</h2>
       <EstadoConsulta cargando={general.isLoading} error={general.error}>
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {tarjetas.map(([nombre, valor]) => (
-            <div key={nombre} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-suave">
+          {tarjetas.map(([nombre, valor, tono]) => (
+            <div key={nombre} className="rounded-2xl border border-slate-200/80 bg-superficie p-4 shadow-suave">
               <dt className="text-sm font-medium text-slate-500">{nombre}</dt>
-              <dd className="mt-1 text-xl font-semibold tracking-tight text-marino-900 tabular-nums">{valor === undefined ? '…' : formatoImporte(valor, moneda)}</dd>
+              <dd className={`mt-1 text-xl font-semibold tracking-tight tabular-nums ${colorMonto(tono, valor) || 'text-marino-900'}`}>
+                {valor === undefined ? '…' : formatoImporte(valor, moneda)}
+              </dd>
             </div>
           ))}
         </dl>
@@ -153,7 +156,11 @@ function UltimosMovimientos() {
                         {m.detalle && ` · ${m.detalle === 'contado' ? 'Contado' : 'Crédito'}`}
                       </span>
                     </span>
-                    <span className="shrink-0 font-semibold text-marino-900 tabular-nums">{formatoImporte(m.monto, moneda)}</span>
+                    <span
+                      className={`shrink-0 font-semibold tabular-nums ${(m.tipo === 'pago' && colorMonto('cobrado', m.monto)) || 'text-marino-900'}`}
+                    >
+                      {formatoImporte(m.monto, moneda)}
+                    </span>
                   </Link>
                 </li>
               )
@@ -182,15 +189,15 @@ function Acceso({
     <Link
       to={to}
       className={`flex min-h-40 flex-col justify-between gap-4 rounded-3xl border-2 p-4 shadow-suave transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] sm:p-5 ${
-        principal ? 'border-marino-900 bg-marino-900 text-white' : 'border-slate-200 bg-white text-marino-900 hover:border-marino-200'
+        principal ? 'border-marca bg-marca text-white' : 'border-slate-200 bg-superficie text-marino-900 hover:border-marino-200'
       }`}
     >
-      <span className={`flex size-16 shrink-0 items-center justify-center rounded-2xl ${principal ? 'bg-dorado-400 text-marino-900' : 'bg-marino-100 text-marino-800'}`}>
+      <span className={`flex size-16 shrink-0 items-center justify-center rounded-2xl ${principal ? 'bg-dorado-400 text-menu' : 'bg-marino-100 text-marino-800'}`}>
         <Icono className="size-9" />
       </span>
       <span>
         <span className="block text-xl leading-tight font-bold">{texto}</span>
-        <span className={`mt-1 block text-[15px] leading-snug ${principal ? 'text-marino-200' : 'text-slate-600'}`}>{detalle}</span>
+        <span className={`mt-1 block text-[15px] leading-snug ${principal ? 'text-menu-suave' : 'text-slate-600'}`}>{detalle}</span>
       </span>
     </Link>
   )

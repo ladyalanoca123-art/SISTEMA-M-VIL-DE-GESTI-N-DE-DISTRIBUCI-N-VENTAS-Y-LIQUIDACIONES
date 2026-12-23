@@ -172,7 +172,7 @@ function Formulario({
               disabled={i + 1 > paso && !(i === 1 && tienda) && !(i === 2 && puedeVerResumen)}
               onClick={() => setPaso((i + 1) as Paso)}
               aria-current={paso === i + 1 ? 'step' : undefined}
-              className={`min-h-11 w-full rounded-full px-1 py-1 ${paso === i + 1 ? 'bg-marino-900 text-white' : 'bg-slate-200 text-slate-600'} disabled:opacity-50`}
+              className={`min-h-11 w-full rounded-full px-1 py-1 ${paso === i + 1 ? 'bg-marca text-white' : 'bg-slate-200 text-slate-600'} disabled:opacity-50`}
             >
               {i + 1}. {nombre}
             </button>
@@ -373,7 +373,7 @@ function ElegirProductos({
             const sinPrecio = p.precio_actual === null
             const final = precioDe(p.id, p.precio_actual).final
             return (
-              <li key={p.id} className={`rounded-xl bg-white p-3 shadow-sm ${elegido ? 'ring-2 ring-marino-600' : ''}`}>
+              <li key={p.id} className={`rounded-xl bg-superficie p-3 shadow-sm ${elegido ? 'ring-2 ring-marino-600' : ''}`}>
                 <div className="flex items-start justify-between gap-2">
                   <span className="min-w-0">
                     <span className="block font-medium text-slate-900">{p.nombre}</span>
@@ -469,7 +469,7 @@ function Resumen({
   const tiene = new Map((enPoder.data ?? []).map((m) => [m.producto_id, m.en_poder]))
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-xl bg-marino-900 p-4 text-white">
+      <div className="rounded-xl bg-marca p-4 text-white">
         <p className="text-sm opacity-80">Entregar a</p>
         <p className="text-2xl font-bold">{tiendaNombre}</p>
       </div>

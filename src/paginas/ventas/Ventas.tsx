@@ -78,7 +78,7 @@ export function Ventas() {
             aria-current={tipo === p.tipo ? 'page' : undefined}
             onClick={() => setParametros(p.tipo === 'distribuciones' ? {} : { tipo: p.tipo }, { replace: true })}
             className={`min-h-13 flex-auto rounded-2xl px-4 py-2 text-base font-semibold whitespace-nowrap ${
-              tipo === p.tipo ? 'bg-marino-900 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-300'
+              tipo === p.tipo ? 'bg-marca text-white' : 'bg-superficie text-slate-700 ring-1 ring-slate-300'
             }`}
           >
             {p.nombre}
@@ -162,7 +162,7 @@ function Lista({ tipo, filas, cargando, error }: { tipo: Exclude<TipoLista, 'cob
         <select
           value={estado}
           onChange={(e) => setEstado(e.target.value as EstadoDocumento | 'todas')}
-          className="min-h-12 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2"
+          className="min-h-12 flex-1 rounded-xl border border-slate-300 bg-superficie px-3 py-2"
         >
           <option value="todas">Todas</option>
           {tipo === 'distribuciones' && <option value="borrador">Borradores</option>}
@@ -174,7 +174,7 @@ function Lista({ tipo, filas, cargando, error }: { tipo: Exclude<TipoLista, 'cob
         {lista.length === 0 ? (
           <ListaVacia>{busqueda || estado !== 'todas' ? 'Nada coincide con la búsqueda.' : d.vacia}</ListaVacia>
         ) : (
-          <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label={`Lista de ${tipo}`}>
+          <ul className="divide-y divide-slate-200 rounded-xl bg-superficie" aria-label={`Lista de ${tipo}`}>
             {lista.map((f) => (
               <li key={f.id}>
                 <Link to={`/ventas/${tipo}/${f.id}`} className="flex items-center justify-between gap-3 px-4 py-4 hover:bg-slate-50">

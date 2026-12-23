@@ -11,6 +11,7 @@ import {
   reporteVentas,
 } from '../../datos/reportes'
 import { numeroDocumento } from '../../lib/formato'
+import type { TonoMonto } from '../../lib/montos'
 import type { Reporte } from '../../lib/reporte'
 
 /** Quién ve cada reporte (Capa 1, 5 y 7.1). */
@@ -40,7 +41,7 @@ export const REPORTES: DefinicionReporte[] = [
     usaPeriodo: true,
     cargar: async (desde, hasta, subtitulo) => {
       const g = await reporteGeneral(desde, hasta)
-      const filas: [string, number | null][] = [
+      const filas: [string, number | null, TonoMonto?][] = [
         ['Entregado a tiendas', g.entregado],
         ['Vendido al contado', g.vendido_contado],
         ['Vendido al crédito', g.vendido_credito],
@@ -49,10 +50,10 @@ export const REPORTES: DefinicionReporte[] = [
       ]
       if (g.cobrado !== null) {
         filas.push(
-          ['Cobrado de ventas al contado', g.cobrado_contado],
-          ['Cobrado en pagos de crédito', g.cobrado_cuotas],
-          ['Total cobrado', g.cobrado],
-          ['Pendiente de cobro (a hoy)', g.pendiente_cobro],
+          ['Cobrado de ventas al contado', g.cobrado_contado, 'cobrado'],
+          ['Cobrado en pagos de crédito', g.cobrado_cuotas, 'cobrado'],
+          ['Total cobrado', g.cobrado, 'cobrado'],
+          ['Pendiente de cobro (a hoy)', g.pendiente_cobro, 'pendiente'],
         )
       }
       return {
@@ -62,7 +63,7 @@ export const REPORTES: DefinicionReporte[] = [
           { clave: 'concepto', titulo: 'Concepto', tipo: 'texto' },
           { clave: 'valor', titulo: 'Importe', tipo: 'importe' },
         ],
-        filas: filas.map(([concepto, valor]) => ({ concepto, valor })),
+        filas: filas.map(([concepto, valor, tono]) => ({ concepto, valor, tono })),
         notas: [
           `${g.ventas} ventas en el período. Lo vendido y lo cobrado se muestran por separado.`,
           ...(g.cobrado === null ? ['Cobrado y pendiente solo los ve quien tiene permiso de ver deudas o registrar pagos.'] : []),
@@ -90,8 +91,8 @@ export const REPORTES: DefinicionReporte[] = [
           { clave: 'total', titulo: 'Total', tipo: 'importe', sumar: true },
           ...(conPagos
             ? ([
-                { clave: 'pagado', titulo: 'Cobrado', tipo: 'importe', sumar: true },
-                { clave: 'saldo', titulo: 'Pendiente', tipo: 'importe', sumar: true },
+                { clave: 'pagado', titulo: 'Cobrado', tipo: 'importe', sumar: true, tono: 'cobrado' },
+                { clave: 'saldo', titulo: 'Pendiente', tipo: 'importe', sumar: true, tono: 'pendiente' },
                 { clave: 'estado', titulo: 'Estado', tipo: 'texto' },
               ] as const)
             : []),
@@ -130,8 +131,8 @@ export const REPORTES: DefinicionReporte[] = [
           { clave: 'devuelto', titulo: 'Devuelto', tipo: 'importe', sumar: true },
           ...(conPagos
             ? ([
-                { clave: 'cobrado', titulo: 'Cobrado', tipo: 'importe', sumar: true },
-                { clave: 'deuda', titulo: 'Deuda a hoy', tipo: 'importe', sumar: true },
+                { clave: 'cobrado', titulo: 'Cobrado', tipo: 'importe', sumar: true, tono: 'cobrado' },
+                { clave: 'deuda', titulo: 'Deuda a hoy', tipo: 'importe', sumar: true, tono: 'pendiente' },
               ] as const)
             : []),
         ],
@@ -196,11 +197,11 @@ export const REPORTES: DefinicionReporte[] = [
       subtitulo: hoy(),
       columnas: [
         { clave: 'tienda', titulo: 'Tienda', tipo: 'texto' },
-        { clave: 'deuda', titulo: 'Deuda', tipo: 'importe', sumar: true },
-        { clave: 'hasta_30', titulo: 'Hasta 30 días', tipo: 'importe', sumar: true },
-        { clave: 'de_31_a_60', titulo: '31 a 60 días', tipo: 'importe', sumar: true },
-        { clave: 'de_61_a_90', titulo: '61 a 90 días', tipo: 'importe', sumar: true },
-        { clave: 'mas_de_90', titulo: 'Más de 90 días', tipo: 'importe', sumar: true },
+        { clave: 'deuda', titulo: 'Deuda', tipo: 'importe', sumar: true, tono: 'pendiente' },
+        { clave: 'hasta_30', titulo: 'Hasta 30 días', tipo: 'importe', sumar: true, tono: 'pendiente' },
+        { clave: 'de_31_a_60', titulo: '31 a 60 días', tipo: 'importe', sumar: true, tono: 'pendiente' },
+        { clave: 'de_61_a_90', titulo: '61 a 90 días', tipo: 'importe', sumar: true, tono: 'pendiente' },
+        { clave: 'mas_de_90', titulo: 'Más de 90 días', tipo: 'importe', sumar: true, tono: 'pendiente' },
         { clave: 'ventas_pendientes', titulo: 'Ventas con saldo', tipo: 'entero' },
       ],
       filas: await reporteDeudas(),
@@ -219,7 +220,7 @@ export const REPORTES: DefinicionReporte[] = [
       columnas: [
         { clave: 'tienda', titulo: 'Tienda', tipo: 'texto' },
         { clave: 'estado_texto', titulo: 'Estado', tipo: 'texto' },
-        { clave: 'deuda', titulo: 'Deuda', tipo: 'importe', sumar: true },
+        { clave: 'deuda', titulo: 'Deuda', tipo: 'importe', sumar: true, tono: 'pendiente' },
         { clave: 'ventas_credito', titulo: 'Ventas al crédito', tipo: 'entero' },
         { clave: 'ventas_pago_parcial', titulo: 'Con pago parcial', tipo: 'entero' },
         { clave: 'ultimo_pago', titulo: 'Último pago', tipo: 'fecha' },
@@ -242,7 +243,7 @@ export const REPORTES: DefinicionReporte[] = [
         { clave: 'pago', titulo: 'Pago', tipo: 'texto' },
         { clave: 'fecha', titulo: 'Fecha', tipo: 'fecha' },
         { clave: 'medio', titulo: 'Medio', tipo: 'texto' },
-        { clave: 'monto', titulo: 'Monto', tipo: 'importe', sumar: true },
+        { clave: 'monto', titulo: 'Monto', tipo: 'importe', sumar: true, tono: 'cobrado' },
       ],
       filas: (await reportePagos(desde, hasta)).map((f) => ({
         ...f,
@@ -265,9 +266,9 @@ export const REPORTES: DefinicionReporte[] = [
         subtitulo,
         columnas: [
           { clave: 'proveedor', titulo: 'Proveedor', tipo: 'texto' },
-          { clave: 'ganancia_liquidada', titulo: 'Ganancia liquidada', tipo: 'importe', sumar: true },
-          { clave: 'ganancia_estimada', titulo: 'Ganancia estimada', tipo: 'importe', sumar: true },
-          { clave: 'total', titulo: 'Total', tipo: 'importe', sumar: true },
+          { clave: 'ganancia_liquidada', titulo: 'Ganancia liquidada', tipo: 'importe', sumar: true, tono: 'cobrado' },
+          { clave: 'ganancia_estimada', titulo: 'Ganancia estimada', tipo: 'importe', sumar: true, tono: 'cobrado' },
+          { clave: 'total', titulo: 'Total', tipo: 'importe', sumar: true, tono: 'cobrado' },
           { clave: 'base_sin_dato', titulo: 'Monto sin dato', tipo: 'importe', sumar: true },
         ],
         filas: filas.map((f) => ({ ...f, total: Math.round((f.ganancia_liquidada + f.ganancia_estimada) * 100) / 100 })),

@@ -42,7 +42,7 @@ export function PrecioConDescuento({
             aria-label={`Tipo de descuento de ${nombre}`}
             value={cambio?.tipo ?? precio.descuento?.tipo ?? 'monto'}
             onChange={(e) => alCambiar({ tipo: e.target.value as TipoDescuento, texto: cambio?.texto ?? '' })}
-            className="h-12 rounded-lg border border-slate-300 bg-white px-2"
+            className="h-12 rounded-lg border border-slate-300 bg-superficie px-2"
           >
             <option value="monto">{moneda || 'Monto'} menos por unidad</option>
             <option value="porcentaje">% menos</option>

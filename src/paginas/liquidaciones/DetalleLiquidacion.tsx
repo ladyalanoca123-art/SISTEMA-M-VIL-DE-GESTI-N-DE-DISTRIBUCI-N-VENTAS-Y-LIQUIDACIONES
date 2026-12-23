@@ -15,6 +15,7 @@ import {
 } from '../../datos/liquidaciones'
 import { useGuardar } from '../../datos/useGuardar'
 import { formatoCantidad, formatoFecha, formatoImporte, leerImporte, numeroDocumento } from '../../lib/formato'
+import { colorMonto } from '../../lib/montos'
 import { crearPdfLiquidacion, resumenPorProducto } from '../../lib/pdfLiquidacion'
 import { InsigniaLiquidacion } from './Liquidaciones'
 import { TEXTO_BASE, textoGanancia, textoPeriodo } from './textos'
@@ -74,7 +75,7 @@ function Totales({ l, moneda }: { l: LiquidacionCompleta; moneda: string }) {
           {formatoImporte(t?.total_empresa, moneda)}
         </dd>
         <dt className="text-slate-500">Ganancia</dt>
-        <dd className="text-right" aria-label="Ganancia">
+        <dd className={`text-right font-semibold ${colorMonto('cobrado', t?.total_ganancia)}`} aria-label="Ganancia">
           {formatoImporte(t?.total_ganancia, moneda)}
         </dd>
         {l.estado === 'cerrada' && (
@@ -119,7 +120,7 @@ function PorProducto({ l, moneda }: { l: LiquidacionCompleta; moneda: string }) 
                 </td>
                 <td className="py-2 text-right">{formatoImporte(r.base, moneda)}</td>
                 <td className="py-2 text-right">{formatoImporte(r.empresa, moneda)}</td>
-                <td className="py-2 text-right">{formatoImporte(r.ganancia, moneda)}</td>
+                <td className={`py-2 text-right ${colorMonto('cobrado', r.ganancia)}`}>{formatoImporte(r.ganancia, moneda)}</td>
               </tr>
             ))}
           </tbody>

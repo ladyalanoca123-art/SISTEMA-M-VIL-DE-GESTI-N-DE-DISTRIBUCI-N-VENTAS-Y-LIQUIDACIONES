@@ -21,7 +21,7 @@ export function Usuarios() {
       {editando && <EditarUsuario usuario={editando} alTerminar={() => setEditando(null)} />}
 
       <EstadoConsulta cargando={usuarios.isLoading} error={usuarios.error}>
-        <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Lista de usuarios">
+        <ul className="divide-y divide-slate-200 rounded-xl bg-superficie" aria-label="Lista de usuarios">
           {(usuarios.data ?? []).map((u) => (
             <li key={u.id}>
               <button

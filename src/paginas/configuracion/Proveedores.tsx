@@ -41,7 +41,7 @@ export function Proveedores() {
         {(data ?? []).length === 0 ? (
           <ListaVacia>Todavía no hay proveedores.</ListaVacia>
         ) : (
-          <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Lista de proveedores">
+          <ul className="divide-y divide-slate-200 rounded-xl bg-superficie" aria-label="Lista de proveedores">
             {(data ?? []).map((p) => (
               <li key={p.id}>
                 <button

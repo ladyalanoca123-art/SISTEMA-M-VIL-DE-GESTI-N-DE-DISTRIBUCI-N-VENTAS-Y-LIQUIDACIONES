@@ -7,7 +7,8 @@ import { Boton, EstadoConsulta, ListaVacia, Tarjeta, Volver } from '../../compon
 import { leerDatosNegocio } from '../../datos/catalogos'
 import { useMoneda, useTiendas } from '../../datos/consultas'
 import { textoCelda } from '../../lib/exportar'
-import { soloTiendas, totales, type Reporte } from '../../lib/reporte'
+import { colorMonto, type TonoMonto } from '../../lib/montos'
+import { soloTiendas, totales, type Columna, type Reporte } from '../../lib/reporte'
 import { REPORTES } from './definiciones'
 import { FiltroPeriodo } from './FiltroPeriodo'
 import { FiltroTiendas } from './FiltroTiendas'
@@ -55,6 +56,8 @@ function TablaPorTiendas({ r, elegidas }: { r: Reporte; elegidas: string[] }) {
 function TablaReporte({ r }: { r: Reporte }) {
   const moneda = useMoneda()
   const t = totales(r)
+  const color = (c: Columna, valor: unknown, tonoFila?: unknown) =>
+    c.tipo === 'importe' ? colorMonto(c.tono ?? (tonoFila as TonoMonto | undefined), valor as number | null) : ''
   const derecha = (tipo: string) => tipo !== 'texto' && tipo !== 'fecha'
   return (
     <>
@@ -79,7 +82,7 @@ function TablaReporte({ r }: { r: Reporte }) {
                     {r.columnas.map((c, j) => (
                       <td
                         key={c.clave}
-                        className={`py-2 pr-3 ${derecha(c.tipo) ? 'text-right whitespace-nowrap' : ''} ${j === 0 ? 'font-medium text-marino-900' : ''}`}
+                        className={`py-2 pr-3 ${derecha(c.tipo) ? 'text-right whitespace-nowrap' : ''} ${j === 0 ? 'font-medium text-marino-900' : color(c, f[c.clave], f.tono)}`}
                       >
                         {textoCelda(c, (f[c.clave] ?? null) as string | number | null, moneda)}
                       </td>
@@ -91,7 +94,7 @@ function TablaReporte({ r }: { r: Reporte }) {
                 <tfoot>
                   <tr className="border-t-2 border-slate-300 font-semibold">
                     {r.columnas.map((c, j) => (
-                      <td key={c.clave} className={`py-2 pr-3 ${derecha(c.tipo) ? 'text-right whitespace-nowrap' : ''}`}>
+                      <td key={c.clave} className={`py-2 pr-3 ${derecha(c.tipo) ? 'text-right whitespace-nowrap' : ''} ${color(c, t[c.clave])}`}>
                         {j === 0 ? 'Total' : c.clave in t ? textoCelda(c, t[c.clave], moneda) : ''}
                       </td>
                     ))}
