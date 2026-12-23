@@ -27,7 +27,12 @@ dist-ssr
 .env
 .env.*
 !.env.example
+# Solo valores públicos (dirección y clave publicable).
+!.env.production
 
 # Pruebas
 test-results
 playwright-report
+
+# Cloudflare local
+.wrangler

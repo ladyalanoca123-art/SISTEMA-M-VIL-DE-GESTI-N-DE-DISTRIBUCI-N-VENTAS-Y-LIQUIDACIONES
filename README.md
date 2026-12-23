@@ -160,8 +160,8 @@ Se usan dos proyectos de Supabase, uno de **pruebas** y otro de **producción**.
    - Deja habilitado solo **Email** (correo y contraseña).
    - Pon como mínimo **8 caracteres** de contraseña.
 4. En **Authentication → URL Configuration**:
-   - **Site URL**: la dirección de la app, por ejemplo `https://tu-app.pages.dev`.
-   - **Redirect URLs**: agrega `https://tu-app.pages.dev/nueva-contrasena` (y `http://localhost:5173/nueva-contrasena` para desarrollo).
+   - **Site URL**: la dirección de la app, por ejemplo `https://distribucion-ventas.TU-CUENTA.workers.dev`.
+   - **Redirect URLs**: agrega `https://distribucion-ventas.TU-CUENTA.workers.dev/nueva-contrasena` (y `http://localhost:5173/nueva-contrasena` para desarrollo).
 5. Crea el primer administrador:
    - En **Authentication → Users → Add user**, crea la cuenta con correo y contraseña y copia su **UID**.
    - En **SQL Editor**, ejecuta lo siguiente con ese UID:
@@ -203,21 +203,19 @@ La tarea corre cada día a las 07:00 UTC. Mientras falte algún secreto, avisa y
 
 Nunca restaures sobre producción sin revisarlo antes: el script borra los datos de la base de destino.
 
-### 2. Cloudflare Pages (despliegue automático)
+### 2. Cloudflare (despliegue automático)
 
-1. En Cloudflare: **Workers & Pages → Create → Pages → Connect to Git** y elige este repositorio.
-2. Configuración de compilación:
-   - Framework: **None** (o Vite)
+La configuración está en `wrangler.jsonc` y `.node-version`.
+
+1. En Cloudflare: **Workers & Pages → Create application → GitHub** y elige este repositorio.
+2. Configuración:
+   - Nombre: `distribucion-ventas` (debe ser igual al `name` de `wrangler.jsonc`)
    - Build command: `npm run build`
-   - Output directory: `dist`
-3. En **Environment variables**, para *Production* (y para *Preview* con el proyecto de pruebas), define:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_PUBLISHABLE_KEY`
-   - `VITE_MINUTOS_INACTIVIDAD` (opcional)
-   - `NODE_VERSION` = `22`
-4. Desde ese momento, cada cambio que entre en `main` se publica solo, y cada pull request genera una vista previa.
+   - Deploy command: `npx wrangler deploy`
+3. La dirección de Supabase y la clave pública están en `.env.production`; no hace falta definir variables en Cloudflare. Ahí solo van valores públicos, nunca claves secretas.
+4. Desde ese momento, cada cambio que entre en `main` se publica solo.
 
-Cloudflare Pages responde con `index.html` a cualquier ruta que no sea un archivo. Por eso las direcciones de la app, como `/tiendas`, funcionan al recargar. Las cabeceras de seguridad están en `public/_headers`.
+Las direcciones de la app, como `/tiendas`, funcionan al recargar (`not_found_handling`). Las cabeceras de seguridad están en `public/_headers`.
 
 ### 3. Instalar en el celular
 
