@@ -47,7 +47,9 @@ select public.guardar_distribucion(gen_random_uuid(), :'tienda', jsonb_build_arr
 select public.registrar_venta(gen_random_uuid(), :'tienda', 'credito', jsonb_build_array(jsonb_build_object('producto_id', :'prod', 'cantidad', 10)), 1000) as venta \gset
 select public.registrar_venta(gen_random_uuid(), :'tienda', 'credito', jsonb_build_array(jsonb_build_object('producto_id', :'prod', 'cantidad', 1)), 100) as venta2 \gset
 select pg_temp.comprobar(pg_temp.estado(:'venta') = '1000.00 pendiente', 'una venta al crédito de 1.000 empieza Pendiente');
-select pg_temp.comprobar(public.max_pagos_por_venta() = 4, 'el máximo de pagos empieza en 4');
+select pg_temp.comprobar(public.max_pagos_por_venta() = 3, 'el máximo de pagos empieza en 3');
+-- El ejemplo de la Capa 1 tiene 4 cuotas: se sube el máximo para esa prueba.
+select public.guardar_max_pagos(4);
 
 -- ===== Permisos =====
 select public.actualizar_usuario(:'operador', 'Operador', 'operador', true, false, false, false, 'Sin permisos de pagos');
@@ -93,7 +95,7 @@ select pg_temp.espera_error(format($$select public.registrar_pago(gen_random_uui
 select pg_temp.espera_error($$select public.guardar_max_pagos(10)$$, '42501', 'el operador no cambia el máximo de pagos');
 select pg_temp.como(:'admin');
 select pg_temp.espera_error($$select public.guardar_max_pagos(0)$$, '23514', 'el máximo de pagos debe ser al menos 1');
-select public.guardar_max_pagos(4);
+select public.guardar_max_pagos(3);
 
 -- ===== Deuda por tienda y dinero cobrado =====
 select pg_temp.comprobar((select deuda from public.deudas_tiendas where tienda_id = :'tienda') = 90,

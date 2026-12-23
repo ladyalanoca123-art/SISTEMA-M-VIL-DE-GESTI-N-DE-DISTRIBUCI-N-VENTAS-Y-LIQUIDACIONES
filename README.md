@@ -54,14 +54,14 @@ El cierre por inactividad y el borrado de datos al cerrar sesión ya estaban des
 | Un mismo documento no entra en dos liquidaciones vigentes (RF-31); una venta o distribución incluida en una liquidación vigente (abierta o cerrada) no se anula | índice `detalle_liquidacion_origen_unico`, trigger `bloquear_anulacion_liquidada` |
 | Solo el administrador ve liquidaciones, costos, ganancias y la forma de ganancia de cada proveedor | políticas de `liquidaciones`, `detalle_liquidacion`, `pagos_empresa` |
 
-Pendientes que no se inventaron: **D-22** (la liquidación *por lo cobrado* espera saber cómo se reparte un pago parcial entre productos), **D-08** (devoluciones aceptadas por la empresa), **D-11** (no hay período fijo: se elige cada vez), **D-20** (gastos), **D-24** (deudas incobrables). *Por lo recibido* no aplica porque la mercadería va directo a las tiendas (D-03).
+Pendientes que no se inventaron: **D-22** (la liquidación *por lo cobrado* espera saber cómo se reparte un pago parcial entre productos), **D-08** (devoluciones aceptadas por la empresa), **D-11** (no hay período fijo: se elige cada vez), **D-20** (gastos: no se registran en la app), **D-24** (deudas que nunca se pagan: las resuelve el jefe fuera del sistema). *Por lo recibido* no aplica porque la mercadería va directo a las tiendas (D-03).
 
 ## Capa 6, Pagos en cuotas, saldos y deudas
 
 | Incluye | Dónde |
 |---|---|
 | **Pagos de una venta al crédito**: monto, medio de pago y referencia; nunca más que el saldo y con 2 decimales como máximo | `src/paginas/ventas/Pagos.tsx`, función `registrar_pago` |
-| **Máximo de pagos por venta** configurable por el administrador (empieza en 4; puede ser *sin límite*). Los pagos anulados no cuentan (D-26 en consulta) | Configuración → Parámetros comerciales, funciones `max_pagos_por_venta`, `guardar_max_pagos` |
+| **Máximo de pagos por venta** configurable por el administrador (empieza en 3, el máximo de cuotas que da el negocio; puede ser *sin límite*). Los pagos anulados no cuentan (D-26) | Configuración → Parámetros comerciales, funciones `max_pagos_por_venta`, `guardar_max_pagos` |
 | **Resumen después de cada pago** con importe original, pagado antes, este pago, total pagado, saldo y estado (RF-52), más **comprobante PDF** para compartir | `src/lib/pdfPago.ts` |
 | **Historial de pagos** de la venta numerado (Pago n.º 1, 2…) y **anulación** solo del administrador, con motivo | vista `pagos_venta`, función `anular_pago` |
 | **Deuda por tienda**: saldo total, ventas con saldo y últimos pagos en la ficha; deuda en la lista de tiendas | vista `deudas_tiendas` |
@@ -154,7 +154,7 @@ Se usan dos proyectos de Supabase, uno de **pruebas** y otro de **producción**.
 ### 1. Supabase
 
 1. Crea el proyecto en [supabase.com](https://supabase.com).
-2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql`, `20261217000002_catalogos.sql`, `20261218000001_distribuciones.sql`, `20261219000001_ventas.sql`, `20261220000001_pagos.sql`, `20261221000001_liquidaciones.sql`, `20261222000001_reportes.sql`, `20261223000001_descuentos.sql` y `20261224000001_historial_respaldo.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
+2. Aplica las migraciones **en orden de nombre**: en **SQL Editor**, pega y ejecuta el contenido de cada archivo de `supabase/migrations/` (primero `20261215000001_usuarios.sql`, luego `20261217000001_auditoria.sql`, `20261217000002_catalogos.sql`, `20261218000001_distribuciones.sql`, `20261219000001_ventas.sql`, `20261220000001_pagos.sql`, `20261221000001_liquidaciones.sql`, `20261222000001_reportes.sql`, `20261223000001_descuentos.sql`, `20261224000001_historial_respaldo.sql` y `20261225000001_max_pagos.sql`). También puedes usar `supabase db push` con la CLI de Supabase.
 3. En **Authentication → Sign In / Providers**:
    - Desactiva **Allow new users to sign up**: solo el administrador crea cuentas.
    - Deja habilitado solo **Email** (correo y contraseña).
