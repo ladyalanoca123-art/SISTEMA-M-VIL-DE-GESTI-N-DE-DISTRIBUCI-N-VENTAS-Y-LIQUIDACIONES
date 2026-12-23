@@ -33,7 +33,7 @@ export function NuevoProducto() {
   const productos = useProductos()
   const activos = (proveedores.data ?? []).filter((p) => p.activo)
   const unidades = [...new Set((productos.data ?? []).map((p) => p.unidad))].sort()
-  const guardar = useGuardar((p: Nuevo) => crearProducto(p), [claves.productos])
+  const guardar = useGuardar((p: Nuevo) => crearProducto(p), [claves.productos], 'Producto registrado exitosamente')
   const {
     register,
     handleSubmit,
@@ -115,7 +115,7 @@ export function NuevoProducto() {
             />
             <Entrada etiqueta="Código de barras (opcional)" {...register('codigo_barras')} />
             <Entrada etiqueta="Categoría (opcional)" {...register('categoria')} />
-            <Boton type="submit" disabled={!guardar.puedeGuardar}>
+            <Boton type="submit" variante="guardar" disabled={!guardar.puedeGuardar}>
               {guardar.isPending ? 'Guardando…' : 'Guardar producto'}
             </Boton>
           </form>

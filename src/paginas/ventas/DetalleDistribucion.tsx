@@ -104,7 +104,7 @@ function VentaGenerada({ distribucionId }: { distribucionId: string }) {
 
 function AccionesBorrador({ d }: { d: DistribucionConLineas }) {
   const navegar = useNavigate()
-  const descartar = useGuardar(() => descartarBorrador(d.id), [claves.distribuciones])
+  const descartar = useGuardar(() => descartarBorrador(d.id), [claves.distribuciones], 'Borrador descartado')
   const [seguro, setSeguro] = useState(false)
   return (
     <div className="flex flex-col gap-2">
@@ -170,7 +170,11 @@ function BotonComprobante({ d }: { d: DistribucionConLineas }) {
 function PanelAnular({ d }: { d: DistribucionConLineas }) {
   const [abierto, setAbierto] = useState(false)
   const [motivo, setMotivo] = useState('')
-  const anular = useGuardar((m: string) => anularDistribucion(d.id, m), [claves.distribuciones, claves.mercaderia, claves.ventas])
+  const anular = useGuardar(
+    (m: string) => anularDistribucion(d.id, m),
+    [claves.distribuciones, claves.mercaderia, claves.ventas],
+    'Distribución anulada',
+  )
   if (!abierto) {
     return (
       <Boton variante="peligro" onClick={() => setAbierto(true)}>

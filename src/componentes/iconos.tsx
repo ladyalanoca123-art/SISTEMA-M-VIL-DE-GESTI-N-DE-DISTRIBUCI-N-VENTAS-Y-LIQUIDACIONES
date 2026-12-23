@@ -79,6 +79,11 @@ export const IconoMas = (p: SVGProps<SVGSVGElement>) => (
     <path d="M12 5v14M5 12h14" />
   </svg>
 )
+export const IconoVisto = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </svg>
+)
 export const IconoFlechaDerecha = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}>
     <path d="m9 5.5 6.5 6.5L9 18.5" />

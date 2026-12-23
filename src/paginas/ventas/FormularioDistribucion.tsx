@@ -80,7 +80,9 @@ function Formulario({
   const [pidiendoConfirmacion, setPidiendoConfirmacion] = useState(false)
   const [pago, setPago] = useState<ValorPago>(PAGO_VACIO)
 
-  const guardar = useGuardar(guardarDistribucion, [claves.distribuciones, claves.mercaderia])
+  const guardar = useGuardar(guardarDistribucion, [claves.distribuciones, claves.mercaderia], (v) =>
+    v.confirmar ? 'Entrega registrada exitosamente' : 'Borrador guardado',
+  )
 
   const tienda = tiendas.data?.find((t) => t.id === tiendaId)
   const porId = useMemo(() => new Map((productos.data ?? []).map((p) => [p.id, p])), [productos.data])
@@ -278,6 +280,7 @@ function Formulario({
                 Guardar borrador
               </Boton>
               <Boton
+                variante="guardar"
                 className="flex-1"
                 disabled={!listo || faltaPago !== null || !guardar.puedeGuardar}
                 onClick={() => setPidiendoConfirmacion(true)}
@@ -297,7 +300,7 @@ function Formulario({
                 <Boton variante="secundario" className="flex-1" onClick={() => setPidiendoConfirmacion(false)}>
                   Volver
                 </Boton>
-                <Boton className="flex-1" disabled={!guardar.puedeGuardar} onClick={() => enviar(true)}>
+                <Boton variante="guardar" className="flex-1" disabled={!guardar.puedeGuardar} onClick={() => enviar(true)}>
                   {guardar.isPending ? 'Enviando…' : 'Sí, confirmar'}
                 </Boton>
               </div>

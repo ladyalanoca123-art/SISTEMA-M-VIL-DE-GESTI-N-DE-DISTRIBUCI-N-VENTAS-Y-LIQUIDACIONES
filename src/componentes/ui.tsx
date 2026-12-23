@@ -18,9 +18,11 @@ export function Tarjeta({ titulo, children, acciones }: { titulo?: string; child
   )
 }
 
-type Variante = 'principal' | 'secundario' | 'peligro'
+type Variante = 'principal' | 'guardar' | 'secundario' | 'peligro'
 const estilosBoton: Record<Variante, string> = {
   principal: 'bg-marino-900 text-white hover:bg-marino-800',
+  /** Verde: guarda, registra o confirma algo. */
+  guardar: 'bg-emerald-700 text-white hover:bg-emerald-800',
   secundario: 'border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
   peligro: 'border-2 border-red-300 bg-white text-red-700 hover:bg-red-50',
 }
@@ -41,7 +43,10 @@ export function Boton({
 
 export function EnlaceBoton({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="inline-flex min-h-13 shrink-0 items-center justify-center rounded-2xl bg-marino-900 px-5 py-2.5 text-[17px] leading-tight font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-marino-800">
+    <Link
+      to={to}
+      className="inline-flex min-h-13 shrink-0 items-center justify-center rounded-2xl bg-marino-900 px-5 py-2.5 text-[17px] leading-tight font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-marino-800"
+    >
       {children}
     </Link>
   )

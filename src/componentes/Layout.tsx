@@ -3,6 +3,7 @@ import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth/contexto'
 import { esAdministrador } from '../auth/tipos'
 import { AvisoConexion } from './AvisoConexion'
+import { AvisoExito } from './AvisoExito'
 import { IconoContraer, IconoExpandir } from './iconos'
 import { Logotipo } from './Logotipo'
 import { PESTANAS } from './pestanas'
@@ -101,6 +102,7 @@ export function Layout() {
           </span>
         </header>
         <AvisoConexion />
+        <AvisoExito />
         <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-5 pb-32 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12">
           <Outlet />
         </main>

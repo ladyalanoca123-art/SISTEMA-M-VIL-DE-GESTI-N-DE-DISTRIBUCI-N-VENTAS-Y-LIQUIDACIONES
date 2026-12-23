@@ -86,8 +86,8 @@ function Formulario({ tipo }: { tipo: Tipo }) {
   const descuentos = useDescuentos(tipo === 'venta' ? tiendaId : '')
   const puedeDescuento = usePuedeDarDescuentos()
 
-  const guardarVenta = useGuardar(registrarVenta, [claves.ventas, claves.mercaderia])
-  const guardarDevolucion = useGuardar(registrarDevolucion, [claves.devoluciones, claves.mercaderia])
+  const guardarVenta = useGuardar(registrarVenta, [claves.ventas, claves.mercaderia], 'Venta registrada exitosamente')
+  const guardarDevolucion = useGuardar(registrarDevolucion, [claves.devoluciones, claves.mercaderia], 'Devolución registrada exitosamente')
   const guardar = tipo === 'venta' ? guardarVenta : guardarDevolucion
 
   const lineas = disponibles
@@ -333,10 +333,7 @@ function Formulario({ tipo }: { tipo: Tipo }) {
                         </select>
                       )}
                       {linea && (
-                        <BotonQuitar
-                          nombre={nombre}
-                          alQuitar={() => setTextos(({ [m.producto_id]: _quitado, ...resto }) => resto)}
-                        />
+                        <BotonQuitar nombre={nombre} alQuitar={() => setTextos(({ [m.producto_id]: _quitado, ...resto }) => resto)} />
                       )}
                     </div>
                     {linea?.error && <p className="mt-1 text-sm text-red-700">{linea.error}</p>}
@@ -411,6 +408,7 @@ function Formulario({ tipo }: { tipo: Tipo }) {
                 Volver
               </Boton>
               <Boton
+                variante="guardar"
                 className="flex-1"
                 disabled={!listo || faltaMotivo || faltaPago !== null || !guardar.puedeGuardar}
                 onClick={() => setPidiendoConfirmacion(true)}
@@ -439,7 +437,7 @@ function Formulario({ tipo }: { tipo: Tipo }) {
                 <Boton variante="secundario" className="flex-1" onClick={() => setPidiendoConfirmacion(false)}>
                   Volver
                 </Boton>
-                <Boton className="flex-1" disabled={!guardar.puedeGuardar} onClick={enviar}>
+                <Boton variante="guardar" className="flex-1" disabled={!guardar.puedeGuardar} onClick={enviar}>
                   {guardar.isPending ? 'Enviando…' : 'Sí, confirmar'}
                 </Boton>
               </div>

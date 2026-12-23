@@ -91,6 +91,7 @@ function PanelCredito({ tienda, puedeCambiar }: { tienda: Tienda; puedeCambiar: 
   const guardar = useGuardar(
     (v: { autorizado: boolean; motivo: string }) => cambiarCreditoTienda(tienda.id, v.autorizado, v.motivo),
     [claves.tiendas],
+    (v) => (v.autorizado ? 'Crédito autorizado exitosamente' : 'Crédito retirado'),
   )
   const nuevoEstado = !tienda.credito_autorizado
 
@@ -132,7 +133,12 @@ function PanelCredito({ tienda, puedeCambiar }: { tienda: Tienda; puedeCambiar: 
             <Boton variante="secundario" className="flex-1" onClick={() => setAbierto(false)}>
               Cancelar
             </Boton>
-            <Boton type="submit" className="flex-1" disabled={!guardar.puedeGuardar || motivo.trim() === ''}>
+            <Boton
+              type="submit"
+              variante={nuevoEstado ? 'guardar' : 'peligro'}
+              className="flex-1"
+              disabled={!guardar.puedeGuardar || motivo.trim() === ''}
+            >
               {nuevoEstado ? 'Autorizar' : 'Retirar'}
             </Boton>
           </div>

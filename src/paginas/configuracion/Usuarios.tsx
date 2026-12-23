@@ -68,7 +68,11 @@ export function Usuarios() {
 function AltaUsuario({ cuenta }: { cuenta: CuentaPendiente }) {
   const [nombre, setNombre] = useState('')
   const [rol, setRol] = useState<UsuarioApp['rol']>('operador')
-  const guardar = useGuardar(() => registrarUsuario(cuenta.id, nombre.trim(), rol), [claves.usuarios, claves.pendientes])
+  const guardar = useGuardar(
+    () => registrarUsuario(cuenta.id, nombre.trim(), rol),
+    [claves.usuarios, claves.pendientes],
+    'Usuario registrado exitosamente',
+  )
   return (
     <form
       className="flex flex-col gap-3 rounded-lg border border-slate-200 p-3"
@@ -84,7 +88,7 @@ function AltaUsuario({ cuenta }: { cuenta: CuentaPendiente }) {
         <option value="operador">Operador</option>
         <option value="administrador">Administrador</option>
       </Selector>
-      <Boton type="submit" disabled={!guardar.puedeGuardar || nombre.trim() === ''}>
+      <Boton type="submit" variante="guardar" disabled={!guardar.puedeGuardar || nombre.trim() === ''}>
         Dar de alta
       </Boton>
     </form>
@@ -105,7 +109,7 @@ function EditarUsuario({ usuario, alTerminar }: { usuario: UsuarioApp; alTermina
     puede_dar_descuentos: usuario.puede_dar_descuentos,
     motivo: '',
   })
-  const guardar = useGuardar(actualizarUsuario, [claves.usuarios])
+  const guardar = useGuardar(actualizarUsuario, [claves.usuarios], 'Usuario guardado exitosamente')
   const cambiar = <K extends keyof CambioUsuario>(k: K, v: CambioUsuario[K]) => setDatos((d) => ({ ...d, [k]: v }))
 
   return (
@@ -161,7 +165,7 @@ function EditarUsuario({ usuario, alTerminar }: { usuario: UsuarioApp; alTermina
           <Boton variante="secundario" className="flex-1" onClick={alTerminar}>
             Cancelar
           </Boton>
-          <Boton type="submit" className="flex-1" disabled={!guardar.puedeGuardar || datos.nombre.trim() === ''}>
+          <Boton type="submit" variante="guardar" className="flex-1" disabled={!guardar.puedeGuardar || datos.nombre.trim() === ''}>
             Guardar
           </Boton>
         </div>

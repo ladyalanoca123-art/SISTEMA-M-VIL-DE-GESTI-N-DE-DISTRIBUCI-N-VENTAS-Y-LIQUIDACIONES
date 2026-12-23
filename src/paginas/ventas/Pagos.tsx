@@ -1,3 +1,4 @@
+import { IconoVisto } from '../../componentes/iconos'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -94,7 +95,7 @@ export function PanelPagos({ venta }: { venta: VentaConLineas }) {
 function FilaPago({ p, moneda, medio, admin }: { p: PagoDeVenta; moneda: string; medio: string; admin: boolean }) {
   const [anulando, setAnulando] = useState(false)
   const [motivo, setMotivo] = useState('')
-  const anular = useGuardar((m: string) => anularPago(p.cobro_id, m), [claves.pagos, claves.ventas])
+  const anular = useGuardar((m: string) => anularPago(p.cobro_id, m), [claves.pagos, claves.ventas], 'Pago anulado')
   const anulado = p.estado === 'anulado'
   return (
     <li className="py-2">
@@ -163,7 +164,7 @@ function FormularioPago({
   const [texto, setTexto] = useState('')
   const [medio, setMedio] = useState('')
   const [referencia, setReferencia] = useState('')
-  const guardar = useGuardar(registrarPago, [claves.pagos, claves.ventas])
+  const guardar = useGuardar(registrarPago, [claves.pagos, claves.ventas], null)
 
   const monto = leerImporte(texto)
   const error =
@@ -244,7 +245,7 @@ function FormularioPago({
         <Boton variante="secundario" className="flex-1" onClick={() => alTerminar(null)}>
           Cancelar
         </Boton>
-        <Boton type="submit" className="flex-1" disabled={!listo || !guardar.puedeGuardar}>
+        <Boton type="submit" variante="guardar" className="flex-1" disabled={!listo || !guardar.puedeGuardar}>
           {guardar.isPending ? 'Enviando…' : 'Confirmar pago'}
         </Boton>
       </div>
@@ -258,8 +259,13 @@ function ResumenDelPago({ r, moneda, alCerrar }: { r: ResumenPago; moneda: strin
   const numeroCobro = numeroCobroLeido ?? 0
   const [pdf, setPdf] = useState<'listo' | 'generando' | 'error'>('listo')
   return (
-    <section className="mt-3 rounded-lg bg-marino-50 p-3 text-sm" aria-label="Resumen del pago">
-      <p className="mb-2 font-semibold text-marino-900">Pago registrado</p>
+    <section className="mt-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 p-4 text-sm" aria-label="Resumen del pago">
+      <p className="mb-3 flex items-center gap-2.5 text-lg font-semibold text-emerald-800">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white">
+          <IconoVisto className="size-6" strokeWidth={3} />
+        </span>
+        Pago registrado exitosamente
+      </p>
       <dl className="grid grid-cols-[1fr_auto] gap-y-1">
         <dt>Importe original de la venta</dt>
         <dd className="text-right">{formatoImporte(r.importeOriginal, moneda)}</dd>

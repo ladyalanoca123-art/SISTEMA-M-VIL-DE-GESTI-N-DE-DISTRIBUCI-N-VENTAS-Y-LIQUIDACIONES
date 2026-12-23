@@ -21,7 +21,9 @@ export function PreciosEspeciales({ tiendaId }: { tiendaId: string }) {
   const [tipo, setTipo] = useState<TipoDescuento>('monto')
   const [texto, setTexto] = useState('')
   const [motivo, setMotivo] = useState('')
-  const guardar = useGuardar(guardarDescuentoTienda, [claves.descuentos])
+  const guardar = useGuardar(guardarDescuentoTienda, [claves.descuentos], (v) =>
+    v.descuento ? 'Precio especial guardado exitosamente' : 'Precio especial quitado',
+  )
 
   const nombres = new Map((productos.data ?? []).map((p) => [p.id, `${p.nombre} (${p.codigo})`]))
   const especiales = (precios.data ?? []).filter((p) => p.tipo && p.valor)
@@ -115,6 +117,7 @@ export function PreciosEspeciales({ tiendaId }: { tiendaId: string }) {
             </Boton>
             <Boton
               type="submit"
+              variante="guardar"
               className="flex-1"
               disabled={!guardar.puedeGuardar || !productoId || !Number.isFinite(valor) || valor <= 0 || error !== null}
             >

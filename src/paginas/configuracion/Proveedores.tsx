@@ -32,11 +32,7 @@ export function Proveedores() {
       <Volver to="/configuracion" texto="Configuración" />
       <div className="flex items-center justify-between">
         <Encabezado titulo="Proveedores" />
-        {!editando && (
-          <Boton onClick={() => setEditando('nuevo')}>
-            + Nuevo
-          </Boton>
-        )}
+        {!editando && <Boton onClick={() => setEditando('nuevo')}>+ Nuevo</Boton>}
       </div>
       <p className="text-sm text-slate-500">Empresas que te entregan los productos. Si trabajas con una sola, registra solo esa.</p>
       {editando && <FormularioProveedor proveedor={editando === 'nuevo' ? undefined : editando} alTerminar={() => setEditando(null)} />}
@@ -69,7 +65,11 @@ export function Proveedores() {
 }
 
 function FormularioProveedor({ proveedor, alTerminar }: { proveedor?: Proveedor; alTerminar: () => void }) {
-  const guardar = useGuardar((d: DatosProveedor) => guardarProveedor(d, proveedor?.id), [claves.proveedores])
+  const guardar = useGuardar(
+    (d: DatosProveedor) => guardarProveedor(d, proveedor?.id),
+    [claves.proveedores],
+    'Proveedor guardado exitosamente',
+  )
   const {
     register,
     handleSubmit,
@@ -102,7 +102,7 @@ function FormularioProveedor({ proveedor, alTerminar }: { proveedor?: Proveedor;
           <Boton variante="secundario" className="flex-1" onClick={alTerminar}>
             Cancelar
           </Boton>
-          <Boton type="submit" className="flex-1" disabled={!guardar.puedeGuardar}>
+          <Boton type="submit" variante="guardar" className="flex-1" disabled={!guardar.puedeGuardar}>
             Guardar
           </Boton>
         </div>

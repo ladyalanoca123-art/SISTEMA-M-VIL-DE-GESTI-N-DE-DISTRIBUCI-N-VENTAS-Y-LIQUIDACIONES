@@ -124,7 +124,7 @@ export function NuevaLiquidacion() {
   const [observacion, setObservacion] = useState('')
   const [clave, setClave] = useState(() => crypto.randomUUID())
   const [costos, setCostos] = useState<Record<string, string>>({})
-  const guardar = useGuardar(generarLiquidacion, [claves.liquidaciones])
+  const guardar = useGuardar(generarLiquidacion, [claves.liquidaciones], 'Liquidación registrada exitosamente')
   const sinCosto = productosSinCosto(guardar.error)
 
   const errorPeriodo =
@@ -207,7 +207,7 @@ export function NuevaLiquidacion() {
             La liquidación se crea abierta para que la revises. Solo entran documentos confirmados del período que todavía no estén en otra
             liquidación.
           </p>
-          <Boton type="submit" disabled={!listo || !guardar.puedeGuardar}>
+          <Boton type="submit" variante="guardar" disabled={!listo || !guardar.puedeGuardar}>
             {guardar.isPending ? 'Calculando…' : 'Calcular liquidación'}
           </Boton>
         </form>
