@@ -4,16 +4,16 @@ import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useAuth } from '../../auth/contexto'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
-import { AreaTexto, Boton, Buscador, EstadoConsulta, ListaVacia, Tarjeta, Volver } from '../../componentes/ui'
+import { AreaTexto, Boton, EstadoConsulta, ListaVacia, Tarjeta, Volver } from '../../componentes/ui'
 import { claves, useDistribucion, useMercaderiaEnPoder, useMoneda, useProductos, useTiendas } from '../../datos/consultas'
 import { guardarDistribucion, type DistribucionConLineas } from '../../datos/distribuciones'
 import type { ProductoConPrecio } from '../../datos/tipos'
 import { useGuardar } from '../../datos/useGuardar'
 import { coincide, formatoCantidad, formatoImporte, numeroDocumento, subtotal } from '../../lib/formato'
-import { CondicionPago, ElegirTienda } from './comunes'
+import { BotonQuitar, CondicionPago, ElegirTienda, FiltroProductos } from './comunes'
 import { PrecioConDescuento } from './descuentos'
 import { useDescuentos, usePreciosTienda, usePuedeDarDescuentos, type CambioPrecio, type PrecioLinea } from './usarDescuentos'
-import { cantidadValida, faltaEnPago, PAGO_VACIO, type ValorPago } from './logica'
+import { cantidadValida, CLASE_BARRA, faltaEnPago, nombrar, PAGO_VACIO, sinCantidad, type ValorPago } from './logica'
 
 /** Nueva distribución. Acepta ?tienda=<id> para llegar con la tienda elegida desde su ficha. */
 export function NuevaDistribucion() {
@@ -91,7 +91,7 @@ function Formulario({
   const lineas = useMemo(
     () =>
       Object.entries(cantidades)
-        .filter(([, texto]) => texto.trim() !== '')
+        .filter(([, texto]) => !sinCantidad(texto))
         .map(([id, texto]) => {
           const producto = porId.get(id)
           const cantidad = cantidadValida(texto)
@@ -111,11 +111,22 @@ function Formulario({
   )
   const errores = lineas.filter((l) => l.cantidad === null || l.precio === null || !l.producto?.activo)
   const erroresPrecio = lineas.filter((l) => l.conDescuento.error)
+  const erroresCantidad = lineas.filter((l) => l.cantidad === null)
+  const noEntregables = lineas.filter((l) => !l.producto?.activo || l.conDescuento.lista === null)
+  const nombresDe = (ls: typeof lineas) => nombrar(ls.map((l) => l.producto?.nombre ?? 'un producto'))
   const total = Math.round(lineas.reduce((s, l) => s + (l.subtotal ?? 0) * 100, 0)) / 100
   const sinModalidad = tienda !== undefined && tienda.modalidad === null
   const firme = tienda?.modalidad === 'firme'
-  const listo =
-    tienda && !sinModalidad && lineas.length > 0 && errores.length === 0 && !descuentos.consulta.isLoading && !descuentos.consulta.error
+  // Un descuento con error se corrige en el resumen: no impide llegar hasta ahí, solo guardar.
+  const puedeVerResumen =
+    tienda &&
+    !sinModalidad &&
+    lineas.length > 0 &&
+    erroresCantidad.length === 0 &&
+    noEntregables.length === 0 &&
+    !descuentos.consulta.isLoading &&
+    !descuentos.consulta.error
+  const listo = puedeVerResumen && errores.length === 0
   const faltaPago = firme ? faltaEnPago(pago) : null
 
   const enviar = async (confirmar: boolean) => {
@@ -156,7 +167,7 @@ function Formulario({
           <li key={nombre} className="flex-1">
             <button
               type="button"
-              disabled={i + 1 > paso && !(i === 1 && tienda) && !(i === 2 && listo)}
+              disabled={i + 1 > paso && !(i === 1 && tienda) && !(i === 2 && puedeVerResumen)}
               onClick={() => setPaso((i + 1) as Paso)}
               aria-current={paso === i + 1 ? 'step' : undefined}
               className={`w-full rounded-full py-1 ${paso === i + 1 ? 'bg-marino-900 text-white' : 'bg-slate-200 text-slate-600'} disabled:opacity-50`}
@@ -207,6 +218,7 @@ function Formulario({
             precioDe={precioDe}
             moneda={moneda}
             alCambiar={(id, texto) => setCantidades((c) => ({ ...c, [id]: texto }))}
+            alQuitar={(id) => setCantidades(({ [id]: _quitada, ...resto }) => resto)}
           />
         </EstadoConsulta>
       )}
@@ -234,7 +246,7 @@ function Formulario({
 
       {/* Barra inferior del formulario: total siempre visible y botón principal al alcance del pulgar. */}
       {paso !== 1 && (
-        <div className="sticky bottom-20 z-10 flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-lg lg:bottom-4">
+        <div className={CLASE_BARRA}>
           <div className="flex items-baseline justify-between">
             <span className="text-sm text-slate-600">
               Total{lineas.length > 0 && ` · ${lineas.length} producto${lineas.length === 1 ? '' : 's'}`}
@@ -244,11 +256,19 @@ function Formulario({
             </span>
           </div>
           {erroresPrecio.length > 0 && <p className="text-sm text-red-700">Revisa los descuentos marcados en el resumen.</p>}
-          {errores.length > erroresPrecio.length && (
-            <p className="text-sm text-red-700">Revisa las cantidades marcadas: deben ser mayores a cero y con 3 decimales como máximo.</p>
+          {erroresCantidad.length > 0 && (
+            <p className="text-sm text-red-700">
+              Revisa las cantidades de {nombresDe(erroresCantidad)}: solo números, con 3 decimales como máximo. Si no lo lleva, toca Quitar.
+            </p>
+          )}
+          {noEntregables.length > 0 && (
+            <p className="text-sm text-red-700">Quita {nombresDe(noEntregables)}: está inactivo o no tiene precio vigente.</p>
+          )}
+          {paso === 2 && lineas.length === 0 && (
+            <p className="text-sm text-slate-600">Pon cantidad solo a los productos que lleva. Los demás déjalos vacíos.</p>
           )}
           {paso === 2 && (
-            <Boton disabled={!listo} onClick={() => setPaso(3)}>
+            <Boton disabled={!puedeVerResumen} onClick={() => setPaso(3)}>
               Siguiente: resumen
             </Boton>
           )}
@@ -299,41 +319,60 @@ function ElegirProductos({
   precioDe,
   moneda,
   alCambiar,
+  alQuitar,
 }: {
   productos: ProductoConPrecio[]
   cantidades: Record<string, string>
   precioDe: (id: string, lista: number | null) => PrecioLinea
   moneda: string
   alCambiar: (id: string, texto: string) => void
+  alQuitar: (id: string) => void
 }) {
   const [busqueda, setBusqueda] = useState('')
-  const activos = productos.filter((p) => p.activo || (cantidades[p.id] ?? '') !== '')
+  const [elegidos, setElegidos] = useState<Set<string> | null>(null)
+  const conCantidad = (id: string) => !sinCantidad(cantidades[id] ?? '')
+  const activos = productos.filter((p) => p.activo || conCantidad(p.id))
+  // El orden no cambia al anotar: si un producto saltara de lugar, el siguiente toque caería en otro.
   const lista = activos
+    .filter((p) => elegidos === null || (elegidos.has(p.id) && p.id in cantidades))
     .filter((p) => coincide(busqueda, [p.codigo, p.codigo_barras, p.nombre, p.categoria]))
-    // Los productos ya agregados primero.
-    .sort((a, b) => Number((cantidades[b.id] ?? '') !== '') - Number((cantidades[a.id] ?? '') !== ''))
 
   const sumar = (id: string, delta: number) => {
     const actual = cantidadValida(cantidades[id] ?? '') ?? 0
     const nueva = Math.max(0, Math.round((actual + delta) * 1000) / 1000)
-    alCambiar(id, nueva === 0 ? '' : formatoCantidad(nueva))
+    if (nueva === 0) alQuitar(id)
+    else alCambiar(id, formatoCantidad(nueva))
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <Buscador valor={busqueda} alCambiar={setBusqueda} texto="Buscar producto por código, código de barras o nombre" />
+      <FiltroProductos
+        busqueda={busqueda}
+        alBuscar={setBusqueda}
+        texto="Buscar producto por código, código de barras o nombre"
+        idsConCantidad={activos.filter((p) => conCantidad(p.id)).map((p) => p.id)}
+        elegidos={elegidos}
+        alVerElegidos={setElegidos}
+      />
       {lista.length === 0 ? (
-        <ListaVacia>{activos.length === 0 ? 'Primero registra productos en Configuración.' : 'Ningún producto coincide.'}</ListaVacia>
+        <ListaVacia>
+          {activos.length === 0
+            ? 'Primero registra productos en Configuración.'
+            : elegidos !== null && busqueda.trim() === ''
+              ? 'Todavía no hay productos elegidos.'
+              : 'Ningún producto coincide.'}
+        </ListaVacia>
       ) : (
         <ul className="flex flex-col gap-2" aria-label="Productos">
           {lista.map((p) => {
             const texto = cantidades[p.id] ?? ''
             const cantidad = cantidadValida(texto)
-            const invalida = texto !== '' && cantidad === null
+            const elegido = conCantidad(p.id)
+            const invalida = elegido && cantidad === null
             const sinPrecio = p.precio_actual === null
             const final = precioDe(p.id, p.precio_actual).final
             return (
-              <li key={p.id} className={`rounded-xl bg-white p-3 shadow-sm ${texto !== '' ? 'ring-2 ring-marino-600' : ''}`}>
+              <li key={p.id} className={`rounded-xl bg-white p-3 shadow-sm ${elegido ? 'ring-2 ring-marino-600' : ''}`}>
                 <div className="flex items-start justify-between gap-2">
                   <span className="min-w-0">
                     <span className="block font-medium text-slate-900">{p.nombre}</span>
@@ -347,6 +386,11 @@ function ElegirProductos({
                     </span>
                   )}
                 </div>
+                {sinPrecio && elegido && (
+                  <div className="mt-2 flex">
+                    <BotonQuitar nombre={p.nombre} alQuitar={() => alQuitar(p.id)} />
+                  </div>
+                )}
                 {!sinPrecio && (
                   <div className="mt-2 flex items-center gap-2">
                     <button
@@ -359,12 +403,14 @@ function ElegirProductos({
                     </button>
                     <input
                       inputMode="decimal"
+                      enterKeyHint="done"
+                      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
                       aria-label={`Cantidad de ${p.nombre}`}
                       aria-invalid={invalida}
                       value={texto}
                       placeholder="0"
                       onChange={(e) => alCambiar(p.id, e.target.value)}
-                      className={`h-11 w-24 rounded-lg border px-2 text-center text-lg ${invalida ? 'border-red-500' : 'border-slate-300'}`}
+                      className={`h-11 w-24 scroll-mt-20 scroll-mb-64 rounded-lg border px-2 text-center text-lg ${invalida ? 'border-red-500' : 'border-slate-300'}`}
                     />
                     <button
                       type="button"
@@ -374,6 +420,7 @@ function ElegirProductos({
                     >
                       +
                     </button>
+                    {elegido && <BotonQuitar nombre={p.nombre} alQuitar={() => alQuitar(p.id)} />}
                   </div>
                 )}
               </li>
