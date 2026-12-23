@@ -163,5 +163,6 @@ test('sin conexión se ven las copias guardadas de la tienda, y al cerrar sesió
   await page.goto('/configuracion')
   await page.getByRole('button', { name: 'Cerrar sesión' }).click()
   await expect(page).toHaveURL(/ingresar/)
-  await expect.poll(copia, { timeout: 10_000 }).not.toContain('Tienda de la plaza')
+  // Puede no quedar nada guardado (null) o una copia nueva sin datos del negocio.
+  await expect.poll(async () => (await copia()) ?? '', { timeout: 10_000 }).not.toContain('Tienda de la plaza')
 })

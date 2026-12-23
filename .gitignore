@@ -31,3 +31,6 @@ dist-ssr
 # Pruebas
 test-results
 playwright-report
+
+# Cloudflare local
+.wrangler

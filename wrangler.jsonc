@@ -1,0 +1,12 @@
+{
+  // Publicación en Cloudflare (Workers con archivos estáticos).
+  // Las cabeceras de seguridad salen de public/_headers.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "distribucion-ventas",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Direcciones como /tiendas abren la app al recargar.
+    "not_found_handling": "single-page-application"
+  }
+}
