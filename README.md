@@ -212,10 +212,7 @@ La configuración está en `wrangler.jsonc` y `.node-version`.
    - Nombre: `distribucion-ventas` (debe ser igual al `name` de `wrangler.jsonc`)
    - Build command: `npm run build`
    - Deploy command: `npx wrangler deploy`
-3. En las **variables de compilación** (*Build variables*), define:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_PUBLISHABLE_KEY`
-   - `VITE_MINUTOS_INACTIVIDAD` (opcional)
+3. La dirección de Supabase y la clave pública están en `.env.production`; no hace falta definir variables en Cloudflare. Ahí solo van valores públicos, nunca claves secretas.
 4. Desde ese momento, cada cambio que entre en `main` se publica solo.
 
 Las direcciones de la app, como `/tiendas`, funcionan al recargar (`not_found_handling`). Las cabeceras de seguridad están en `public/_headers`.
