@@ -4,7 +4,7 @@ import { useAuth } from '../../auth/contexto'
 import { esAdministrador } from '../../auth/tipos'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
-import { AreaTexto, Boton, EnlaceBoton, EstadoConsulta, Insignia, Tarjeta, Volver } from '../../componentes/ui'
+import { AreaTexto, Boton, EnlaceBoton, EstadoConsulta, Insignia, Tarjeta, Volver, claseAccionNormal } from '../../componentes/ui'
 import { cambiarCreditoTienda } from '../../datos/catalogos'
 import { claves, useDevolucionesActivas, useDistribuciones, useMercaderiaEnPoder, useMoneda, useTienda } from '../../datos/consultas'
 import type { Tienda } from '../../datos/tipos'
@@ -56,7 +56,7 @@ export function FichaTienda() {
                 <Dato nombre="Notas" valor={tienda.notas} />
               </dl>
               {tienda.telefono && (
-                <a href={`tel:${tienda.telefono}`} className="mt-3 inline-block text-marino-700 underline">
+                <a href={`tel:${tienda.telefono}`} className={`${claseAccionNormal} mt-3`}>
                   Llamar
                 </a>
               )}
@@ -152,7 +152,7 @@ function MercaderiaEnTienda({ tienda }: { tienda: Tienda }) {
   return (
     <Tarjeta titulo="Mercadería">
       {puedeOperar && (
-        <div className="mb-3 flex flex-wrap gap-2">
+        <div className="mb-3 flex flex-wrap gap-2 *:flex-1">
           <EnlaceBoton to={`/ventas/distribuciones/nueva?tienda=${tienda.id}`}>Distribuir</EnlaceBoton>
           {consignacion && conPoder && <EnlaceBoton to={`/ventas/ventas/nueva?tienda=${tienda.id}`}>Vender</EnlaceBoton>}
           {consignacion && conPoder && conDevoluciones && (

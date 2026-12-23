@@ -67,15 +67,15 @@ export function Ventas() {
   return (
     <section className="flex flex-col gap-4">
       <Encabezado titulo="Ventas" />
-      <nav aria-label="Tipo de operación" className="-mt-2 flex gap-1 overflow-x-auto">
+      <nav aria-label="Tipo de operación" className="-mt-2 flex flex-wrap gap-2">
         {pestanas.map((p) => (
           <button
             key={p.tipo}
             type="button"
             aria-current={tipo === p.tipo ? 'page' : undefined}
             onClick={() => setParametros(p.tipo === 'distribuciones' ? {} : { tipo: p.tipo }, { replace: true })}
-            className={`rounded-full px-3 py-1.5 text-sm whitespace-nowrap ${
-              tipo === p.tipo ? 'bg-marino-900 font-semibold text-white' : 'bg-white text-slate-700 ring-1 ring-slate-300'
+            className={`min-h-13 flex-auto rounded-2xl px-4 py-2 text-base font-semibold whitespace-nowrap ${
+              tipo === p.tipo ? 'bg-marino-900 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-300'
             }`}
           >
             {p.nombre}
@@ -154,12 +154,12 @@ function Lista({ tipo, filas, cargando, error }: { tipo: Exclude<TipoLista, 'cob
   return (
     <>
       <Buscador valor={busqueda} alCambiar={setBusqueda} texto="Buscar por tienda o número" />
-      <label className="flex items-center gap-2 text-sm text-slate-600">
+      <label className="flex items-center gap-3 text-base text-slate-700">
         Estado
         <select
           value={estado}
           onChange={(e) => setEstado(e.target.value as EstadoDocumento | 'todas')}
-          className="rounded-lg border border-slate-300 bg-white px-2 py-1.5"
+          className="min-h-12 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2"
         >
           <option value="todas">Todas</option>
           {tipo === 'distribuciones' && <option value="borrador">Borradores</option>}
@@ -174,7 +174,7 @@ function Lista({ tipo, filas, cargando, error }: { tipo: Exclude<TipoLista, 'cob
           <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label={`Lista de ${tipo}`}>
             {lista.map((f) => (
               <li key={f.id}>
-                <Link to={`/ventas/${tipo}/${f.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
+                <Link to={`/ventas/${tipo}/${f.id}`} className="flex items-center justify-between gap-3 px-4 py-4 hover:bg-slate-50">
                   <span className="min-w-0">
                     <span className="block truncate font-medium text-slate-900">{f.tienda}</span>
                     <span className="block text-sm text-slate-500">

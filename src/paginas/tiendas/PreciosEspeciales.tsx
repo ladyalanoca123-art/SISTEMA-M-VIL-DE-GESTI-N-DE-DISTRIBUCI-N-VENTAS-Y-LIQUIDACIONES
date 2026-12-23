@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Mensaje } from '../../componentes/formulario'
-import { Boton, Entrada, ListaVacia, Selector, Tarjeta } from '../../componentes/ui'
+import { Boton, Entrada, ListaVacia, Selector, Tarjeta, claseAccionPeligro } from '../../componentes/ui'
 import { claves, useMoneda, useProductos } from '../../datos/consultas'
 import { aplicarDescuento, errorDescuento, guardarDescuentoTienda, textoDescuento, type TipoDescuento } from '../../datos/descuentos'
 import { useGuardar } from '../../datos/useGuardar'
@@ -50,7 +50,7 @@ export function PreciosEspeciales({ tiendaId }: { tiendaId: string }) {
               {puede && (
                 <button
                   type="button"
-                  className="shrink-0 text-sm text-red-700 underline disabled:opacity-50"
+                  className={`${claseAccionPeligro} shrink-0`}
                   disabled={!guardar.puedeGuardar}
                   aria-label={`Quitar precio especial de ${nombres.get(p.producto_id) ?? 'producto'}`}
                   onClick={() => guardar.mutate({ tiendaId, productoId: p.producto_id, descuento: null, motivo: 'Quitar precio especial' })}

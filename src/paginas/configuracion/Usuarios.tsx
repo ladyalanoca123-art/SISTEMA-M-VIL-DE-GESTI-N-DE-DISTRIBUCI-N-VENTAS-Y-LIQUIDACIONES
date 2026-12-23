@@ -27,7 +27,7 @@ export function Usuarios() {
               <button
                 type="button"
                 onClick={() => setEditando(u)}
-                className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-slate-50"
+                className="flex w-full items-center justify-between gap-2 px-4 py-4 text-left hover:bg-slate-50"
               >
                 <span className="min-w-0">
                   <span className="block font-medium">{u.nombre}</span>

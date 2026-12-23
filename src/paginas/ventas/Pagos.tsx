@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { useAuth } from '../../auth/contexto'
 import { esAdministrador } from '../../auth/tipos'
 import { Mensaje } from '../../componentes/formulario'
-import { AreaTexto, Boton, Entrada, EstadoConsulta, ListaVacia, Selector, Tarjeta } from '../../componentes/ui'
+import { AreaTexto, Boton, Entrada, EstadoConsulta, ListaVacia, Selector, Tarjeta, claseAccionPeligro } from '../../componentes/ui'
 import { leerDatosNegocio } from '../../datos/catalogos'
 import { claves, useCatalogo, useCobros, useMaxPagos, useMoneda, usePagosDeVenta, useVentas } from '../../datos/consultas'
 import { anularPago, leerNumeroCobro, puedeRegistrarPagos, puedeVerPagos, registrarPago, type PagoDeVenta } from '../../datos/pagos'
@@ -112,7 +112,7 @@ function FilaPago({ p, moneda, medio, admin }: { p: PagoDeVenta; moneda: string;
         <span className={`font-semibold ${anulado ? 'text-slate-400 line-through' : ''}`}>{formatoImporte(p.monto, moneda)}</span>
       </div>
       {admin && !anulado && !p.es_contado && !anulando && (
-        <button type="button" className="mt-1 text-sm text-red-700 underline" onClick={() => setAnulando(true)}>
+        <button type="button" className={`${claseAccionPeligro} mt-2`} onClick={() => setAnulando(true)}>
           Anular este pago
         </button>
       )}
@@ -222,7 +222,7 @@ function FormularioPago({
             onChange={(e) => setTexto(e.target.value)}
           />
         </div>
-        <Boton variante="secundario" className="mb-0.5 px-3 py-2 text-sm" onClick={() => setTexto(String(saldo).replace('.', ','))}>
+        <Boton variante="secundario" onClick={() => setTexto(String(saldo).replace('.', ','))}>
           Todo el saldo
         </Boton>
       </div>
@@ -343,7 +343,7 @@ export function ListaCobros() {
             return (
               <li key={c.id}>
                 {venta ? (
-                  <Link to={`/ventas/ventas/${venta}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
+                  <Link to={`/ventas/ventas/${venta}`} className="flex items-center justify-between gap-3 px-4 py-4 hover:bg-slate-50">
                     {contenido}
                   </Link>
                 ) : (

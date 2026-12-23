@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
-import { AreaTexto, Boton, Entrada, EstadoConsulta, Selector, Tarjeta, Volver } from '../../componentes/ui'
+import { AreaTexto, Boton, Entrada, EstadoConsulta, Selector, Tarjeta, Volver, claseAccionPeligro } from '../../componentes/ui'
 import { leerDatosNegocio } from '../../datos/catalogos'
 import { claves, useCatalogo, useLiquidacion, useMoneda } from '../../datos/consultas'
 import {
@@ -173,7 +173,7 @@ function FilaPagoEmpresa({ p, moneda }: { p: PagoEmpresa; moneda: string }) {
         <span className={`font-semibold ${anulado ? 'text-slate-400 line-through' : ''}`}>{formatoImporte(p.monto, moneda)}</span>
       </div>
       {!anulado && !anulando && (
-        <button type="button" className="mt-1 text-sm text-red-700 underline" onClick={() => setAnulando(true)}>
+        <button type="button" className={`${claseAccionPeligro} mt-2`} onClick={() => setAnulando(true)}>
           Anular este pago
         </button>
       )}
@@ -246,7 +246,7 @@ function FormularioPagoEmpresa({ l, saldo, alTerminar }: { l: LiquidacionComplet
             onChange={(e) => setTexto(e.target.value)}
           />
         </div>
-        <Boton variante="secundario" className="mb-0.5 px-3 py-2 text-sm" onClick={() => setTexto(String(saldo).replace('.', ','))}>
+        <Boton variante="secundario" onClick={() => setTexto(String(saldo).replace('.', ','))}>
           Todo el saldo
         </Boton>
       </div>

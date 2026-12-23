@@ -162,7 +162,7 @@ function Formulario({
     <section className="flex flex-col gap-4">
       <Volver to={borrador ? `/ventas/distribuciones/${borrador.id}` : '/ventas'} texto={borrador ? 'Detalle' : 'Ventas'} />
       <Encabezado titulo={titulo}>Paso {paso} de 3</Encabezado>
-      <ol className="-mt-3 flex gap-2 text-xs" aria-label="Pasos">
+      <ol className="-mt-3 flex gap-2 text-sm font-semibold" aria-label="Pasos">
         {(['Tienda', 'Productos', 'Resumen'] as const).map((nombre, i) => (
           <li key={nombre} className="flex-1">
             <button
@@ -170,7 +170,7 @@ function Formulario({
               disabled={i + 1 > paso && !(i === 1 && tienda) && !(i === 2 && puedeVerResumen)}
               onClick={() => setPaso((i + 1) as Paso)}
               aria-current={paso === i + 1 ? 'step' : undefined}
-              className={`w-full rounded-full py-1 ${paso === i + 1 ? 'bg-marino-900 text-white' : 'bg-slate-200 text-slate-600'} disabled:opacity-50`}
+              className={`min-h-11 w-full rounded-full px-1 py-1 ${paso === i + 1 ? 'bg-marino-900 text-white' : 'bg-slate-200 text-slate-600'} disabled:opacity-50`}
             >
               {i + 1}. {nombre}
             </button>
@@ -397,7 +397,7 @@ function ElegirProductos({
                       type="button"
                       aria-label={`Quitar uno de ${p.nombre}`}
                       onClick={() => sumar(p.id, -1)}
-                      className="h-11 w-11 rounded-lg border border-slate-300 text-xl font-semibold text-slate-700"
+                      className="size-13 shrink-0 rounded-xl border-2 border-marino-200 bg-marino-50 text-3xl leading-none font-semibold text-marino-900 active:bg-marino-100"
                     >
                       −
                     </button>
@@ -410,13 +410,13 @@ function ElegirProductos({
                       value={texto}
                       placeholder="0"
                       onChange={(e) => alCambiar(p.id, e.target.value)}
-                      className={`h-11 w-24 scroll-mt-20 scroll-mb-64 rounded-lg border px-2 text-center text-lg ${invalida ? 'border-red-500' : 'border-slate-300'}`}
+                      className={`h-13 w-24 min-w-14 shrink scroll-mt-20 scroll-mb-64 rounded-lg border px-2 text-center text-xl font-semibold ${invalida ? 'border-red-500' : 'border-slate-300'}`}
                     />
                     <button
                       type="button"
                       aria-label={`Agregar uno de ${p.nombre}`}
                       onClick={() => sumar(p.id, 1)}
-                      className="h-11 w-11 rounded-lg border border-slate-300 text-xl font-semibold text-slate-700"
+                      className="size-13 shrink-0 rounded-xl border-2 border-marino-200 bg-marino-50 text-3xl leading-none font-semibold text-marino-900 active:bg-marino-100"
                     >
                       +
                     </button>

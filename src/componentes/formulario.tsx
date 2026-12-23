@@ -17,7 +17,7 @@ export function Campo({ etiqueta, error, id, ...props }: CampoProps) {
         id={idCampo}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${idCampo}-error` : undefined}
-        className={`rounded-xl border bg-white px-3.5 py-3 text-base text-slate-900 shadow-sm transition-colors duration-200 placeholder:text-slate-400 focus:outline-none focus:ring-4 ${
+        className={`min-h-13 rounded-xl border bg-white px-3.5 py-3 text-base text-slate-900 shadow-sm transition-colors duration-200 placeholder:text-slate-400 focus:outline-none focus:ring-4 ${
           error
             ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15'
             : 'border-slate-300 hover:border-slate-400 focus:border-marino-600 focus:ring-marino-600/15'
@@ -36,7 +36,7 @@ export function Campo({ etiqueta, error, id, ...props }: CampoProps) {
 export function BotonPrincipal({ children, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
-      className="w-full rounded-xl bg-marino-900 px-4 py-3 text-base font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-marino-800 active:bg-marino-950 disabled:cursor-not-allowed disabled:opacity-60"
+      className="min-h-14 w-full rounded-2xl bg-marino-900 px-5 py-3 text-[17px] font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-marino-800 active:bg-marino-950 disabled:cursor-not-allowed disabled:opacity-60"
       {...props}
     >
       {children}
@@ -58,7 +58,7 @@ export function Mensaje({ tipo, children }: { tipo: 'error' | 'aviso' | 'exito';
 }
 
 /** Enlace de texto secundario (por ejemplo, "¿Olvidaste tu contraseña?"). */
-export const claseEnlace = 'text-center text-sm font-medium text-marino-700 underline-offset-4 hover:text-marino-900 hover:underline'
+export const claseEnlace = 'flex min-h-11 items-center justify-center text-center text-base font-medium text-marino-700 underline-offset-4 hover:text-marino-900 hover:underline'
 
 export function PantallaAcceso({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (

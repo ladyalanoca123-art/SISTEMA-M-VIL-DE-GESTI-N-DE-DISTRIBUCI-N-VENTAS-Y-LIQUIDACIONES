@@ -42,7 +42,7 @@ export function ElegirTienda({
                   type="button"
                   disabled={motivo !== null}
                   onClick={() => alElegir(t.id)}
-                  className={`flex w-full flex-col items-start px-4 py-3 text-left hover:bg-slate-50 disabled:opacity-60 ${t.id === elegida ? 'bg-marino-50' : ''}`}
+                  className={`flex w-full flex-col items-start px-4 py-4 text-left text-[17px] hover:bg-slate-50 disabled:opacity-60 ${t.id === elegida ? 'bg-marino-50' : ''}`}
                 >
                   <span className="font-medium text-slate-900">{t.nombre}</span>
                   <span className="text-sm text-slate-500">{motivo ?? [t.responsable, t.zona].filter(Boolean).join(' · ')}</span>
@@ -77,7 +77,7 @@ export function FiltroProductos({
   alVerElegidos: (v: Set<string> | null) => void
 }) {
   const clase = (activo: boolean) =>
-    `rounded-lg border px-3 py-2 text-sm font-semibold ${activo ? 'border-marino-900 bg-marino-50 text-marino-900' : 'border-slate-300 bg-white text-slate-700'}`
+    `min-h-13 rounded-2xl border-2 px-3 py-2 text-base font-semibold ${activo ? 'border-marino-900 bg-marino-50 text-marino-900' : 'border-slate-300 bg-white text-slate-700'}`
   return (
     <>
       <Buscador valor={busqueda} alCambiar={alBuscar} texto={texto} />
@@ -107,7 +107,7 @@ export function BotonQuitar({ nombre, alQuitar }: { nombre: string; alQuitar: ()
       type="button"
       aria-label={`Quitar ${nombre}`}
       onClick={alQuitar}
-      className="ml-auto h-11 rounded-lg px-3 text-sm font-semibold text-red-700 hover:bg-red-50"
+      className="ml-auto h-13 rounded-xl px-2 text-base font-semibold text-red-700 hover:bg-red-50"
     >
       Quitar
     </button>
@@ -141,12 +141,13 @@ export function CondicionPago({ tienda, valor, alCambiar }: { tienda: Tienda; va
           return (
             <label
               key={c}
-              className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-3 font-semibold ${
+              className={`flex items-center justify-center min-h-14 gap-2.5 rounded-2xl border-2 px-3 py-3 text-lg font-semibold ${
                 valor.condicion === c ? 'border-marino-900 bg-marino-50 text-marino-900' : 'border-slate-300 text-slate-700'
               } ${bloqueado ? 'opacity-50' : ''}`}
             >
               <input
                 type="radio"
+                className="size-5"
                 name="condicion"
                 value={c}
                 disabled={bloqueado}

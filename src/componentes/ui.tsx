@@ -2,6 +2,7 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAt
 import { forwardRef } from 'react'
 import { Link } from 'react-router'
 import { Mensaje } from './formulario'
+import { IconoFlechaIzquierda } from './iconos'
 
 export function Tarjeta({ titulo, children, acciones }: { titulo?: string; children: ReactNode; acciones?: ReactNode }) {
   return (
@@ -20,8 +21,8 @@ export function Tarjeta({ titulo, children, acciones }: { titulo?: string; child
 type Variante = 'principal' | 'secundario' | 'peligro'
 const estilosBoton: Record<Variante, string> = {
   principal: 'bg-marino-900 text-white hover:bg-marino-800',
-  secundario: 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
-  peligro: 'border border-red-300 bg-white text-red-700 hover:bg-red-50',
+  secundario: 'border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
+  peligro: 'border-2 border-red-300 bg-white text-red-700 hover:bg-red-50',
 }
 
 export function Boton({
@@ -32,7 +33,7 @@ export function Boton({
   return (
     <button
       type="button"
-      className={`rounded-xl px-4 py-3 text-base font-semibold shadow-sm transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${estilosBoton[variante]} ${className}`}
+      className={`min-h-14 rounded-2xl px-5 py-3 text-[17px] leading-tight font-semibold shadow-sm transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${estilosBoton[variante]} ${className}`}
       {...props}
     />
   )
@@ -40,16 +41,23 @@ export function Boton({
 
 export function EnlaceBoton({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="rounded-xl bg-marino-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-marino-800">
+    <Link to={to} className="inline-flex min-h-13 shrink-0 items-center justify-center rounded-2xl bg-marino-900 px-5 py-2.5 text-[17px] leading-tight font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-marino-800">
       {children}
     </Link>
   )
 }
 
+/** Acciones pequeñas dentro de una tarjeta ("Quitar", "Cambiar"): con borde, para que se note que se tocan. */
+const claseAccion =
+  'inline-flex min-h-11 items-center justify-center rounded-xl border bg-white px-4 py-2 text-[15px] leading-tight font-semibold transition-colors duration-200 disabled:opacity-50'
+export const claseAccionNormal = `${claseAccion} border-marino-200 text-marino-800 hover:bg-marino-50`
+export const claseAccionPeligro = `${claseAccion} border-red-200 text-red-700 hover:bg-red-50`
+
 export function Volver({ to, texto }: { to: string; texto: string }) {
   return (
-    <Link to={to} className="mb-2 inline-block text-sm text-marino-700 underline">
-      ← {texto}
+    <Link to={to} className={`${claseAccionNormal} gap-1.5 self-start pl-3`}>
+      <IconoFlechaIzquierda className="size-5" />
+      {texto}
     </Link>
   )
 }
@@ -78,7 +86,7 @@ function Envoltura({ id, etiqueta, error, ayuda, children }: CampoBase & { id: s
 }
 
 const claseEntrada =
-  'rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-base shadow-sm transition-colors duration-200 hover:border-slate-400 focus:border-marino-600 focus:outline-none focus:ring-4 focus:ring-marino-600/15'
+  'min-h-13 rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-base shadow-sm transition-colors duration-200 hover:border-slate-400 focus:border-marino-600 focus:outline-none focus:ring-4 focus:ring-marino-600/15'
 
 export const Entrada = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & CampoBase>(function Entrada(
   { etiqueta, error, ayuda, id, ...props },
@@ -123,7 +131,7 @@ export const Casilla = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInpu
     const idCampo = id ?? props.name ?? etiqueta
     return (
       <div className="flex items-start gap-3 py-1">
-        <input ref={ref} id={idCampo} type="checkbox" className="mt-1 h-5 w-5 accent-marino-900" {...props} />
+        <input ref={ref} id={idCampo} type="checkbox" className="mt-0.5 size-6 shrink-0 accent-marino-900" {...props} />
         <label htmlFor={idCampo} className="text-base text-slate-800">
           {etiqueta}
           {ayuda && <span className="block text-xs text-slate-500">{ayuda}</span>}

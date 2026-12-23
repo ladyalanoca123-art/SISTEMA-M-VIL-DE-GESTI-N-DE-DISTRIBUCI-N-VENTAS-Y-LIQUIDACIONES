@@ -42,7 +42,7 @@ export function DetalleProducto() {
                 titulo="Datos"
                 acciones={
                   admin && (
-                    <Boton variante="secundario" className="py-2 text-sm" onClick={() => setEditando(true)}>
+                    <Boton variante="secundario" onClick={() => setEditando(true)}>
                       Editar
                     </Boton>
                   )

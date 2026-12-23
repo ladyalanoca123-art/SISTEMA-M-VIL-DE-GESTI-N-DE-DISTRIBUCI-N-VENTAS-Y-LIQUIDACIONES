@@ -33,7 +33,7 @@ export function Proveedores() {
       <div className="flex items-center justify-between">
         <Encabezado titulo="Proveedores" />
         {!editando && (
-          <Boton className="py-2 text-sm" onClick={() => setEditando('nuevo')}>
+          <Boton onClick={() => setEditando('nuevo')}>
             + Nuevo
           </Boton>
         )}
@@ -51,7 +51,7 @@ export function Proveedores() {
                 <button
                   type="button"
                   onClick={() => setEditando(p)}
-                  className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-slate-50"
+                  className="flex w-full items-center justify-between px-4 py-4 text-left hover:bg-slate-50"
                 >
                   <span>
                     <span className="block font-medium">{p.nombre}</span>

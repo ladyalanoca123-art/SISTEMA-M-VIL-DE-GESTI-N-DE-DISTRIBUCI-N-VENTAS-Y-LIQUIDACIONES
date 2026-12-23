@@ -119,3 +119,16 @@ export const IconoUsuario = (p: SVGProps<SVGSVGElement>) => (
     <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
   </svg>
 )
+export const IconoCaja = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="m12 3.5 8 4.25v8.5l-8 4.25-8-4.25v-8.5Z" />
+    <path d="m4 7.75 8 4.25 8-4.25M12 12v8.5" />
+  </svg>
+)
+export const IconoCamion = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M5 17.5H3.5a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1h10v12H9M13.5 9.5h4l4 4v4H19M13.5 17.5H15" />
+    <circle cx="7" cy="17.5" r="2" />
+    <circle cx="17" cy="17.5" r="2" />
+  </svg>
+)

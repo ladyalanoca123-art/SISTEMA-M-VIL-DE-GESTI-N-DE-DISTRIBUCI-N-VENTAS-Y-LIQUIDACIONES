@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
-import { Boton, Entrada, EstadoConsulta, Insignia, Tarjeta, Volver } from '../../componentes/ui'
+import { Boton, Entrada, EstadoConsulta, Insignia, Tarjeta, Volver, claseAccionNormal } from '../../componentes/ui'
 import { agregarACatalogo, cambiarEstadoCatalogo, guardarDatosNegocio, NEGOCIO_VACIO, type TablaCatalogo } from '../../datos/catalogos'
 import { claves, useCatalogo, useDatosNegocio, useDevolucionesActivas } from '../../datos/consultas'
 import type { DatosNegocio } from '../../datos/tipos'
@@ -90,7 +90,7 @@ function Catalogo({ tabla, titulo, ejemplo }: { tabla: TablaCatalogo; titulo: st
                 {!e.activo && <Insignia tono="gris">Inactivo</Insignia>}
                 <button
                   type="button"
-                  className="text-sm text-marino-700 underline disabled:opacity-50"
+                  className={claseAccionNormal}
                   disabled={!cambiar.puedeGuardar}
                   onClick={() => cambiar.mutate({ id: e.id, activo: !e.activo })}
                 >

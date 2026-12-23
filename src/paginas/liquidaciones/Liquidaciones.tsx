@@ -74,7 +74,7 @@ export function Liquidaciones() {
               <li key={l.id}>
                 <Link
                   to={`/reportes/liquidaciones/${l.id}`}
-                  className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50"
+                  className="flex items-center justify-between gap-3 px-4 py-4 hover:bg-slate-50"
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-medium text-slate-900">

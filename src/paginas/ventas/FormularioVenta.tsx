@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { useAuth } from '../../auth/contexto'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
-import { AreaTexto, Boton, EstadoConsulta, ListaVacia, Tarjeta, Volver } from '../../componentes/ui'
+import { AreaTexto, Boton, EstadoConsulta, ListaVacia, Tarjeta, Volver, claseAccionNormal } from '../../componentes/ui'
 import {
   claves,
   useCatalogo,
@@ -222,7 +222,7 @@ function Formulario({ tipo }: { tipo: Tipo }) {
             <span>
               Tienda: <strong>{tienda.nombre}</strong>
             </span>
-            <button type="button" className="text-marino-700 underline" onClick={() => setPaso(1)}>
+            <button type="button" className={claseAccionNormal} onClick={() => setPaso(1)}>
               Cambiar
             </button>
           </p>
@@ -237,12 +237,13 @@ function Formulario({ tipo }: { tipo: Tipo }) {
               ).map(([valor, texto]) => (
                 <label
                   key={valor}
-                  className={`flex items-center justify-center gap-2 rounded-lg border px-2 py-2 text-sm font-semibold ${
+                  className={`flex items-center justify-center min-h-14 gap-2 rounded-2xl border-2 px-2 py-2 text-base leading-tight font-semibold ${
                     modo === valor ? 'border-marino-900 bg-marino-50 text-marino-900' : 'border-slate-300 text-slate-700'
                   }`}
                 >
                   <input
                     type="radio"
+                    className="size-5 shrink-0"
                     name="modo"
                     checked={modo === valor}
                     onChange={() => {
@@ -314,14 +315,14 @@ function Formulario({ tipo }: { tipo: Tipo }) {
                         placeholder={modo === 'queda' && tipo === 'venta' ? 'Queda' : '0'}
                         value={textos[m.producto_id] ?? ''}
                         onChange={(e) => setTextos((x) => ({ ...x, [m.producto_id]: e.target.value }))}
-                        className={`h-11 w-24 scroll-mt-20 scroll-mb-64 rounded-lg border px-2 text-center text-lg ${linea?.error ? 'border-red-500' : 'border-slate-300'}`}
+                        className={`h-13 w-24 scroll-mt-20 scroll-mb-64 rounded-lg border px-2 text-center text-lg ${linea?.error ? 'border-red-500' : 'border-slate-300'}`}
                       />
                       {tipo === 'devolucion' && linea && (
                         <select
                           aria-label={`Motivo de ${nombre}`}
                           value={motivosLinea[m.producto_id] ?? ''}
                           onChange={(e) => setMotivosLinea((x) => ({ ...x, [m.producto_id]: e.target.value }))}
-                          className="h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2"
+                          className="h-13 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2"
                         >
                           <option value="">Motivo…</option>
                           {motivosActivos.map((mo) => (
