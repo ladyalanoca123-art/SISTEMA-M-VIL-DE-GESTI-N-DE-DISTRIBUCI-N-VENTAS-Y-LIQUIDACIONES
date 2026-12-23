@@ -1,11 +1,35 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+/**
+ * La copia del negocio (--mode negocio) nunca debe publicarse sin su base de datos
+ * ni apuntando a la de práctica: si pasa, la compilación se detiene.
+ */
+function comprobarCopiaNegocio(): Plugin {
+  return {
+    name: 'comprobar-copia-negocio',
+    apply: 'build',
+    configResolved({ mode, envDir }) {
+      if (mode !== 'negocio') return
+      const carpeta = envDir || process.cwd()
+      const negocio = loadEnv('negocio', carpeta)
+      const practica = loadEnv('production', carpeta)
+      if (!negocio.VITE_SUPABASE_URL || !negocio.VITE_SUPABASE_PUBLISHABLE_KEY) {
+        throw new Error('Faltan la dirección y la clave pública de Supabase en .env.negocio.')
+      }
+      if (negocio.VITE_SUPABASE_URL === practica.VITE_SUPABASE_URL) {
+        throw new Error('.env.negocio apunta a la base de datos de práctica.')
+      }
+    },
+  }
+}
 
 export default defineConfig({
   plugins: [
+    comprobarCopiaNegocio(),
     react(),
     tailwindcss(),
     VitePWA({

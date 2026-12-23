@@ -29,6 +29,7 @@ dist-ssr
 !.env.example
 # Solo valores públicos (dirección y clave publicable).
 !.env.production
+!.env.negocio
 
 # Pruebas
 test-results

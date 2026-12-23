@@ -10,5 +10,12 @@
     "not_found_handling": "single-page-application"
   },
   // Permite que Cloudflare arme una vista previa de cada pull request. Usa la misma base de datos que la app publicada.
-  "previews": {}
+  "previews": {},
+  // Segunda copia, con los datos reales del negocio: mismo código, otra dirección y otra base de datos (.env.negocio).
+  // Se publica con: npm run build:negocio && npx wrangler deploy --env negocio
+  "env": {
+    "negocio": {
+      "name": "distribucion-negocio"
+    }
+  }
 }

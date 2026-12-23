@@ -222,6 +222,22 @@ La configuración está en `wrangler.jsonc` y `.node-version`.
 3. La dirección de Supabase y la clave pública están en `.env.production`; no hace falta definir variables en Cloudflare. Ahí solo van valores públicos, nunca claves secretas.
 4. Desde ese momento, cada cambio que entre en `main` se publica solo.
 
+#### Dos copias: práctica y negocio
+
+El mismo código de `main` se publica en dos copias separadas. No comparten datos ni usuarios.
+
+| | Práctica | Negocio (datos reales) |
+|---|---|---|
+| Worker y dirección | `distribucion-ventas` | `distribucion-negocio` |
+| Valores de Supabase | `.env.production` | `.env.negocio` |
+| Build command | `npm run build` | `npm run build:negocio` |
+| Deploy command | `npx wrangler deploy` | `npx wrangler deploy --env negocio` |
+
+- En el Worker `distribucion-negocio`, desactiva las compilaciones de otras ramas (*non-production branch builds*): un cambio en revisión no debe usar los datos reales.
+- La compilación del negocio se detiene si falta `.env.negocio` o si apunta a la base de práctica.
+- Cada cambio de `main` llega a las dos copias. Si trae una **migración nueva**, aplícala en los **dos** proyectos de Supabase antes de unirlo.
+- El respaldo nocturno guarda una sola base: `RESPALDO_DB_URL` debe ser la del **negocio**.
+
 Las direcciones de la app, como `/tiendas`, funcionan al recargar (`not_found_handling`). Las cabeceras de seguridad están en `public/_headers`.
 
 ### 3. Instalar en el celular
