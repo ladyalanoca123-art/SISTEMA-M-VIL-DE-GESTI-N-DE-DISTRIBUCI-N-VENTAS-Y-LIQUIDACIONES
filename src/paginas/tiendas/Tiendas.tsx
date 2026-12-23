@@ -23,7 +23,7 @@ export function Tiendas() {
   const lista = useMemo(
     () =>
       (data ?? []).filter(
-        (t) => (verInactivas || t.activo) && coincide(busqueda, [t.nombre, t.responsable, t.zona, t.direccion, t.telefono, t.notas]),
+        (t) => (verInactivas || t.activo) && coincide(busqueda, [t.nombre, t.responsable, t.direccion, t.telefono, t.notas]),
       ),
     [data, busqueda, verInactivas],
   )
@@ -34,7 +34,7 @@ export function Tiendas() {
         <Encabezado titulo="Tiendas" />
         {admin && <EnlaceBoton to="/tiendas/nueva">+ Nueva</EnlaceBoton>}
       </div>
-      <Buscador valor={busqueda} alCambiar={setBusqueda} texto="Buscar por nombre, apodo, responsable o zona" />
+      <Buscador valor={busqueda} alCambiar={setBusqueda} texto="Buscar por nombre, apodo, responsable o dirección" />
       <label className="flex items-center gap-2 text-sm text-slate-600">
         <input type="checkbox" className="my-2 size-6 shrink-0" checked={verInactivas} onChange={(e) => setVerInactivas(e.target.checked)} />
         <span className="text-base text-slate-700">Mostrar también las inactivas</span>
@@ -54,7 +54,7 @@ export function Tiendas() {
                 <Link to={`/tiendas/${t.id}`} className="flex items-center justify-between gap-2 px-4 py-4 text-[17px] hover:bg-slate-50">
                   <span>
                     <span className="block font-medium text-slate-900">{t.nombre}</span>
-                    <span className="block text-sm text-slate-500">{[t.responsable, t.zona].filter(Boolean).join(' · ')}</span>
+                    <span className="block text-sm text-slate-500">{[t.responsable, t.direccion].filter(Boolean).join(' · ')}</span>
                   </span>
                   <span className="flex flex-col items-end gap-1">
                     {(deudaDe.get(t.id) ?? 0) > 0 && (

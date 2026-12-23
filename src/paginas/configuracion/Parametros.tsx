@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
 import { Boton, Casilla, Entrada, EstadoConsulta, Tarjeta, Volver } from '../../componentes/ui'
-import { claves, useDevolucionesActivas, useMaxPagos } from '../../datos/consultas'
+import { claves, useConsignacionActiva, useDevolucionesActivas, useMaxPagos } from '../../datos/consultas'
+import { activarConsignacion } from '../../datos/catalogos'
 import { activarDevoluciones, guardarMaxPagos } from '../../datos/pagos'
 import { useGuardar } from '../../datos/useGuardar'
 
@@ -20,6 +21,9 @@ export function Parametros() {
       </Tarjeta>
       <Tarjeta titulo="Devoluciones">
         <InterruptorDevoluciones />
+      </Tarjeta>
+      <Tarjeta titulo="Forma de pago de las tiendas">
+        <InterruptorConsignacion />
       </Tarjeta>
       <p className="text-sm text-slate-500">La forma de liquidar con cada proveedor se define en Proveedores.</p>
     </section>
@@ -84,6 +88,25 @@ function InterruptorDevoluciones() {
         etiqueta="El negocio acepta devoluciones de las tiendas"
         ayuda="Si se desactiva, no se pueden registrar devoluciones nuevas. Las ya registradas se siguen viendo en el historial."
         checked={activas}
+        disabled={!guardar.puedeGuardar}
+        onChange={(e) => guardar.mutate(e.target.checked)}
+      />
+    </div>
+  )
+}
+
+/** Consignación opcional (D-01): apagada, las tiendas pagan cada entrega y no se pregunta nada al crearlas. */
+function InterruptorConsignacion() {
+  const activa = useConsignacionActiva()
+  const guardar = useGuardar(activarConsignacion, [claves.consignacionActiva])
+  return (
+    <div className="flex flex-col gap-2">
+      {guardar.mensajeError && <Mensaje tipo="error">{guardar.mensajeError}</Mensaje>}
+      <p className="text-sm text-slate-600">En cada entrega se elige si la tienda paga al contado o al crédito.</p>
+      <Casilla
+        etiqueta="Algunas tiendas pagan solo lo que venden"
+        ayuda="Si se activa, al crear o editar una tienda se puede elegir esa forma de pago. Las tiendas ya registradas no cambian."
+        checked={activa}
         disabled={!guardar.puedeGuardar}
         onChange={(e) => guardar.mutate(e.target.checked)}
       />

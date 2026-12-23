@@ -23,7 +23,6 @@ const tienda = (id: string, nombre: string, modalidad: 'consignacion' | 'firme',
   responsable: null,
   telefono: null,
   direccion: null,
-  zona: null,
   notas: null,
   activo: true,
   credito_autorizado: credito,
@@ -150,12 +149,11 @@ test('una devolución pide el motivo de cada producto', async ({ page }) => {
   expect(llamadas.devolucion[0]).toMatchObject({ p_tienda_id: 'tc', p_lineas: [{ producto_id: 'pa', cantidad: 2, motivo_id: 'mo1' }] })
 })
 
-test('en una tienda que debe todo, al distribuir se elige contado o crédito', async ({ page }) => {
+test('en una tienda que paga cada entrega, al distribuir se elige contado o crédito', async ({ page }) => {
   const llamadas = await simular(page)
   await ingresar(page, ADMIN)
   await expect(page.getByRole('heading', { name: 'Hola, Ana' })).toBeVisible()
   await page.goto('/ventas/distribuciones/nueva?tienda=tf')
-  await expect(page.getByText('debe todo lo que se le deja')).toBeVisible()
   await page.getByRole('button', { name: 'Agregar uno de Artículo A' }).click()
   await page.getByRole('button', { name: 'Siguiente: resumen' }).click()
   await expect(page.getByRole('button', { name: 'Confirmar', exact: true })).toBeDisabled()

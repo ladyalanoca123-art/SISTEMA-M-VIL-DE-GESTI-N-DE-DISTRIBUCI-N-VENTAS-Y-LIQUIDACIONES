@@ -132,7 +132,7 @@ export async function cambiarPrecio(c: CambioPrecio): Promise<void> {
 // ---------- Tiendas ----------
 
 const COLUMNAS_TIENDA =
-  'id, nombre, responsable, telefono, direccion, zona, notas, activo, credito_autorizado, credito_autorizado_en, credito_motivo, modalidad'
+  'id, nombre, responsable, telefono, direccion, notas, activo, credito_autorizado, credito_autorizado_en, credito_motivo, modalidad'
 
 export async function listarTiendas(): Promise<Tienda[]> {
   return exigir(await cliente().from('tiendas').select(COLUMNAS_TIENDA).order('nombre'))
@@ -142,7 +142,7 @@ export async function obtenerTienda(id: string): Promise<Tienda> {
   return exigir(await cliente().from('tiendas').select(COLUMNAS_TIENDA).eq('id', id).single())
 }
 
-export type DatosTienda = Pick<Tienda, 'nombre' | 'responsable' | 'telefono' | 'direccion' | 'zona' | 'notas' | 'activo' | 'modalidad'>
+export type DatosTienda = Pick<Tienda, 'nombre' | 'responsable' | 'telefono' | 'direccion' | 'notas' | 'activo' | 'modalidad'>
 
 export async function guardarTienda(datos: DatosTienda, id?: string): Promise<string> {
   if (id) {
@@ -186,6 +186,20 @@ export async function leerDatosNegocio(): Promise<DatosNegocio> {
 
 export async function guardarDatosNegocio(datos: DatosNegocio): Promise<void> {
   exigir(await cliente().from('configuracion').upsert({ clave: 'negocio', valor: datos }, { onConflict: 'clave' }))
+}
+
+// ---------- Forma de pago "paga solo lo que vende" (consignación) ----------
+
+/** Opcional y apagada al inicio: normalmente cada entrega se cobra al contado o al crédito. */
+export async function consignacionActiva(): Promise<boolean> {
+  const fila = exigir(await cliente().from('configuracion').select('valor').eq('clave', 'consignacion').maybeSingle()) as {
+    valor: { activa?: boolean }
+  } | null
+  return fila?.valor?.activa === true
+}
+
+export async function activarConsignacion(activa: boolean): Promise<void> {
+  exigir(await cliente().from('configuracion').upsert({ clave: 'consignacion', valor: { activa } }, { onConflict: 'clave' }))
 }
 
 // ---------- Usuarios ----------

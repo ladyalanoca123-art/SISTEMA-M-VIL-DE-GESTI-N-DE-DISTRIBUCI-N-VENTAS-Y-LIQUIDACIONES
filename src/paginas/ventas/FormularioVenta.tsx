@@ -181,10 +181,10 @@ function Formulario({ tipo }: { tipo: Tipo }) {
   const bloqueo = (t: Tienda) =>
     t.modalidad === 'firme'
       ? tipo === 'venta'
-        ? 'Debe todo lo entregado: la venta se registra al distribuir'
-        : 'Debe todo lo entregado: devoluciones pendientes de definir (D-25)'
+        ? 'Paga cada entrega: su venta se registra al distribuir'
+        : 'Paga cada entrega: sus devoluciones están pendientes de definir (D-25)'
       : t.modalidad === null
-        ? 'Falta definir cómo paga esta tienda'
+        ? 'Falta su forma de pago: se completa en Editar tienda'
         : null
 
   const t = TEXTOS[tipo]

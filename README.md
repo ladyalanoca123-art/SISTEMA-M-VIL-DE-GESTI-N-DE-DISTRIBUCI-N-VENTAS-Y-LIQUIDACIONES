@@ -74,7 +74,7 @@ Pendientes que no se inventaron: **D-22** (cómo se reparte un pago al crédito 
 
 | Incluye | Dónde |
 |---|---|
-| **Forma de pago de cada tienda** (D-01), sin valor por defecto: *paga solo lo que vende* (consignación) o *debe todo lo que se le deja* (venta en firme) | `tiendas.modalidad`, formulario de tienda |
+| **Forma de pago de cada tienda** (D-01): no se pregunta al crearla. Paga cada entrega (`firme`) y el contado o crédito se elige al distribuir. *Paga solo lo que vende* (`consignacion`) es opcional: se activa en Parámetros comerciales y empieza apagada. Las tiendas que ya estaban en consignación siguen igual hasta que el administrador las cambie | `tiendas.modalidad`, formulario de tienda, clave `consignacion` de `configuracion` |
 | **Ventas** en tiendas en consignación: se anota lo vendido o se cuenta lo que queda (D-09 abierta: se permiten las dos formas) | `src/paginas/ventas/FormularioVenta.tsx`, función `registrar_venta` |
 | **Venta al contado** = venta + cobro + aplicación + reparto por producto en una sola operación; saldo 0 y estado Pagado | función interna `crear_venta_interna` |
 | **Venta al crédito** solo a tiendas autorizadas y por usuarios con permiso; saldo = total, estado Pendiente; sin intereses ni vencimientos (D-28) | vista `ventas_estado_pago` |
@@ -104,7 +104,7 @@ Según D-03, la mercadería va directo a las tiendas: no hay recepciones ni stoc
 
 | Incluye | Dónde |
 |---|---|
-| **Tiendas** (clientes): nombre libre o apodo, responsable, teléfono, dirección, zona y notas; buscador sin importar tildes ni mayúsculas; activar o desactivar sin borrar | `src/paginas/tiendas/` |
+| **Tiendas** (clientes): nombre libre o apodo, responsable, celular, dirección y notas (la columna `zona` se conserva sin uso); buscador sin importar tildes ni mayúsculas; activar o desactivar sin borrar | `src/paginas/tiendas/` |
 | Autorizar o retirar crédito a una tienda, con motivo obligatorio (solo administrador). No fija montos, plazos ni intereses | `FichaTienda.tsx`, función `cambiar_credito_tienda` |
 | **Productos**: código, código de barras opcional, descripción, unidad (texto libre), categoría opcional; buscador por código, código de barras o nombre | `src/paginas/productos/` |
 | **Precios con historial**: el precio de venta y el costo opcional se cambian con fecha de inicio y motivo; nunca se sobrescribe un precio anterior; el operador no ve el costo | `DetalleProducto.tsx`, funciones `crear_producto`, `cambiar_precio`, `precio_vigente` |

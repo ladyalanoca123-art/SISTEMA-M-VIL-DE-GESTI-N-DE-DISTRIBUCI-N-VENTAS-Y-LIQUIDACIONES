@@ -45,8 +45,8 @@ export function DetalleVenta() {
                 Nació de la{' '}
                 <Link className="text-marino-700 underline" to={`/ventas/distribuciones/${v.distribucion_id}`}>
                   distribución
-                </Link>{' '}
-                a una tienda que debe todo lo entregado.
+                </Link>
+                .
               </p>
             )}
             <div className="rounded-xl bg-marino-900 p-4 text-white">

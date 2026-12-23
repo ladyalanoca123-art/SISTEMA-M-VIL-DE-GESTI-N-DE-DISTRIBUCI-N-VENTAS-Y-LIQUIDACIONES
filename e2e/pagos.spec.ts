@@ -9,7 +9,6 @@ const TIENDA = {
   responsable: null,
   telefono: null,
   direccion: null,
-  zona: null,
   notas: null,
   activo: true,
   credito_autorizado: true,

@@ -26,7 +26,7 @@ export function ElegirTienda({
   bloqueo?: (t: Tienda) => string | null
 }) {
   const [busqueda, setBusqueda] = useState('')
-  const lista = tiendas.filter((t) => coincide(busqueda, [t.nombre, t.responsable, t.zona, t.direccion]))
+  const lista = tiendas.filter((t) => coincide(busqueda, [t.nombre, t.responsable, t.direccion]))
   return (
     <div className="flex flex-col gap-3">
       <Buscador valor={busqueda} alCambiar={setBusqueda} texto="Buscar tienda por nombre o apodo" />
@@ -45,7 +45,7 @@ export function ElegirTienda({
                   className={`flex w-full flex-col items-start px-4 py-4 text-left text-[17px] hover:bg-slate-50 disabled:opacity-60 ${t.id === elegida ? 'bg-marino-50' : ''}`}
                 >
                   <span className="font-medium text-slate-900">{t.nombre}</span>
-                  <span className="text-sm text-slate-500">{motivo ?? [t.responsable, t.zona].filter(Boolean).join(' · ')}</span>
+                  <span className="text-sm text-slate-500">{motivo ?? [t.responsable, t.direccion].filter(Boolean).join(' · ')}</span>
                 </button>
               </li>
             )

@@ -5,7 +5,7 @@ import { esAdministrador } from '../../auth/tipos'
 import type { ComponentType, SVGProps } from 'react'
 import { IconoAviso, IconoMas, IconoMoneda, IconoReportes, IconoTiendas } from '../../componentes/iconos'
 import { EstadoConsulta, Tarjeta } from '../../componentes/ui'
-import { useMoneda, usePorPagarEmpresa } from '../../datos/consultas'
+import { useMoneda, usePorPagarEmpresa, useVentasAparte } from '../../datos/consultas'
 import { puedeVerPagos } from '../../datos/pagos'
 import { alertasInicio, reporteGanancias, reporteGeneral, ultimosMovimientos, type Movimiento } from '../../datos/reportes'
 import { formatoFecha, formatoImporte, numeroDocumento } from '../../lib/formato'
@@ -16,6 +16,7 @@ export function PanelInicio() {
   const { usuario } = useAuth()
   const admin = esAdministrador(usuario)
   const verPagos = puedeVerPagos(usuario)
+  const ventasAparte = useVentasAparte()
   return (
     <div className="flex flex-col gap-6">
       {/* Dos botones por fila; si queda uno solo al final, ocupa todo el ancho. */}
@@ -24,8 +25,14 @@ export function PanelInicio() {
           ¿Qué quieres hacer?
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Acceso to="/ventas/ventas/nueva" texto="Vender" detalle="Registrar una venta" Icono={IconoMas} principal />
-          <Acceso to="/ventas/distribuciones/nueva" texto="Distribuir" detalle="Dejar mercadería en una tienda" Icono={IconoTiendas} />
+          {ventasAparte && <Acceso to="/ventas/ventas/nueva" texto="Vender" detalle="Registrar una venta" Icono={IconoMas} principal />}
+          <Acceso
+            to="/ventas/distribuciones/nueva"
+            texto="Distribuir"
+            detalle={ventasAparte ? 'Dejar mercadería en una tienda' : 'Entregar un pedido y registrar su venta'}
+            Icono={ventasAparte ? IconoTiendas : IconoMas}
+            principal={!ventasAparte}
+          />
           {verPagos && <Acceso to="/reportes/deudas" texto="Ver deudas" detalle="Tiendas con saldo pendiente" Icono={IconoMoneda} />}
           <Acceso to="/reportes" texto="Reportes" detalle="Resúmenes de tu trabajo" Icono={IconoReportes} />
         </div>

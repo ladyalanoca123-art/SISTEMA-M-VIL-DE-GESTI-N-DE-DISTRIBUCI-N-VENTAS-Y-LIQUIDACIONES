@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Buscador, EnlaceBoton, EstadoConsulta, ListaVacia } from '../../componentes/ui'
-import { useDevoluciones, useDevolucionesActivas, useDistribuciones, useMoneda, useVentas } from '../../datos/consultas'
+import { useDevoluciones, useDevolucionesActivas, useDistribuciones, useMoneda, useVentas, useVentasAparte } from '../../datos/consultas'
 import type { EstadoDocumento } from '../../datos/distribuciones'
 import { coincide, formatoFecha, formatoImporte, numeroDocumento } from '../../lib/formato'
 import { InsigniaEstado, InsigniaPago } from './comunes'
@@ -61,6 +61,9 @@ export function Ventas() {
   ) as TipoLista
   const d = DESCRIPCION[tipo]
   const conDevoluciones = useDevolucionesActivas()
+  // Si todas las tiendas pagan cada entrega, la venta nace al distribuir.
+  const ventasAparte = useVentasAparte()
+  const nueva = tipo === 'ventas' && !ventasAparte ? DESCRIPCION.distribuciones.nueva : d.nueva
   // Si las devoluciones están desactivadas, la pestaña se muestra solo si se pidió (para ver las ya registradas).
   const pestanas = PESTANAS.filter((p) => p.tipo !== 'devoluciones' || conDevoluciones || tipo === 'devoluciones')
 
@@ -84,7 +87,7 @@ export function Ventas() {
       </nav>
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-slate-600">{d.texto}</p>
-        {d.nueva && (tipo !== 'devoluciones' || conDevoluciones) && <EnlaceBoton to={d.nueva}>+ Nueva</EnlaceBoton>}
+        {nueva && (tipo !== 'devoluciones' || conDevoluciones) && <EnlaceBoton to={nueva}>+ Nueva</EnlaceBoton>}
       </div>
       {tipo === 'distribuciones' && <ListaDistribuciones />}
       {tipo === 'ventas' && <ListaVentas />}

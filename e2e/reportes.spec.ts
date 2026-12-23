@@ -147,7 +147,7 @@ test('reporte por tienda con fila de totales', async ({ page }) => {
 
 test('reporte por tienda: elegir tiendas cambia la tabla, el total y el archivo', async ({ page }) => {
   await simular(page)
-  const tienda = (id: string, nombre: string, zona: string) => ({ id, nombre, zona, responsable: null, activo: true })
+  const tienda = (id: string, nombre: string, direccion: string) => ({ id, nombre, direccion, responsable: null, activo: true })
   await page.route('**/rest/v1/tiendas**', (r) =>
     r.fulfill({ json: [tienda('t3', 'Tienda Este', 'Mercado'), tienda('t1', 'Tienda Norte', 'Centro'), tienda('t2', 'Tienda Sur', 'Centro')] }),
   )
@@ -165,7 +165,7 @@ test('reporte por tienda: elegir tiendas cambia la tabla, el total y el archivo'
   await expect(pie).toContainText('Bs 200,00')
   await expect(pie).toContainText('Bs 70,00')
 
-  await page.getByLabel('Buscar por nombre, responsable o zona').fill('mercado')
+  await page.getByLabel('Buscar por nombre, responsable o dirección').fill('mercado')
   await page.getByLabel('Tienda Este').check()
   await page.getByRole('button', { name: 'Listo' }).click()
   await expect(page.getByText('2 tiendas elegidas', { exact: true })).toBeVisible()

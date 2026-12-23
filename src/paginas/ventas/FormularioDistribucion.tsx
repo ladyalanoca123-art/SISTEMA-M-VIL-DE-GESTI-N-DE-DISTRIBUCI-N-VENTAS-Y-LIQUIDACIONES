@@ -189,7 +189,7 @@ function Formulario({
         <EstadoConsulta cargando={tiendas.isLoading} error={tiendas.error}>
           <ElegirTienda
             tiendas={(tiendas.data ?? []).filter((t) => t.activo)}
-            bloqueo={(t) => (t.modalidad === null ? 'Falta definir cómo paga esta tienda' : null)}
+            bloqueo={(t) => (t.modalidad === null ? 'Falta su forma de pago: se completa en Editar tienda' : null)}
             elegida={tiendaId}
             alElegir={(id) => {
               if (id !== tiendaId) descuentos.reiniciar()
@@ -205,13 +205,11 @@ function Formulario({
           {tienda && (
             <p className="rounded-lg bg-marino-50 px-3 py-2 text-sm text-marino-900">
               Tienda: <strong>{tienda.nombre}</strong>
-              {firme && ' · debe todo lo que se le deja'}
             </p>
           )}
           {sinModalidad && (
             <Mensaje tipo="aviso">
-              Falta definir si esta tienda paga solo lo que vende o debe todo lo que se le deja. El administrador lo define en la ficha de
-              la tienda.
+              Falta la forma de pago de esta tienda. El administrador la completa en la ficha de la tienda: toca Editar y luego Guardar.
             </Mensaje>
           )}
           <ElegirProductos
@@ -241,7 +239,7 @@ function Formulario({
       )}
       {paso === 3 && tienda && firme && (
         <>
-          <Mensaje tipo="aviso">Esta tienda debe todo lo que se le deja: al confirmar se registra también la venta.</Mensaje>
+          <Mensaje tipo="aviso">Elige cómo paga este pedido. Al confirmar se registra también la venta.</Mensaje>
           <CondicionPago tienda={tienda} valor={pago} alCambiar={setPago} />
         </>
       )}

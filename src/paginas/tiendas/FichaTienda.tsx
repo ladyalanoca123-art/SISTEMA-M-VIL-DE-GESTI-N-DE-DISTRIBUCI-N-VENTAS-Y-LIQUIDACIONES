@@ -6,7 +6,7 @@ import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
 import { AreaTexto, Boton, EnlaceBoton, EstadoConsulta, Insignia, Tarjeta, Volver, claseAccionNormal } from '../../componentes/ui'
 import { cambiarCreditoTienda } from '../../datos/catalogos'
-import { claves, useDevolucionesActivas, useDistribuciones, useMercaderiaEnPoder, useMoneda, useTienda } from '../../datos/consultas'
+import { claves, useConsignacionActiva, useDevolucionesActivas, useDistribuciones, useMercaderiaEnPoder, useMoneda, useTienda } from '../../datos/consultas'
 import type { Tienda } from '../../datos/tipos'
 import { useGuardar } from '../../datos/useGuardar'
 import { formatoCantidad, formatoFecha, formatoImporte, numeroDocumento } from '../../lib/formato'
@@ -16,8 +16,8 @@ import { DeudaDeTienda } from '../ventas/Pagos'
 import { PreciosEspeciales } from './PreciosEspeciales'
 
 const TEXTO_MODALIDAD = {
-  consignacion: 'Paga solo lo que vende (consignación)',
-  firme: 'Debe todo lo que se le deja (venta en firme)',
+  consignacion: 'Paga solo lo que vende',
+  firme: 'Contado o crédito, se elige en cada entrega',
   sin: 'Sin definir',
 } as const
 
@@ -26,6 +26,7 @@ export function FichaTienda() {
   const { usuario } = useAuth()
   const admin = esAdministrador(usuario)
   const puedeCredito = usePuedeVenderCredito()
+  const consignacionActiva = useConsignacionActiva()
   const { data: tienda, isLoading, error } = useTienda(id)
 
   return (
@@ -35,14 +36,19 @@ export function FichaTienda() {
         {tienda && (
           <>
             <div className="flex items-start justify-between gap-2">
-              <Encabezado titulo={tienda.nombre}>{[tienda.responsable, tienda.zona].filter(Boolean).join(' · ')}</Encabezado>
+              <Encabezado titulo={tienda.nombre}>{tienda.responsable}</Encabezado>
               {admin && <EnlaceBoton to={`/tiendas/${id}/editar`}>Editar</EnlaceBoton>}
             </div>
             {!tienda.activo && <Mensaje tipo="aviso">Esta tienda está inactiva.</Mensaje>}
             {tienda.modalidad === null && (
               <Mensaje tipo="aviso">
-                Falta definir si esta tienda paga solo lo que vende o debe todo lo que se le deja.{' '}
-                {admin ? 'Defínelo en Editar antes de distribuir.' : 'El administrador debe definirlo antes de distribuir.'}
+                Falta la forma de pago de esta tienda.{' '}
+                {admin ? 'Antes de distribuir, toca Editar y luego Guardar.' : 'El administrador debe completarla antes de distribuir.'}
+              </Mensaje>
+            )}
+            {admin && tienda.activo && tienda.modalidad === 'consignacion' && !consignacionActiva && (
+              <Mensaje tipo="aviso">
+                Esta tienda paga solo lo que vende. Para que pague cada entrega, al contado o al crédito, toca Editar y cambia cómo paga.
               </Mensaje>
             )}
 
@@ -50,9 +56,8 @@ export function FichaTienda() {
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                 <Dato nombre="Forma de pago" valor={TEXTO_MODALIDAD[tienda.modalidad ?? 'sin']} />
                 <Dato nombre="Responsable" valor={tienda.responsable} />
-                <Dato nombre="Teléfono" valor={tienda.telefono} />
+                <Dato nombre="Celular" valor={tienda.telefono} />
                 <Dato nombre="Dirección" valor={tienda.direccion} />
-                <Dato nombre="Zona" valor={tienda.zona} />
                 <Dato nombre="Notas" valor={tienda.notas} />
               </dl>
               {tienda.telefono && (
