@@ -8,5 +8,7 @@
     "directory": "./dist",
     // Direcciones como /tiendas abren la app al recargar.
     "not_found_handling": "single-page-application"
-  }
+  },
+  // Permite que Cloudflare arme una vista previa de cada pull request. Usa la misma base de datos que la app publicada.
+  "previews": {}
 }
