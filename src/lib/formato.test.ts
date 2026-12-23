@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { coincide, formatoCantidad, leerImporte, numeroDocumento, subtotal } from './formato'
+import { coincide, formatoBs, formatoCantidad, formatoFechaLarga, leerImporte, numeroDocumento, subtotal } from './formato'
 
 describe('cálculos de líneas', () => {
   it('Cantidad × Precio se redondea a 2 decimales igual que la base de datos', () => {
@@ -31,5 +31,15 @@ describe('formatos', () => {
   it('busca sin importar tildes ni mayúsculas', () => {
     expect(coincide('dona rosa', ['Doña Rosa'])).toBe(true)
     expect(coincide('mercado', ['Doña Rosa'])).toBe(false)
+  })
+})
+
+describe('formatos de Inicio', () => {
+  it('muestra los importes en bolivianos', () => {
+    expect(formatoBs(1234.5)).toBe('Bs 1.234,50')
+    expect(formatoBs(0)).toBe('Bs 0,00')
+  })
+  it('muestra la fecha completa en español', () => {
+    expect(formatoFechaLarga(new Date(2026, 11, 16))).toBe('Miércoles, 16 de diciembre de 2026')
   })
 })

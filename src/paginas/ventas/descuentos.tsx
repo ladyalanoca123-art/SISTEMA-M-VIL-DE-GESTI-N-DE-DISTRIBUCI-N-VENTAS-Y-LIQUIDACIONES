@@ -27,11 +27,11 @@ export function PrecioConDescuento({
         <p className="text-slate-600">
           Lista <span className="line-through">{formatoImporte(precio.lista, moneda)}</span> · descuento{' '}
           {textoDescuento(precio.descuento!, moneda)}
-          {!precio.cambiado && ' (de la tienda)'} · <strong className="text-slate-900">{formatoImporte(precio.final, moneda)}</strong>
+          {!precio.cambiado && ' (de la tienda)'} · <strong className="text-marino-900">{formatoImporte(precio.final, moneda)}</strong>
         </p>
       ) : null}
       {puede && !abierto && (
-        <button type="button" className="mt-1 text-teal-700 underline" onClick={() => setAbierto(true)}>
+        <button type="button" className="mt-1 text-marino-700 underline" onClick={() => setAbierto(true)}>
           Cambiar precio de {nombre}
         </button>
       )}

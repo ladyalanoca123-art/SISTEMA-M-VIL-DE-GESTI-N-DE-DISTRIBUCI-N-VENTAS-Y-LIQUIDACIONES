@@ -70,7 +70,7 @@ function TablaReporte({ r }: { r: Reporte }) {
                     {r.columnas.map((c, j) => (
                       <td
                         key={c.clave}
-                        className={`py-2 pr-3 ${derecha(c.tipo) ? 'text-right whitespace-nowrap' : ''} ${j === 0 ? 'font-medium text-slate-900' : ''}`}
+                        className={`py-2 pr-3 ${derecha(c.tipo) ? 'text-right whitespace-nowrap' : ''} ${j === 0 ? 'font-medium text-marino-900' : ''}`}
                       >
                         {textoCelda(c, (f[c.clave] ?? null) as string | number | null, moneda)}
                       </td>

@@ -43,13 +43,13 @@ export function DetalleVenta() {
             {v.distribucion_id && (
               <p className="text-sm text-slate-600">
                 Nació de la{' '}
-                <Link className="text-teal-700 underline" to={`/ventas/distribuciones/${v.distribucion_id}`}>
+                <Link className="text-marino-700 underline" to={`/ventas/distribuciones/${v.distribucion_id}`}>
                   distribución
                 </Link>{' '}
                 a una tienda que debe todo lo entregado.
               </p>
             )}
-            <div className="rounded-xl bg-teal-700 p-4 text-white">
+            <div className="rounded-xl bg-marino-900 p-4 text-white">
               <p className="text-sm opacity-80">Tienda</p>
               <p className="text-2xl font-bold">{v.tiendas?.nombre}</p>
             </div>
@@ -124,7 +124,7 @@ export function DetalleDevolucion() {
                 Anulada el {formatoFecha(d.anulado_en)}. Motivo: {d.motivo_anulacion}
               </Mensaje>
             )}
-            <div className="rounded-xl bg-teal-700 p-4 text-white">
+            <div className="rounded-xl bg-marino-900 p-4 text-white">
               <p className="text-sm opacity-80">Tienda</p>
               <p className="text-2xl font-bold">{d.tiendas?.nombre}</p>
             </div>

@@ -40,10 +40,10 @@ export function PanelPagos({ venta }: { venta: VentaConLineas }) {
         <dt className="text-slate-500">Importe de la venta</dt>
         <dd className="text-right">{formatoImporte(venta.total, moneda)}</dd>
         <dt className="text-slate-500">Pagado</dt>
-        <dd className="text-right text-teal-800">{formatoImporte(estado.pagado, moneda)}</dd>
+        <dd className="text-right text-marino-800">{formatoImporte(estado.pagado, moneda)}</dd>
         <dt className="font-semibold">Saldo pendiente</dt>
         <dd
-          className={`text-right text-lg font-bold ${estado.saldo > 0 ? 'text-amber-700' : 'text-teal-800'}`}
+          className={`text-right text-lg font-bold ${estado.saldo > 0 ? 'text-amber-700' : 'text-marino-800'}`}
           aria-label="Saldo pendiente"
         >
           {formatoImporte(estado.saldo, moneda)}
@@ -258,8 +258,8 @@ function ResumenDelPago({ r, moneda, alCerrar }: { r: ResumenPago; moneda: strin
   const numeroCobro = numeroCobroLeido ?? 0
   const [pdf, setPdf] = useState<'listo' | 'generando' | 'error'>('listo')
   return (
-    <section className="mt-3 rounded-lg bg-teal-50 p-3 text-sm" aria-label="Resumen del pago">
-      <p className="mb-2 font-semibold text-teal-900">Pago registrado</p>
+    <section className="mt-3 rounded-lg bg-marino-50 p-3 text-sm" aria-label="Resumen del pago">
+      <p className="mb-2 font-semibold text-marino-900">Pago registrado</p>
       <dl className="grid grid-cols-[1fr_auto] gap-y-1">
         <dt>Importe original de la venta</dt>
         <dd className="text-right">{formatoImporte(r.importeOriginal, moneda)}</dd>
@@ -331,7 +331,7 @@ export function ListaCobros() {
                   </span>
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-1">
-                  <span className={`font-semibold ${c.estado === 'anulado' ? 'text-slate-400 line-through' : 'text-teal-800'}`}>
+                  <span className={`font-semibold ${c.estado === 'anulado' ? 'text-slate-400 line-through' : 'text-marino-800'}`}>
                     {formatoImporte(c.monto, moneda)}
                   </span>
                   <span className="text-xs text-slate-500">
@@ -413,7 +413,7 @@ export function DeudaDeTienda({ tiendaId }: { tiendaId: string }) {
                     {formatoFecha(c.fecha)} · {c.medios_pago?.nombre} · {c.venta_contado_id ? 'Contado' : 'Pago de crédito'}
                   </span>
                 </span>
-                <span className="font-semibold text-teal-800">{formatoImporte(c.monto, moneda)}</span>
+                <span className="font-semibold text-marino-800">{formatoImporte(c.monto, moneda)}</span>
               </li>
             ))}
           </ul>

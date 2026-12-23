@@ -90,7 +90,7 @@ function Catalogo({ tabla, titulo, ejemplo }: { tabla: TablaCatalogo; titulo: st
                 {!e.activo && <Insignia tono="gris">Inactivo</Insignia>}
                 <button
                   type="button"
-                  className="text-sm text-teal-700 underline disabled:opacity-50"
+                  className="text-sm text-marino-700 underline disabled:opacity-50"
                   disabled={!cambiar.puedeGuardar}
                   onClick={() => cambiar.mutate({ id: e.id, activo: !e.activo })}
                 >

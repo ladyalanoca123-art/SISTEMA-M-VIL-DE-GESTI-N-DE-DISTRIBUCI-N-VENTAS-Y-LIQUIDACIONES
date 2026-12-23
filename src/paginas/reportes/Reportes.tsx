@@ -21,7 +21,7 @@ export function Reportes() {
         {visibles.map((r) => (
           <li key={r.tipo}>
             <Link to={`/reportes/${r.tipo}`} className="block px-4 py-3 hover:bg-slate-50">
-              <span className="block font-medium text-slate-900">{r.titulo}</span>
+              <span className="block font-medium text-marino-900">{r.titulo}</span>
               <span className="block text-sm text-slate-500">{r.descripcion}</span>
             </Link>
           </li>
@@ -29,7 +29,7 @@ export function Reportes() {
         {admin && (
           <li>
             <Link to="/reportes/liquidaciones" className="block px-4 py-3 hover:bg-slate-50">
-              <span className="block font-medium text-slate-900">Liquidaciones y pagos a la empresa</span>
+              <span className="block font-medium text-marino-900">Liquidaciones y pagos a la empresa</span>
               <span className="block text-sm text-slate-500">Cuánto corresponde a cada proveedor y cuánto es ganancia.</span>
             </Link>
           </li>

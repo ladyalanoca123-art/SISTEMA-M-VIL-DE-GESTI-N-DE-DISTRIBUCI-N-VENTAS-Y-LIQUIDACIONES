@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { Link } from 'react-router'
 import { z } from 'zod'
 import { useAuth } from '../auth/contexto'
-import { BotonPrincipal, Campo, Mensaje, PantallaAcceso } from '../componentes/formulario'
+import { BotonPrincipal, Campo, claseEnlace, Mensaje, PantallaAcceso } from '../componentes/formulario'
 
 const esquema = z.object({
   correo: z.email({ error: 'Escribe un correo válido.' }),
@@ -50,7 +50,7 @@ export function Ingresar() {
         <BotonPrincipal type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Ingresando…' : 'Ingresar'}
         </BotonPrincipal>
-        <Link to="/recuperar" className="text-center text-sm text-teal-700 underline">
+        <Link to="/recuperar" className={claseEnlace}>
           ¿Olvidaste tu contraseña?
         </Link>
       </form>

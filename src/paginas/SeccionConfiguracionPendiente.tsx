@@ -1,17 +1,22 @@
 import { Link } from 'react-router'
-import { Encabezado } from '../componentes/Encabezado'
+import { EstadoVacio, Encabezado } from '../componentes/Encabezado'
+import { IconoBandeja, IconoFlechaIzquierda } from '../componentes/iconos'
 import type { SeccionConfiguracion } from '../rutas/secciones'
 
 export function SeccionConfiguracionPendiente({ seccion }: { seccion: SeccionConfiguracion }) {
   return (
     <section>
-      <Link to="/configuracion" className="text-sm text-teal-700 underline">
-        ← Configuración
+      <Link
+        to="/configuracion"
+        className="mb-3 inline-flex items-center gap-1 rounded-lg py-1 pr-2 text-sm font-medium text-marino-700 transition-colors hover:text-marino-900"
+      >
+        <IconoFlechaIzquierda className="size-4" />
+        Configuración
       </Link>
       <Encabezado titulo={seccion.titulo} />
-      <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-slate-500">
-        Esta sección se completa en la Capa {seccion.capa}.
-      </div>
+      <EstadoVacio icono={<IconoBandeja className="size-7" />} titulo="Esta sección está en preparación">
+        Pronto podrás usarla desde aquí (Capa {seccion.capa}).
+      </EstadoVacio>
     </section>
   )
 }

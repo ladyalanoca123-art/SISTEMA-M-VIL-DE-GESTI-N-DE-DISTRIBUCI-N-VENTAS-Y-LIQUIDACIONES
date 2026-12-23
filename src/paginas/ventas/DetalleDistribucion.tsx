@@ -50,7 +50,7 @@ function Contenido({ d }: { d: DistribucionConLineas }) {
         </Mensaje>
       )}
 
-      <div className="rounded-xl bg-teal-700 p-4 text-white">
+      <div className="rounded-xl bg-marino-900 p-4 text-white">
         <p className="text-sm opacity-80">Tienda</p>
         <p className="text-2xl font-bold">{d.tiendas?.nombre}</p>
       </div>
@@ -94,7 +94,7 @@ function VentaGenerada({ distribucionId }: { distribucionId: string }) {
   return (
     <p className="text-sm text-slate-600">
       Esta entrega generó la venta{' '}
-      <Link className="text-teal-700 underline" to={`/ventas/ventas/${data.id}`}>
+      <Link className="text-marino-700 underline" to={`/ventas/ventas/${data.id}`}>
         {numeroDocumento('VEN', data.numero)}
       </Link>
       {data.estado === 'anulada' && ' (anulada junto con la distribución)'}.

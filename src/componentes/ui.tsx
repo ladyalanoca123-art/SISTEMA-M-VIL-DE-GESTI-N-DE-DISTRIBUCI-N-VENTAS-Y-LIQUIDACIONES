@@ -5,10 +5,10 @@ import { Mensaje } from './formulario'
 
 export function Tarjeta({ titulo, children, acciones }: { titulo?: string; children: ReactNode; acciones?: ReactNode }) {
   return (
-    <section className="rounded-xl bg-white p-4 shadow-sm">
+    <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-suave sm:p-5">
       {(titulo || acciones) && (
         <div className="mb-3 flex items-center justify-between gap-2">
-          {titulo && <h2 className="text-lg font-semibold text-slate-900">{titulo}</h2>}
+          {titulo && <h2 className="text-lg font-semibold text-marino-900">{titulo}</h2>}
           {acciones}
         </div>
       )}
@@ -19,7 +19,7 @@ export function Tarjeta({ titulo, children, acciones }: { titulo?: string; child
 
 type Variante = 'principal' | 'secundario' | 'peligro'
 const estilosBoton: Record<Variante, string> = {
-  principal: 'bg-teal-700 text-white hover:bg-teal-800',
+  principal: 'bg-marino-900 text-white hover:bg-marino-800',
   secundario: 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
   peligro: 'border border-red-300 bg-white text-red-700 hover:bg-red-50',
 }
@@ -32,7 +32,7 @@ export function Boton({
   return (
     <button
       type="button"
-      className={`rounded-lg px-4 py-3 text-base font-semibold disabled:opacity-60 ${estilosBoton[variante]} ${className}`}
+      className={`rounded-xl px-4 py-3 text-base font-semibold shadow-sm transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${estilosBoton[variante]} ${className}`}
       {...props}
     />
   )
@@ -40,7 +40,7 @@ export function Boton({
 
 export function EnlaceBoton({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800">
+    <Link to={to} className="rounded-xl bg-marino-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-marino-800">
       {children}
     </Link>
   )
@@ -48,7 +48,7 @@ export function EnlaceBoton({ to, children }: { to: string; children: ReactNode 
 
 export function Volver({ to, texto }: { to: string; texto: string }) {
   return (
-    <Link to={to} className="mb-2 inline-block text-sm text-teal-700 underline">
+    <Link to={to} className="mb-2 inline-block text-sm text-marino-700 underline">
       ← {texto}
     </Link>
   )
@@ -78,7 +78,7 @@ function Envoltura({ id, etiqueta, error, ayuda, children }: CampoBase & { id: s
 }
 
 const claseEntrada =
-  'rounded-lg border border-slate-300 bg-white px-3 py-3 text-base focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/30'
+  'rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-base shadow-sm transition-colors duration-200 hover:border-slate-400 focus:border-marino-600 focus:outline-none focus:ring-4 focus:ring-marino-600/15'
 
 export const Entrada = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & CampoBase>(function Entrada(
   { etiqueta, error, ayuda, id, ...props },
@@ -123,7 +123,7 @@ export const Casilla = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInpu
     const idCampo = id ?? props.name ?? etiqueta
     return (
       <div className="flex items-start gap-3 py-1">
-        <input ref={ref} id={idCampo} type="checkbox" className="mt-1 h-5 w-5 accent-teal-700" {...props} />
+        <input ref={ref} id={idCampo} type="checkbox" className="mt-1 h-5 w-5 accent-marino-900" {...props} />
         <label htmlFor={idCampo} className="text-base text-slate-800">
           {etiqueta}
           {ayuda && <span className="block text-xs text-slate-500">{ayuda}</span>}
@@ -148,7 +148,7 @@ export function Buscador({ valor, alCambiar, texto }: { valor: string; alCambiar
 
 export function Insignia({ tono, children }: { tono: 'verde' | 'gris' | 'ambar'; children: ReactNode }) {
   const estilos = {
-    verde: 'bg-teal-100 text-teal-800',
+    verde: 'bg-emerald-100 text-emerald-800',
     gris: 'bg-slate-200 text-slate-700',
     ambar: 'bg-amber-100 text-amber-900',
   }[tono]

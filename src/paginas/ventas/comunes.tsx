@@ -42,7 +42,7 @@ export function ElegirTienda({
                   type="button"
                   disabled={motivo !== null}
                   onClick={() => alElegir(t.id)}
-                  className={`flex w-full flex-col items-start px-4 py-3 text-left hover:bg-slate-50 disabled:opacity-60 ${t.id === elegida ? 'bg-teal-50' : ''}`}
+                  className={`flex w-full flex-col items-start px-4 py-3 text-left hover:bg-slate-50 disabled:opacity-60 ${t.id === elegida ? 'bg-marino-50' : ''}`}
                 >
                   <span className="font-medium text-slate-900">{t.nombre}</span>
                   <span className="text-sm text-slate-500">{motivo ?? [t.responsable, t.zona].filter(Boolean).join(' · ')}</span>
@@ -84,7 +84,7 @@ export function CondicionPago({ tienda, valor, alCambiar }: { tienda: Tienda; va
             <label
               key={c}
               className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-3 font-semibold ${
-                valor.condicion === c ? 'border-teal-700 bg-teal-50 text-teal-900' : 'border-slate-300 text-slate-700'
+                valor.condicion === c ? 'border-marino-900 bg-marino-50 text-marino-900' : 'border-slate-300 text-slate-700'
               } ${bloqueado ? 'opacity-50' : ''}`}
             >
               <input

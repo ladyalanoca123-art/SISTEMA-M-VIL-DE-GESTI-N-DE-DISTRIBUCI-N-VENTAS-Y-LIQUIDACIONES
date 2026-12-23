@@ -41,10 +41,10 @@ export function PreciosEspeciales({ tiendaId }: { tiendaId: string }) {
           {especiales.map((p) => (
             <li key={p.producto_id} className="flex items-center justify-between gap-2 py-2">
               <span className="min-w-0">
-                <span className="block font-medium text-slate-900">{nombres.get(p.producto_id) ?? 'Producto'}</span>
+                <span className="block font-medium text-marino-900">{nombres.get(p.producto_id) ?? 'Producto'}</span>
                 <span className="block text-sm text-slate-500">
                   Lista {formatoImporte(p.precio_lista, moneda)} · descuento {textoDescuento({ tipo: p.tipo!, valor: p.valor! }, moneda)} ·{' '}
-                  <strong className="text-slate-900">{formatoImporte(p.precio_final, moneda)}</strong>
+                  <strong className="text-marino-900">{formatoImporte(p.precio_final, moneda)}</strong>
                 </span>
               </span>
               {puede && (

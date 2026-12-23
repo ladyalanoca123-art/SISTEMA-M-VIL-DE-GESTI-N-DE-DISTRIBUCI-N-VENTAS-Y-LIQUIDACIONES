@@ -111,7 +111,7 @@ function Movimiento({ r }: { r: RegistroHistorial }) {
       {lista.length > 0 && (
         <button
           type="button"
-          className="mt-1 text-sm text-teal-700 underline"
+          className="mt-1 text-sm text-marino-700 underline"
           aria-expanded={abierto}
           onClick={() => setAbierto((x) => !x)}
         >

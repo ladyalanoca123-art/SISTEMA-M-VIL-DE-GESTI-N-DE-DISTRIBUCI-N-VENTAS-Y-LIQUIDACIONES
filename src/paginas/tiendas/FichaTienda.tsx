@@ -56,7 +56,7 @@ export function FichaTienda() {
                 <Dato nombre="Notas" valor={tienda.notas} />
               </dl>
               {tienda.telefono && (
-                <a href={`tel:${tienda.telefono}`} className="mt-3 inline-block text-teal-700 underline">
+                <a href={`tel:${tienda.telefono}`} className="mt-3 inline-block text-marino-700 underline">
                   Llamar
                 </a>
               )}
