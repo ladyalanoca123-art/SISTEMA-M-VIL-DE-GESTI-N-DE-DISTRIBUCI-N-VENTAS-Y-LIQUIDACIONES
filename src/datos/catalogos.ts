@@ -188,6 +188,20 @@ export async function guardarDatosNegocio(datos: DatosNegocio): Promise<void> {
   exigir(await cliente().from('configuracion').upsert({ clave: 'negocio', valor: datos }, { onConflict: 'clave' }))
 }
 
+// ---------- Forma de pago "paga solo lo que vende" (consignación) ----------
+
+/** Opcional y apagada al inicio: normalmente cada entrega se cobra al contado o al crédito. */
+export async function consignacionActiva(): Promise<boolean> {
+  const fila = exigir(await cliente().from('configuracion').select('valor').eq('clave', 'consignacion').maybeSingle()) as {
+    valor: { activa?: boolean }
+  } | null
+  return fila?.valor?.activa === true
+}
+
+export async function activarConsignacion(activa: boolean): Promise<void> {
+  exigir(await cliente().from('configuracion').upsert({ clave: 'consignacion', valor: { activa } }, { onConflict: 'clave' }))
+}
+
 // ---------- Usuarios ----------
 
 export async function listarUsuarios(): Promise<UsuarioApp[]> {

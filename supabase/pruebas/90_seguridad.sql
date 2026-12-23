@@ -168,6 +168,20 @@ select pg_temp.comprobar(exists (select 1 from public.historial_movimientos wher
   and accion = 'autorizar crédito' and usuario_id = :'operador' and motivo = 'Compra seguido'), 'la autorización queda en el historial con su motivo');
 update public.usuarios set puede_vender_credito = false where id = :'operador';
 
+-- ===== Forma de pago "paga solo lo que vende" opcional (D-01) =====
+set role authenticated;
+select pg_temp.como(:'operador');
+select pg_temp.espera_error($$insert into public.configuracion (clave, valor) values ('consignacion', '{"activa": true}')$$, '42501',
+  'el operador no activa la consignación');
+select pg_temp.como(:'admin');
+insert into public.configuracion (clave, valor) values ('consignacion', '{"activa": true}')
+on conflict (clave) do update set clave = excluded.clave, valor = excluded.valor;
+insert into public.configuracion (clave, valor) values ('consignacion', '{"activa": false}')
+on conflict (clave) do update set clave = excluded.clave, valor = excluded.valor;
+select pg_temp.comprobar((select valor from public.configuracion where clave = 'consignacion') = '{"activa": false}'::jsonb,
+  'el administrador activa y desactiva la consignación');
+reset role;
+
 -- ===== Devoluciones opcionales (D-08) =====
 select id as t_dev from public.tiendas where modalidad = 'consignacion' and exists (
   select 1 from public.mercaderia_en_poder m where m.tienda_id = tiendas.id and m.en_poder >= 1) limit 1 \gset

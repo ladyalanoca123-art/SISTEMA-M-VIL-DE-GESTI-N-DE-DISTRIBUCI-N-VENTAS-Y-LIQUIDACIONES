@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../auth/contexto'
 import { esAdministrador } from '../auth/tipos'
 import {
+  consignacionActiva,
   historialPrecios,
   leerDatosNegocio,
   listarCatalogo,
@@ -46,6 +47,7 @@ export const claves = {
   deudas: ['pagos', 'deudas'] as const,
   maxPagos: ['parametros', 'max_pagos'] as const,
   devolucionesActivas: ['parametros', 'devoluciones'] as const,
+  consignacionActiva: ['parametros', 'consignacion'] as const,
   liquidaciones: ['liquidaciones'] as const,
   liquidacion: (id: string) => ['liquidaciones', id] as const,
   porPagarEmpresa: ['liquidaciones', 'por_pagar'] as const,
@@ -90,6 +92,15 @@ export const useConfigLiquidacion = () => useQuery({ queryKey: claves.configLiqu
 export const useMaxPagos = () => useQuery({ queryKey: claves.maxPagos, queryFn: maxPagosPorVenta })
 /** true solo si el negocio usa devoluciones; ante un error se ocultan. */
 export const useDevolucionesActivas = () => useQuery({ queryKey: claves.devolucionesActivas, queryFn: devolucionesActivas }).data === true
+
+/** true solo si el administrador activó la forma de pago "paga solo lo que vende" para elegirla en las tiendas. */
+export const useConsignacionActiva = () => useQuery({ queryKey: claves.consignacionActiva, queryFn: consignacionActiva }).data === true
+/** true si está activada o si alguna tienda activa todavía trabaja así: solo entonces hay ventas aparte de las entregas. */
+export function useVentasAparte(): boolean {
+  const activa = useConsignacionActiva()
+  const tiendas = useTiendas().data ?? []
+  return activa || tiendas.some((t) => t.activo && t.modalidad === 'consignacion')
+}
 
 export function usePrecios(productoId: string) {
   const { usuario } = useAuth()

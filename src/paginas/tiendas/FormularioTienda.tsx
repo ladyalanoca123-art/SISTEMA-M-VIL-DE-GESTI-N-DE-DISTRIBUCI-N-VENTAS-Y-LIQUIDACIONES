@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
 import { AreaTexto, Boton, Casilla, Entrada, EstadoConsulta, Selector, Volver } from '../../componentes/ui'
 import { guardarTienda, type DatosTienda } from '../../datos/catalogos'
-import { claves, useTienda } from '../../datos/consultas'
+import { claves, useConsignacionActiva, useMercaderiaEnPoder, useTienda } from '../../datos/consultas'
 import { useGuardar } from '../../datos/useGuardar'
 
 const opcional = z
@@ -43,8 +43,12 @@ export function EditarTienda() {
 function Formulario({ id, inicial }: { id?: string; inicial?: DatosTienda }) {
   const navegar = useNavigate()
   const guardar = useGuardar((d: DatosTienda) => guardarTienda(d, id), [claves.tiendas])
+  // La forma de pago solo se pregunta si está activada, o para poder cambiar una tienda que ya paga solo lo que vende.
+  const consignacionActiva = useConsignacionActiva()
+  const eraConsignacion = inicial?.modalidad === 'consignacion'
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm<Entrada_, unknown, DatosTienda>({
@@ -57,9 +61,10 @@ function Formulario({ id, inicial }: { id?: string; inicial?: DatosTienda }) {
       zona: inicial?.zona ?? '',
       notas: inicial?.notas ?? '',
       activo: inicial?.activo ?? true,
-      modalidad: (inicial?.modalidad ?? '') as 'consignacion',
+      modalidad: inicial?.modalidad ?? 'firme',
     },
   })
+  const modalidad = useWatch({ control, name: 'modalidad' })
 
   const enviar = handleSubmit(async (datos) => {
     const nuevoId = await guardar.mutateAsync(datos).catch(() => null)
@@ -78,16 +83,18 @@ function Formulario({ id, inicial }: { id?: string; inicial?: DatosTienda }) {
           error={errors.nombre?.message}
           {...register('nombre')}
         />
-        <Selector
-          etiqueta="¿Cómo paga esta tienda?"
-          ayuda="Se elige por tienda. Cambiarlo solo afecta las entregas futuras."
-          error={errors.modalidad?.message}
-          {...register('modalidad')}
-        >
-          <option value="">Elegir…</option>
-          <option value="consignacion">Paga solo lo que vende y devuelve el resto</option>
-          <option value="firme">Debe todo lo que se le deja</option>
-        </Selector>
+        {(consignacionActiva || eraConsignacion) && (
+          <Selector
+            etiqueta="¿Cómo paga esta tienda?"
+            ayuda="Cambiarlo solo afecta las entregas futuras."
+            error={errors.modalidad?.message}
+            {...register('modalidad')}
+          >
+            <option value="firme">Paga cada entrega, al contado o al crédito</option>
+            <option value="consignacion">Paga solo lo que vende</option>
+          </Selector>
+        )}
+        {id && eraConsignacion && modalidad === 'firme' && <AvisoMercaderiaSinVender tiendaId={id} />}
         <Entrada etiqueta="Responsable (opcional)" {...register('responsable')} />
         <Entrada etiqueta="Teléfono (opcional)" type="tel" inputMode="tel" {...register('telefono')} />
         <Entrada etiqueta="Dirección (opcional)" {...register('direccion')} />
@@ -105,5 +112,17 @@ function Formulario({ id, inicial }: { id?: string; inicial?: DatosTienda }) {
         </Boton>
       </form>
     </section>
+  )
+}
+
+/** Al dejar la consignación ya no se registran ventas aparte: lo que la tienda tiene sin vender se anota antes. */
+function AvisoMercaderiaSinVender({ tiendaId }: { tiendaId: string }) {
+  const { data } = useMercaderiaEnPoder(tiendaId)
+  if (!(data ?? []).some((m) => m.en_poder > 0)) return null
+  return (
+    <Mensaje tipo="aviso">
+      Esta tienda todavía tiene mercadería sin vender. Antes de guardar este cambio, registra lo que ya vendió con el botón Vender de su
+      ficha: después ya no se podrá.
+    </Mensaje>
   )
 }
