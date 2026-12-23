@@ -176,6 +176,7 @@ function PanelAnular({
   const anular = useGuardar(
     accion,
     invalidar.map((k) => [...k]),
+    'Anulado correctamente',
   )
   if (!abierto) {
     return (

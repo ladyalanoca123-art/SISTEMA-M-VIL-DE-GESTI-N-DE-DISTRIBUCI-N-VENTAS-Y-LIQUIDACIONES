@@ -89,11 +89,15 @@ function RegistroAccesos() {
 function ExportacionManual() {
   const [entiendo, setEntiendo] = useState(false)
   const [hecho, setHecho] = useState(false)
-  const exportar = useGuardar(async () => {
-    const archivo = await exportarDatos()
-    const { compartirODescargar } = await import('../../lib/pdfDistribucion')
-    return compartirODescargar(archivo)
-  }, [['historial']])
+  const exportar = useGuardar(
+    async () => {
+      const archivo = await exportarDatos()
+      const { compartirODescargar } = await import('../../lib/pdfDistribucion')
+      return compartirODescargar(archivo)
+    },
+    [['historial']],
+    null,
+  )
   return (
     <Tarjeta titulo="Descargar copia completa">
       {exportar.mensajeError && <Mensaje tipo="error">{exportar.mensajeError}</Mensaje>}

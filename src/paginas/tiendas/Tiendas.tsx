@@ -36,8 +36,8 @@ export function Tiendas() {
       </div>
       <Buscador valor={busqueda} alCambiar={setBusqueda} texto="Buscar por nombre, apodo, responsable o zona" />
       <label className="flex items-center gap-2 text-sm text-slate-600">
-        <input type="checkbox" checked={verInactivas} onChange={(e) => setVerInactivas(e.target.checked)} />
-        Mostrar también las inactivas
+        <input type="checkbox" className="my-2 size-6 shrink-0" checked={verInactivas} onChange={(e) => setVerInactivas(e.target.checked)} />
+        <span className="text-base text-slate-700">Mostrar también las inactivas</span>
       </label>
       {verDeudas && deudas.data && (
         <p className="rounded-xl bg-white px-4 py-3 text-sm text-slate-600">
@@ -51,7 +51,7 @@ export function Tiendas() {
           <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Lista de tiendas">
             {lista.map((t) => (
               <li key={t.id}>
-                <Link to={`/tiendas/${t.id}`} className="flex items-center justify-between gap-2 px-4 py-3 hover:bg-slate-50">
+                <Link to={`/tiendas/${t.id}`} className="flex items-center justify-between gap-2 px-4 py-4 text-[17px] hover:bg-slate-50">
                   <span>
                     <span className="block font-medium text-slate-900">{t.nombre}</span>
                     <span className="block text-sm text-slate-500">{[t.responsable, t.zona].filter(Boolean).join(' · ')}</span>

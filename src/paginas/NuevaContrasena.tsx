@@ -70,7 +70,7 @@ export function NuevaContrasena() {
           error={errors.confirmacion?.message}
           {...register('confirmacion')}
         />
-        <BotonPrincipal type="submit" disabled={isSubmitting}>
+        <BotonPrincipal type="submit" verde disabled={isSubmitting}>
           Guardar contraseña
         </BotonPrincipal>
       </form>

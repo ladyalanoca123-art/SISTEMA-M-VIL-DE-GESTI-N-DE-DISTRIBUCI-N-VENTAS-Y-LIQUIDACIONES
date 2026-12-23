@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
-import { Boton, Entrada, EstadoConsulta, Insignia, Tarjeta, Volver } from '../../componentes/ui'
+import { Boton, Entrada, EstadoConsulta, Insignia, Tarjeta, Volver, claseAccionNormal } from '../../componentes/ui'
 import { agregarACatalogo, cambiarEstadoCatalogo, guardarDatosNegocio, NEGOCIO_VACIO, type TablaCatalogo } from '../../datos/catalogos'
 import { claves, useCatalogo, useDatosNegocio, useDevolucionesActivas } from '../../datos/consultas'
 import type { DatosNegocio } from '../../datos/tipos'
@@ -33,7 +33,6 @@ function DatosDelNegocio() {
 
 function FormularioNegocio({ inicial }: { inicial: DatosNegocio }) {
   const [datos, setDatos] = useState<DatosNegocio>(inicial)
-  const [guardado, setGuardado] = useState(false)
   const guardar = useGuardar(guardarDatosNegocio, [claves.negocio])
   const campo = (k: keyof DatosNegocio, etiqueta: string, ayuda?: string) => (
     <Entrada
@@ -41,7 +40,6 @@ function FormularioNegocio({ inicial }: { inicial: DatosNegocio }) {
       ayuda={ayuda}
       value={datos[k]}
       onChange={(e) => {
-        setGuardado(false)
         setDatos((d) => ({ ...d, [k]: e.target.value }))
       }}
     />
@@ -52,20 +50,16 @@ function FormularioNegocio({ inicial }: { inicial: DatosNegocio }) {
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault()
-        guardar.mutateAsync(datos).then(
-          () => setGuardado(true),
-          () => {},
-        )
+        guardar.mutate(datos)
       }}
     >
       {guardar.mensajeError && <Mensaje tipo="error">{guardar.mensajeError}</Mensaje>}
-      {guardado && <Mensaje tipo="exito">Datos guardados.</Mensaje>}
       {campo('nombre', 'Nombre del negocio', 'Aparecerá en los comprobantes y reportes.')}
       {campo('identificacion_fiscal', 'Identificación fiscal (opcional)')}
       {campo('telefono', 'Teléfono (opcional)')}
       {campo('direccion', 'Dirección (opcional)')}
       {campo('moneda', 'Símbolo de moneda (opcional)', 'Por ejemplo: Bs, $, S/. Se muestra junto a los importes.')}
-      <Boton type="submit" disabled={!guardar.puedeGuardar}>
+      <Boton type="submit" variante="guardar" disabled={!guardar.puedeGuardar}>
         Guardar datos
       </Boton>
     </form>
@@ -75,7 +69,7 @@ function FormularioNegocio({ inicial }: { inicial: DatosNegocio }) {
 function Catalogo({ tabla, titulo, ejemplo }: { tabla: TablaCatalogo; titulo: string; ejemplo: string }) {
   const { data, isLoading, error } = useCatalogo(tabla)
   const [nombre, setNombre] = useState('')
-  const agregar = useGuardar((n: string) => agregarACatalogo(tabla, n), [claves.catalogo(tabla)])
+  const agregar = useGuardar((n: string) => agregarACatalogo(tabla, n), [claves.catalogo(tabla)], 'Agregado exitosamente')
   const cambiar = useGuardar((v: { id: string; activo: boolean }) => cambiarEstadoCatalogo(tabla, v.id, v.activo), [claves.catalogo(tabla)])
 
   return (
@@ -90,7 +84,7 @@ function Catalogo({ tabla, titulo, ejemplo }: { tabla: TablaCatalogo; titulo: st
                 {!e.activo && <Insignia tono="gris">Inactivo</Insignia>}
                 <button
                   type="button"
-                  className="text-sm text-marino-700 underline disabled:opacity-50"
+                  className={claseAccionNormal}
                   disabled={!cambiar.puedeGuardar}
                   onClick={() => cambiar.mutate({ id: e.id, activo: !e.activo })}
                 >
@@ -119,7 +113,7 @@ function Catalogo({ tabla, titulo, ejemplo }: { tabla: TablaCatalogo; titulo: st
               onChange={(e) => setNombre(e.target.value)}
             />
           </div>
-          <Boton type="submit" disabled={!agregar.puedeGuardar || nombre.trim() === ''}>
+          <Boton type="submit" variante="guardar" disabled={!agregar.puedeGuardar || nombre.trim() === ''}>
             Agregar
           </Boton>
         </form>

@@ -42,7 +42,7 @@ export function DetalleProducto() {
                 titulo="Datos"
                 acciones={
                   admin && (
-                    <Boton variante="secundario" className="py-2 text-sm" onClick={() => setEditando(true)}>
+                    <Boton variante="secundario" onClick={() => setEditando(true)}>
                       Editar
                     </Boton>
                   )
@@ -85,7 +85,11 @@ const esquemaProducto = z.object({
 function EditarProducto({ producto, alTerminar }: { producto: Producto; alTerminar: () => void }) {
   const proveedores = useProveedores()
   const activos = (proveedores.data ?? []).filter((p) => p.activo || p.id === producto.proveedor_id)
-  const guardar = useGuardar((d: DatosProducto) => actualizarProducto(producto.id, d), [claves.productos, ['producto', producto.id]])
+  const guardar = useGuardar(
+    (d: DatosProducto) => actualizarProducto(producto.id, d),
+    [claves.productos, ['producto', producto.id]],
+    'Producto guardado exitosamente',
+  )
   const {
     register,
     handleSubmit,
@@ -133,7 +137,7 @@ function EditarProducto({ producto, alTerminar }: { producto: Producto; alTermin
           <Boton variante="secundario" className="flex-1" onClick={alTerminar}>
             Cancelar
           </Boton>
-          <Boton type="submit" className="flex-1" disabled={!guardar.puedeGuardar}>
+          <Boton type="submit" variante="guardar" className="flex-1" disabled={!guardar.puedeGuardar}>
             Guardar
           </Boton>
         </div>
@@ -161,7 +165,7 @@ function Precios({ productoId, admin }: { productoId: string; admin: boolean }) 
   const precios = usePrecios(productoId)
   const [cambiando, setCambiando] = useState(false)
   const actual = precioEnFecha(precios.data ?? [])
-  const guardar = useGuardar(cambiarPrecio, [claves.productos, ['precios', productoId]])
+  const guardar = useGuardar(cambiarPrecio, [claves.productos, ['precios', productoId]], 'Precio guardado exitosamente')
   const {
     register,
     handleSubmit,
@@ -225,7 +229,7 @@ function Precios({ productoId, admin }: { productoId: string; admin: boolean }) 
             <Boton variante="secundario" className="flex-1" onClick={() => setCambiando(false)}>
               Cancelar
             </Boton>
-            <Boton type="submit" className="flex-1" disabled={!guardar.puedeGuardar}>
+            <Boton type="submit" variante="guardar" className="flex-1" disabled={!guardar.puedeGuardar}>
               Guardar precio
             </Boton>
           </div>

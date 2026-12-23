@@ -42,7 +42,11 @@ export function EditarTienda() {
 
 function Formulario({ id, inicial }: { id?: string; inicial?: DatosTienda }) {
   const navegar = useNavigate()
-  const guardar = useGuardar((d: DatosTienda) => guardarTienda(d, id), [claves.tiendas])
+  const guardar = useGuardar(
+    (d: DatosTienda) => guardarTienda(d, id),
+    [claves.tiendas],
+    `Tienda ${id ? 'guardada' : 'registrada'} exitosamente`,
+  )
   const {
     register,
     handleSubmit,
@@ -100,7 +104,7 @@ function Formulario({ id, inicial }: { id?: string; inicial?: DatosTienda }) {
             {...register('activo')}
           />
         )}
-        <Boton type="submit" disabled={!guardar.puedeGuardar}>
+        <Boton type="submit" variante="guardar" disabled={!guardar.puedeGuardar}>
           {guardar.isPending ? 'Guardando…' : 'Guardar'}
         </Boton>
       </form>

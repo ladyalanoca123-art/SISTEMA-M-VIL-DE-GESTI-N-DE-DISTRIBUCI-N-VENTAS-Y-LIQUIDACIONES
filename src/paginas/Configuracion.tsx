@@ -3,8 +3,29 @@ import { Link } from 'react-router'
 import { useAuth } from '../auth/contexto'
 import { esAdministrador } from '../auth/tipos'
 import { Encabezado, Tarjeta } from '../componentes/Encabezado'
-import { IconoCandado, IconoFlechaDerecha, IconoSalir } from '../componentes/iconos'
+import {
+  IconoBandeja,
+  IconoCaja,
+  IconoCalendario,
+  IconoCamion,
+  IconoCandado,
+  IconoConfiguracion,
+  IconoFlechaDerecha,
+  IconoSalir,
+  IconoTiendas,
+  IconoUsuario,
+} from '../componentes/iconos'
 import { SECCIONES_CONFIGURACION } from '../rutas/secciones'
+
+const ICONOS: Record<string, typeof IconoCaja> = {
+  productos: IconoCaja,
+  proveedores: IconoCamion,
+  usuarios: IconoUsuario,
+  negocio: IconoTiendas,
+  parametros: IconoConfiguracion,
+  historial: IconoCalendario,
+  respaldo: IconoBandeja,
+}
 
 export function Configuracion() {
   const { usuario, cerrarSesion } = useAuth()
@@ -18,20 +39,26 @@ export function Configuracion() {
 
       <Tarjeta className="overflow-hidden">
         <ul className="divide-y divide-slate-100" aria-label="Secciones de configuración">
-          {secciones.map((s) => (
-            <li key={s.ruta}>
-              <Link
-                to={`/configuracion/${s.ruta}`}
-                className="flex items-center justify-between gap-3 px-5 py-4 text-[15px] font-medium text-marino-900 transition-colors duration-200 hover:bg-slate-50"
-              >
-                <span className="flex items-center gap-2">
-                  {s.titulo}
-                  {s.soloAdministrador && <IconoCandado className="size-4 text-slate-400" />}
-                </span>
-                <IconoFlechaDerecha className="size-5 shrink-0 text-slate-400" />
-              </Link>
-            </li>
-          ))}
+          {secciones.map((s) => {
+            const Icono = ICONOS[s.ruta] ?? IconoConfiguracion
+            return (
+              <li key={s.ruta}>
+                <Link
+                  to={`/configuracion/${s.ruta}`}
+                  className="flex items-center justify-between gap-3 px-4 py-3.5 text-[17px] font-semibold text-marino-900 transition-colors duration-200 hover:bg-slate-50"
+                >
+                  <span className="flex items-center gap-3">
+                    <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-marino-100 text-marino-800">
+                      <Icono className="size-7" />
+                    </span>
+                    {s.titulo}
+                    {s.soloAdministrador && <IconoCandado className="size-4 shrink-0 text-slate-400" />}
+                  </span>
+                  <IconoFlechaDerecha className="size-6 shrink-0 text-slate-400" />
+                </Link>
+              </li>
+            )
+          })}
         </ul>
       </Tarjeta>
 
@@ -58,9 +85,9 @@ export function Configuracion() {
             setCerrando(true)
             await cerrarSesion()
           }}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-3 font-semibold text-red-700 transition-colors duration-200 hover:border-red-300 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 min-h-14 rounded-2xl border-2 border-red-200 bg-white px-5 py-3 text-[17px] font-semibold text-red-700 transition-colors duration-200 hover:border-red-300 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <IconoSalir className="size-5" />
+          <IconoSalir className="size-6" />
           Cerrar sesión
         </button>
         <p className="mt-3 text-center text-xs text-slate-500">Al cerrar sesión se borran del celular los datos guardados por la app.</p>

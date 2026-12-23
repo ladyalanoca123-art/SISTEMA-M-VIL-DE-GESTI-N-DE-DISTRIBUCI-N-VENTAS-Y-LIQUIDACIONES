@@ -53,6 +53,16 @@ body {
   outline-offset: 2px;
 }
 
+.aviso-exito {
+  animation: aviso-exito 0.25s ease-out;
+}
+@keyframes aviso-exito {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

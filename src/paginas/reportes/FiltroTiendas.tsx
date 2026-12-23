@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Boton, Buscador, Casilla, EstadoConsulta, Tarjeta } from '../../componentes/ui'
+import { Boton, Buscador, Casilla, EstadoConsulta, Tarjeta, claseAccionNormal } from '../../componentes/ui'
 import { useTiendas } from '../../datos/consultas'
 import { coincide } from '../../lib/formato'
 
@@ -37,7 +37,7 @@ export function FiltroTiendas({ elegidas, alCambiar }: { elegidas: string[]; alC
         </Boton>
       </div>
       {elegidas.length > 0 && (
-        <button type="button" className="mt-2 py-1 text-sm text-marino-700 underline" onClick={() => alCambiar([])}>
+        <button type="button" className={`${claseAccionNormal} mt-2`} onClick={() => alCambiar([])}>
           Quitar selección y ver todas
         </button>
       )}
