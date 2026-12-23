@@ -8,7 +8,6 @@ interface FilaTienda {
   responsable: string | null
   telefono: string | null
   direccion: string | null
-  zona: string | null
   notas: string | null
   activo: boolean
   credito_autorizado: boolean
@@ -24,7 +23,6 @@ function tienda(id: string, nombre: string, extra: Partial<FilaTienda> = {}): Fi
     responsable: null,
     telefono: null,
     direccion: null,
-    zona: null,
     notas: null,
     activo: true,
     credito_autorizado: false,
@@ -68,8 +66,8 @@ const esObjeto = (ruta: Route) => (ruta.request().headers()['accept'] ?? '').inc
 /** Simula las tablas de catálogos en memoria. */
 async function simularCatalogos(page: Page) {
   const tiendas: FilaTienda[] = [
-    tienda('t1', 'Doña Rosa (la de la esquina)', { responsable: 'Rosa', zona: 'Norte' }),
-    tienda('t2', 'El Mirador', { zona: 'Sur', credito_autorizado: true }),
+    tienda('t1', 'Doña Rosa (la de la esquina)', { responsable: 'Rosa', direccion: 'Calle Norte' }),
+    tienda('t2', 'El Mirador', { direccion: 'Calle Sur', credito_autorizado: true }),
     tienda('t3', 'Tienda cerrada', { activo: false }),
   ]
   const insertadas: unknown[] = []
@@ -189,10 +187,13 @@ test('una tienda que ya paga solo lo que vende no cambia sola, y el administrado
   await page.goto('/tiendas/t1')
   await expect(page.getByRole('link', { name: 'Vender' })).toBeVisible()
   await page.getByRole('link', { name: 'Editar' }).click()
-  await page.getByLabel('Zona (opcional)').fill('Centro')
+  await expect(page.getByLabel(/Zona/)).toHaveCount(0)
+  await page.getByLabel('Celular (opcional)').fill('70000000')
   await page.getByRole('button', { name: 'Guardar' }).click()
   await expect.poll(() => cambios.length).toBe(1)
-  expect(cambios[0]).toMatchObject({ zona: 'Centro', modalidad: 'consignacion' })
+  expect(cambios[0]).toMatchObject({ telefono: '70000000', modalidad: 'consignacion' })
+  // La zona ya no se usa: no se envía, para no borrar la que una tienda tenga guardada.
+  expect(cambios[0]).not.toHaveProperty('zona')
 
   await page.goto('/tiendas/t1/editar')
   await page.getByLabel('¿Cómo paga esta tienda?').selectOption('firme')

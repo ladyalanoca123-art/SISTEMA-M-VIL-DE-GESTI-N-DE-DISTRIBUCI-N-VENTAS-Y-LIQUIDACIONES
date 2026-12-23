@@ -19,7 +19,6 @@ const esquema = z.object({
   responsable: opcional,
   telefono: opcional,
   direccion: opcional,
-  zona: opcional,
   notas: opcional,
   activo: z.boolean(),
   modalidad: z.enum(['consignacion', 'firme'], { error: 'Elige cómo paga esta tienda.' }),
@@ -58,7 +57,6 @@ function Formulario({ id, inicial }: { id?: string; inicial?: DatosTienda }) {
       responsable: inicial?.responsable ?? '',
       telefono: inicial?.telefono ?? '',
       direccion: inicial?.direccion ?? '',
-      zona: inicial?.zona ?? '',
       notas: inicial?.notas ?? '',
       activo: inicial?.activo ?? true,
       modalidad: inicial?.modalidad ?? 'firme',
@@ -96,9 +94,8 @@ function Formulario({ id, inicial }: { id?: string; inicial?: DatosTienda }) {
         )}
         {id && eraConsignacion && modalidad === 'firme' && <AvisoMercaderiaSinVender tiendaId={id} />}
         <Entrada etiqueta="Responsable (opcional)" {...register('responsable')} />
-        <Entrada etiqueta="Teléfono (opcional)" type="tel" inputMode="tel" {...register('telefono')} />
+        <Entrada etiqueta="Celular (opcional)" type="tel" inputMode="tel" {...register('telefono')} />
         <Entrada etiqueta="Dirección (opcional)" {...register('direccion')} />
-        <Entrada etiqueta="Zona (opcional)" {...register('zona')} />
         <AreaTexto etiqueta="Notas (opcional)" {...register('notas')} />
         {id && (
           <Casilla

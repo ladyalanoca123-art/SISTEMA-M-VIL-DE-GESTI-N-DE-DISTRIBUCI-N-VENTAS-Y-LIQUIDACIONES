@@ -22,7 +22,6 @@ const TIENDA = {
   responsable: null,
   telefono: null,
   direccion: null,
-  zona: 'Norte',
   notas: null,
   activo: true,
   credito_autorizado: false,

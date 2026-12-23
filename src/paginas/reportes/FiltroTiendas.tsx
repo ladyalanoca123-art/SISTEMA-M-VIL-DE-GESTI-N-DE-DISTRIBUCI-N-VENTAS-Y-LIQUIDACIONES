@@ -9,7 +9,7 @@ export function FiltroTiendas({ elegidas, alCambiar }: { elegidas: string[]; alC
   const [abierto, setAbierto] = useState(false)
   const [busqueda, setBusqueda] = useState('')
   const lista = useMemo(
-    () => (data ?? []).filter((t) => coincide(busqueda, [t.nombre, t.responsable, t.zona])),
+    () => (data ?? []).filter((t) => coincide(busqueda, [t.nombre, t.responsable, t.direccion])),
     [data, busqueda],
   )
   const nombres = (data ?? []).filter((t) => elegidas.includes(t.id)).map((t) => t.nombre)
@@ -44,7 +44,7 @@ export function FiltroTiendas({ elegidas, alCambiar }: { elegidas: string[]; alC
       {abierto && (
         <div className="mt-3">
           <EstadoConsulta cargando={isLoading} error={error}>
-            <Buscador valor={busqueda} alCambiar={setBusqueda} texto="Buscar por nombre, responsable o zona" />
+            <Buscador valor={busqueda} alCambiar={setBusqueda} texto="Buscar por nombre, responsable o dirección" />
             {lista.length === 0 ? (
               <p className="mt-3 text-sm text-slate-500">
                 {busqueda ? 'Ninguna tienda coincide con la búsqueda.' : 'Todavía no hay tiendas registradas.'}
@@ -56,7 +56,7 @@ export function FiltroTiendas({ elegidas, alCambiar }: { elegidas: string[]; alC
                     <Casilla
                       id={`tienda-${t.id}`}
                       etiqueta={t.nombre}
-                      ayuda={[t.responsable, t.zona, t.activo ? '' : 'Inactiva'].filter(Boolean).join(' · ')}
+                      ayuda={[t.responsable, t.direccion, t.activo ? '' : 'Inactiva'].filter(Boolean).join(' · ')}
                       checked={elegidas.includes(t.id)}
                       onChange={(e) => marcar(t.id, e.target.checked)}
                     />

@@ -36,7 +36,7 @@ export function FichaTienda() {
         {tienda && (
           <>
             <div className="flex items-start justify-between gap-2">
-              <Encabezado titulo={tienda.nombre}>{[tienda.responsable, tienda.zona].filter(Boolean).join(' · ')}</Encabezado>
+              <Encabezado titulo={tienda.nombre}>{tienda.responsable}</Encabezado>
               {admin && <EnlaceBoton to={`/tiendas/${id}/editar`}>Editar</EnlaceBoton>}
             </div>
             {!tienda.activo && <Mensaje tipo="aviso">Esta tienda está inactiva.</Mensaje>}
@@ -56,9 +56,8 @@ export function FichaTienda() {
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                 <Dato nombre="Forma de pago" valor={TEXTO_MODALIDAD[tienda.modalidad ?? 'sin']} />
                 <Dato nombre="Responsable" valor={tienda.responsable} />
-                <Dato nombre="Teléfono" valor={tienda.telefono} />
+                <Dato nombre="Celular" valor={tienda.telefono} />
                 <Dato nombre="Dirección" valor={tienda.direccion} />
-                <Dato nombre="Zona" valor={tienda.zona} />
                 <Dato nombre="Notas" valor={tienda.notas} />
               </dl>
               {tienda.telefono && (

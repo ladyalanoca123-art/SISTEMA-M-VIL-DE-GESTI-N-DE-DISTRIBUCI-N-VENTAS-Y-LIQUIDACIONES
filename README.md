@@ -104,7 +104,7 @@ Según D-03, la mercadería va directo a las tiendas: no hay recepciones ni stoc
 
 | Incluye | Dónde |
 |---|---|
-| **Tiendas** (clientes): nombre libre o apodo, responsable, teléfono, dirección, zona y notas; buscador sin importar tildes ni mayúsculas; activar o desactivar sin borrar | `src/paginas/tiendas/` |
+| **Tiendas** (clientes): nombre libre o apodo, responsable, celular, dirección y notas (la columna `zona` se conserva sin uso); buscador sin importar tildes ni mayúsculas; activar o desactivar sin borrar | `src/paginas/tiendas/` |
 | Autorizar o retirar crédito a una tienda, con motivo obligatorio (solo administrador). No fija montos, plazos ni intereses | `FichaTienda.tsx`, función `cambiar_credito_tienda` |
 | **Productos**: código, código de barras opcional, descripción, unidad (texto libre), categoría opcional; buscador por código, código de barras o nombre | `src/paginas/productos/` |
 | **Precios con historial**: el precio de venta y el costo opcional se cambian con fecha de inicio y motivo; nunca se sobrescribe un precio anterior; el operador no ve el costo | `DetalleProducto.tsx`, funciones `crear_producto`, `cambiar_precio`, `precio_vigente` |

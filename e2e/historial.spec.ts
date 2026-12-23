@@ -9,7 +9,6 @@ const tienda = (id: string, nombre: string) => ({
   responsable: null,
   telefono: null,
   direccion: null,
-  zona: null,
   notas: null,
   activo: true,
   credito_autorizado: false,

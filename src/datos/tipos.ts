@@ -39,7 +39,6 @@ export interface Tienda {
   responsable: string | null
   telefono: string | null
   direccion: string | null
-  zona: string | null
   notas: string | null
   activo: boolean
   credito_autorizado: boolean

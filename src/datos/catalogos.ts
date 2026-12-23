@@ -132,7 +132,7 @@ export async function cambiarPrecio(c: CambioPrecio): Promise<void> {
 // ---------- Tiendas ----------
 
 const COLUMNAS_TIENDA =
-  'id, nombre, responsable, telefono, direccion, zona, notas, activo, credito_autorizado, credito_autorizado_en, credito_motivo, modalidad'
+  'id, nombre, responsable, telefono, direccion, notas, activo, credito_autorizado, credito_autorizado_en, credito_motivo, modalidad'
 
 export async function listarTiendas(): Promise<Tienda[]> {
   return exigir(await cliente().from('tiendas').select(COLUMNAS_TIENDA).order('nombre'))
@@ -142,7 +142,7 @@ export async function obtenerTienda(id: string): Promise<Tienda> {
   return exigir(await cliente().from('tiendas').select(COLUMNAS_TIENDA).eq('id', id).single())
 }
 
-export type DatosTienda = Pick<Tienda, 'nombre' | 'responsable' | 'telefono' | 'direccion' | 'zona' | 'notas' | 'activo' | 'modalidad'>
+export type DatosTienda = Pick<Tienda, 'nombre' | 'responsable' | 'telefono' | 'direccion' | 'notas' | 'activo' | 'modalidad'>
 
 export async function guardarTienda(datos: DatosTienda, id?: string): Promise<string> {
   if (id) {
