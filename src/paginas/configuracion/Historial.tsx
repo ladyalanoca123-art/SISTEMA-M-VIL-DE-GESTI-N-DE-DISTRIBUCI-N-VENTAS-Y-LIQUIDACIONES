@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Encabezado } from '../../componentes/Encabezado'
-import { Boton, EstadoConsulta, ListaVacia, Selector, Tarjeta, Volver } from '../../componentes/ui'
+import { Boton, EstadoConsulta, ListaVacia, Selector, Tarjeta, Volver, claseAccionNormal } from '../../componentes/ui'
 import { useTiendas, useUsuarios } from '../../datos/consultas'
 import { consultarHistorial, TAMANO_PAGINA, type FiltroHistorial, type RegistroHistorial } from '../../datos/historial'
 import { formatoFecha } from '../../lib/formato'
@@ -111,7 +111,7 @@ function Movimiento({ r }: { r: RegistroHistorial }) {
       {lista.length > 0 && (
         <button
           type="button"
-          className="mt-1 text-sm text-marino-700 underline"
+          className={`${claseAccionNormal} mt-2`}
           aria-expanded={abierto}
           onClick={() => setAbierto((x) => !x)}
         >

@@ -1,4 +1,4 @@
-import { cliente, exigir } from './cliente'
+import { cliente, CONTAR, exigir, exigirCambio } from './cliente'
 import type {
   CuentaPendiente,
   DatosNegocio,
@@ -22,8 +22,8 @@ export async function listarProveedores(): Promise<Proveedor[]> {
 export type DatosProveedor = Omit<Proveedor, 'id'>
 
 export async function guardarProveedor(datos: DatosProveedor, id?: string): Promise<void> {
-  const consulta = id ? cliente().from('proveedores').update(datos).eq('id', id) : cliente().from('proveedores').insert(datos)
-  exigir(await consulta)
+  if (id) exigirCambio(await cliente().from('proveedores').update(datos, CONTAR).eq('id', id))
+  else exigir(await cliente().from('proveedores').insert(datos))
 }
 
 // ---------- Productos y precios ----------
@@ -92,7 +92,7 @@ export async function crearProducto(p: NuevoProducto): Promise<string> {
 export type DatosProducto = Pick<Producto, 'proveedor_id' | 'codigo' | 'codigo_barras' | 'nombre' | 'unidad' | 'categoria' | 'activo'>
 
 export async function actualizarProducto(id: string, datos: DatosProducto): Promise<void> {
-  exigir(await cliente().from('productos').update(datos).eq('id', id))
+  exigirCambio(await cliente().from('productos').update(datos, CONTAR).eq('id', id))
 }
 
 /** Historial de precios. El administrador lo recibe con costo; el operador, sin costo. */
@@ -146,7 +146,7 @@ export type DatosTienda = Pick<Tienda, 'nombre' | 'responsable' | 'telefono' | '
 
 export async function guardarTienda(datos: DatosTienda, id?: string): Promise<string> {
   if (id) {
-    exigir(await cliente().from('tiendas').update(datos).eq('id', id))
+    exigirCambio(await cliente().from('tiendas').update(datos, CONTAR).eq('id', id))
     return id
   }
   const fila = exigir(await cliente().from('tiendas').insert(datos).select('id').single()) as { id: string }
@@ -170,7 +170,7 @@ export async function agregarACatalogo(tabla: TablaCatalogo, nombre: string): Pr
 }
 
 export async function cambiarEstadoCatalogo(tabla: TablaCatalogo, id: string, activo: boolean): Promise<void> {
-  exigir(await cliente().from(tabla).update({ activo }).eq('id', id))
+  exigirCambio(await cliente().from(tabla).update({ activo }, CONTAR).eq('id', id))
 }
 
 // ---------- Datos del negocio ----------

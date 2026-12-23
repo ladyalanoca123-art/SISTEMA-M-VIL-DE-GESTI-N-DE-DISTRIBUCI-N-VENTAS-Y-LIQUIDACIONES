@@ -33,7 +33,6 @@ export function Parametros() {
 function FormularioMaxPagos({ inicial }: { inicial: number | null }) {
   const [sinLimite, setSinLimite] = useState(inicial === null)
   const [valor, setValor] = useState(inicial === null ? '' : String(inicial))
-  const [guardado, setGuardado] = useState(false)
   const guardar = useGuardar(guardarMaxPagos, [claves.maxPagos])
   const numero = Number(valor)
   const valido = sinLimite || (Number.isInteger(numero) && numero >= 1 && numero <= 99)
@@ -43,23 +42,18 @@ function FormularioMaxPagos({ inicial }: { inicial: number | null }) {
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault()
-        guardar.mutateAsync(sinLimite ? null : numero).then(
-          () => setGuardado(true),
-          () => {},
-        )
+        guardar.mutate(sinLimite ? null : numero)
       }}
     >
       <p className="text-sm text-slate-600">
         Cuántos pagos como máximo se pueden registrar para una misma venta al crédito. Los pagos anulados no cuentan.
       </p>
       {guardar.mensajeError && <Mensaje tipo="error">{guardar.mensajeError}</Mensaje>}
-      {guardado && <Mensaje tipo="exito">Guardado.</Mensaje>}
       <label className="flex items-center gap-2 text-sm text-slate-700">
         <input
           type="checkbox"
           checked={sinLimite}
           onChange={(e) => {
-            setGuardado(false)
             setSinLimite(e.target.checked)
           }}
         />
@@ -72,12 +66,11 @@ function FormularioMaxPagos({ inicial }: { inicial: number | null }) {
           inputMode="numeric"
           value={valor}
           onChange={(e) => {
-            setGuardado(false)
             setValor(e.target.value.replace(/\D/g, ''))
           }}
         />
       )}
-      <Boton type="submit" disabled={!guardar.puedeGuardar || !valido}>
+      <Boton type="submit" variante="guardar" disabled={!guardar.puedeGuardar || !valido}>
         Guardar
       </Boton>
     </form>

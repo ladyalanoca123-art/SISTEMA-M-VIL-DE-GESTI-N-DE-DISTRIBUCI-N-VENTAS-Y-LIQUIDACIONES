@@ -41,7 +41,11 @@ export function EditarTienda() {
 
 function Formulario({ id, inicial }: { id?: string; inicial?: DatosTienda }) {
   const navegar = useNavigate()
-  const guardar = useGuardar((d: DatosTienda) => guardarTienda(d, id), [claves.tiendas])
+  const guardar = useGuardar(
+    (d: DatosTienda) => guardarTienda(d, id),
+    [claves.tiendas],
+    `Tienda ${id ? 'guardada' : 'registrada'} exitosamente`,
+  )
   // La forma de pago solo se pregunta si está activada, o para poder cambiar una tienda que ya paga solo lo que vende.
   const consignacionActiva = useConsignacionActiva()
   const eraConsignacion = inicial?.modalidad === 'consignacion'
@@ -104,7 +108,7 @@ function Formulario({ id, inicial }: { id?: string; inicial?: DatosTienda }) {
             {...register('activo')}
           />
         )}
-        <Boton type="submit" disabled={!guardar.puedeGuardar}>
+        <Boton type="submit" variante="guardar" disabled={!guardar.puedeGuardar}>
           {guardar.isPending ? 'Guardando…' : 'Guardar'}
         </Boton>
       </form>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
-import { AreaTexto, Boton, Entrada, EstadoConsulta, Selector, Tarjeta, Volver } from '../../componentes/ui'
+import { AreaTexto, Boton, Entrada, EstadoConsulta, Selector, Tarjeta, Volver, claseAccionPeligro } from '../../componentes/ui'
 import { leerDatosNegocio } from '../../datos/catalogos'
 import { claves, useCatalogo, useLiquidacion, useMoneda } from '../../datos/consultas'
 import {
@@ -157,7 +157,7 @@ function PagosEmpresa({ l, moneda }: { l: LiquidacionCompleta; moneda: string })
 function FilaPagoEmpresa({ p, moneda }: { p: PagoEmpresa; moneda: string }) {
   const [anulando, setAnulando] = useState(false)
   const [motivo, setMotivo] = useState('')
-  const anular = useGuardar((m: string) => anularPagoEmpresa(p.id, m), INVALIDAR)
+  const anular = useGuardar((m: string) => anularPagoEmpresa(p.id, m), INVALIDAR, 'Pago anulado')
   const anulado = p.estado === 'anulado'
   return (
     <li className="py-2">
@@ -173,7 +173,7 @@ function FilaPagoEmpresa({ p, moneda }: { p: PagoEmpresa; moneda: string }) {
         <span className={`font-semibold ${anulado ? 'text-slate-400 line-through' : ''}`}>{formatoImporte(p.monto, moneda)}</span>
       </div>
       {!anulado && !anulando && (
-        <button type="button" className="mt-1 text-sm text-red-700 underline" onClick={() => setAnulando(true)}>
+        <button type="button" className={`${claseAccionPeligro} mt-2`} onClick={() => setAnulando(true)}>
           Anular este pago
         </button>
       )}
@@ -212,7 +212,7 @@ function FormularioPagoEmpresa({ l, saldo, alTerminar }: { l: LiquidacionComplet
   const [texto, setTexto] = useState('')
   const [medio, setMedio] = useState('')
   const [referencia, setReferencia] = useState('')
-  const guardar = useGuardar(registrarPagoEmpresa, INVALIDAR)
+  const guardar = useGuardar(registrarPagoEmpresa, INVALIDAR, 'Pago registrado exitosamente')
   const monto = leerImporte(texto)
   const error =
     texto.trim() === ''
@@ -246,7 +246,7 @@ function FormularioPagoEmpresa({ l, saldo, alTerminar }: { l: LiquidacionComplet
             onChange={(e) => setTexto(e.target.value)}
           />
         </div>
-        <Boton variante="secundario" className="mb-0.5 px-3 py-2 text-sm" onClick={() => setTexto(String(saldo).replace('.', ','))}>
+        <Boton variante="secundario" onClick={() => setTexto(String(saldo).replace('.', ','))}>
           Todo el saldo
         </Boton>
       </div>
@@ -263,7 +263,7 @@ function FormularioPagoEmpresa({ l, saldo, alTerminar }: { l: LiquidacionComplet
         <Boton variante="secundario" className="flex-1" onClick={alTerminar}>
           Cancelar
         </Boton>
-        <Boton type="submit" className="flex-1" disabled={!listo || !guardar.puedeGuardar}>
+        <Boton type="submit" variante="guardar" className="flex-1" disabled={!listo || !guardar.puedeGuardar}>
           Confirmar pago
         </Boton>
       </div>
@@ -298,7 +298,7 @@ function BotonPdf({ l }: { l: LiquidacionCompleta }) {
 
 function Cerrar({ id }: { id: string }) {
   const [confirmando, setConfirmando] = useState(false)
-  const cerrar = useGuardar(() => cerrarLiquidacion(id), INVALIDAR)
+  const cerrar = useGuardar(() => cerrarLiquidacion(id), INVALIDAR, 'Liquidación cerrada exitosamente')
   if (!confirmando) return <Boton onClick={() => setConfirmando(true)}>Cerrar liquidación</Boton>
   return (
     <Tarjeta titulo="¿Cerrar la liquidación?">
@@ -311,7 +311,12 @@ function Cerrar({ id }: { id: string }) {
         <Boton variante="secundario" className="flex-1" onClick={() => setConfirmando(false)}>
           Cancelar
         </Boton>
-        <Boton className="flex-1" disabled={!cerrar.puedeGuardar} onClick={() => cerrar.mutateAsync(undefined).catch(() => {})}>
+        <Boton
+          variante="guardar"
+          className="flex-1"
+          disabled={!cerrar.puedeGuardar}
+          onClick={() => cerrar.mutateAsync(undefined).catch(() => {})}
+        >
           Sí, cerrar
         </Boton>
       </div>
@@ -322,7 +327,7 @@ function Cerrar({ id }: { id: string }) {
 function Anular({ l }: { l: LiquidacionCompleta }) {
   const [abierto, setAbierto] = useState(false)
   const [motivo, setMotivo] = useState('')
-  const anular = useGuardar((m: string) => anularLiquidacion(l.id, m), INVALIDAR)
+  const anular = useGuardar((m: string) => anularLiquidacion(l.id, m), INVALIDAR, 'Liquidación anulada')
   const conPagos = l.pagos_empresa.some((p) => p.estado === 'confirmado')
   if (!abierto) {
     return (

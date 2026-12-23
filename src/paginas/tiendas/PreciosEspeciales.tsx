@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Mensaje } from '../../componentes/formulario'
-import { Boton, Entrada, ListaVacia, Selector, Tarjeta } from '../../componentes/ui'
+import { Boton, Entrada, ListaVacia, Selector, Tarjeta, claseAccionPeligro } from '../../componentes/ui'
 import { claves, useMoneda, useProductos } from '../../datos/consultas'
 import { aplicarDescuento, errorDescuento, guardarDescuentoTienda, textoDescuento, type TipoDescuento } from '../../datos/descuentos'
 import { useGuardar } from '../../datos/useGuardar'
@@ -21,7 +21,9 @@ export function PreciosEspeciales({ tiendaId }: { tiendaId: string }) {
   const [tipo, setTipo] = useState<TipoDescuento>('monto')
   const [texto, setTexto] = useState('')
   const [motivo, setMotivo] = useState('')
-  const guardar = useGuardar(guardarDescuentoTienda, [claves.descuentos])
+  const guardar = useGuardar(guardarDescuentoTienda, [claves.descuentos], (v) =>
+    v.descuento ? 'Precio especial guardado exitosamente' : 'Precio especial quitado',
+  )
 
   const nombres = new Map((productos.data ?? []).map((p) => [p.id, `${p.nombre} (${p.codigo})`]))
   const especiales = (precios.data ?? []).filter((p) => p.tipo && p.valor)
@@ -50,7 +52,7 @@ export function PreciosEspeciales({ tiendaId }: { tiendaId: string }) {
               {puede && (
                 <button
                   type="button"
-                  className="shrink-0 text-sm text-red-700 underline disabled:opacity-50"
+                  className={`${claseAccionPeligro} shrink-0`}
                   disabled={!guardar.puedeGuardar}
                   aria-label={`Quitar precio especial de ${nombres.get(p.producto_id) ?? 'producto'}`}
                   onClick={() => guardar.mutate({ tiendaId, productoId: p.producto_id, descuento: null, motivo: 'Quitar precio especial' })}
@@ -115,6 +117,7 @@ export function PreciosEspeciales({ tiendaId }: { tiendaId: string }) {
             </Boton>
             <Boton
               type="submit"
+              variante="guardar"
               className="flex-1"
               disabled={!guardar.puedeGuardar || !productoId || !Number.isFinite(valor) || valor <= 0 || error !== null}
             >

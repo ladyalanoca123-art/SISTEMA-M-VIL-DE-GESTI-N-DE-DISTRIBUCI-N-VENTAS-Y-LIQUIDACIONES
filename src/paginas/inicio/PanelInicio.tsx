@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useAuth } from '../../auth/contexto'
 import { esAdministrador } from '../../auth/tipos'
 import type { ComponentType, SVGProps } from 'react'
-import { IconoAviso, IconoFlechaDerecha, IconoMas, IconoMoneda, IconoReportes, IconoTiendas } from '../../componentes/iconos'
+import { IconoAviso, IconoMas, IconoMoneda, IconoReportes, IconoTiendas } from '../../componentes/iconos'
 import { EstadoConsulta, Tarjeta } from '../../componentes/ui'
 import { useMoneda, usePorPagarEmpresa, useVentasAparte } from '../../datos/consultas'
 import { puedeVerPagos } from '../../datos/pagos'
@@ -11,7 +11,7 @@ import { alertasInicio, reporteGanancias, reporteGeneral, ultimosMovimientos, ty
 import { formatoFecha, formatoImporte, numeroDocumento } from '../../lib/formato'
 import { limites } from '../reportes/periodo'
 
-/** Inicio (Capa 1, 5): indicadores del día y del mes, alertas, accesos rápidos y últimos movimientos. */
+/** Inicio (Capa 1, 5): botones principales, indicadores del día y del mes, alertas y últimos movimientos. */
 export function PanelInicio() {
   const { usuario } = useAuth()
   const admin = esAdministrador(usuario)
@@ -19,11 +19,9 @@ export function PanelInicio() {
   const ventasAparte = useVentasAparte()
   return (
     <div className="flex flex-col gap-6">
-      <Indicadores titulo="Hoy" periodo="hoy" verPagos={verPagos} admin={false} />
-      <Indicadores titulo="Este mes" periodo="mes" verPagos={verPagos} admin={admin} />
-      <Alertas />
-      <section aria-labelledby="titulo-accesos">
-        <h2 id="titulo-accesos" className="mb-3 text-base font-semibold text-marino-900">
+      {/* Dos botones por fila; si queda uno solo al final, ocupa todo el ancho. */}
+      <section aria-labelledby="titulo-accesos" className="[&>div]:grid-cols-2 [&>div>:last-child:nth-child(odd)]:col-span-2">
+        <h2 id="titulo-accesos" className="mb-3 text-lg font-semibold text-marino-900">
           ¿Qué quieres hacer?
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -39,6 +37,9 @@ export function PanelInicio() {
           <Acceso to="/reportes" texto="Reportes" detalle="Resúmenes de tu trabajo" Icono={IconoReportes} />
         </div>
       </section>
+      <Indicadores titulo="Hoy" periodo="hoy" verPagos={verPagos} admin={false} />
+      <Indicadores titulo="Este mes" periodo="mes" verPagos={verPagos} admin={admin} />
+      <Alertas />
       <UltimosMovimientos />
     </div>
   )
@@ -91,9 +92,9 @@ function Alertas() {
   if (!data || data.length === 0) return null
   return (
     <Tarjeta titulo="Alertas">
-      <ul className="flex flex-col gap-2 text-sm" aria-label="Alertas">
+      <ul className="flex flex-col gap-2 text-[15px]" aria-label="Alertas">
         {data.map((a, i) => (
-          <li key={i} className="flex items-start gap-2 rounded-xl border border-dorado-200 bg-dorado-50 px-3 py-2.5 text-dorado-700">
+          <li key={i} className="flex items-start gap-2 rounded-xl border border-dorado-200 bg-dorado-50 px-3 py-3.5 text-dorado-700">
             <IconoAviso className="mt-0.5 size-4 shrink-0" />
             {a.tipo === 'borradores' && (
               <Link to="/ventas" className="underline">
@@ -142,7 +143,7 @@ function UltimosMovimientos() {
               const t = TIPO_MOVIMIENTO[m.tipo]
               return (
                 <li key={`${m.tipo}-${m.numero}`}>
-                  <Link to={`${t.ruta}${m.documento_id}`} className="-mx-2 flex items-center justify-between gap-2 rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50">
+                  <Link to={`${t.ruta}${m.documento_id}`} className="-mx-2 flex items-center justify-between gap-2 rounded-lg px-2 py-3.5 transition-colors hover:bg-slate-50">
                     <span className="min-w-0">
                       <span className="block truncate font-medium text-marino-900">
                         {t.nombre} {numeroDocumento(t.prefijo, m.numero)} · {m.tienda}
@@ -180,18 +181,17 @@ function Acceso({
   return (
     <Link
       to={to}
-      className={`group flex items-center gap-4 rounded-2xl border p-4 shadow-suave transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
-        principal ? 'border-marino-900 bg-marino-900 text-white' : 'border-slate-200/80 bg-white text-marino-900 hover:border-marino-200'
+      className={`flex min-h-40 flex-col justify-between gap-4 rounded-3xl border-2 p-4 shadow-suave transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] sm:p-5 ${
+        principal ? 'border-marino-900 bg-marino-900 text-white' : 'border-slate-200 bg-white text-marino-900 hover:border-marino-200'
       }`}
     >
-      <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${principal ? 'bg-dorado-400 text-marino-900' : 'bg-marino-50 text-marino-700'}`}>
-        <Icono className="size-6" />
+      <span className={`flex size-16 shrink-0 items-center justify-center rounded-2xl ${principal ? 'bg-dorado-400 text-marino-900' : 'bg-marino-100 text-marino-800'}`}>
+        <Icono className="size-9" />
       </span>
-      <span className="flex-1">
-        <span className="block font-semibold">{texto}</span>
-        <span className={`block text-sm ${principal ? 'text-marino-200' : 'text-slate-500'}`}>{detalle}</span>
+      <span>
+        <span className="block text-xl leading-tight font-bold">{texto}</span>
+        <span className={`mt-1 block text-[15px] leading-snug ${principal ? 'text-marino-200' : 'text-slate-600'}`}>{detalle}</span>
       </span>
-      <IconoFlechaDerecha className={`size-5 shrink-0 transition-transform group-hover:translate-x-0.5 ${principal ? 'text-dorado-300' : 'text-slate-400'}`} />
     </Link>
   )
 }

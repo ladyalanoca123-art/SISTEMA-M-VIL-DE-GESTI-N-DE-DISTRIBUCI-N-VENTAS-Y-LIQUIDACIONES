@@ -1,3 +1,4 @@
+import { claseAccionNormal } from '../../componentes/ui'
 import { useState } from 'react'
 import { textoDescuento, type TipoDescuento } from '../../datos/descuentos'
 import { formatoImporte } from '../../lib/formato'
@@ -31,7 +32,7 @@ export function PrecioConDescuento({
         </p>
       ) : null}
       {puede && !abierto && (
-        <button type="button" className="mt-1 text-marino-700 underline" onClick={() => setAbierto(true)}>
+        <button type="button" className={`${claseAccionNormal} mt-2`} onClick={() => setAbierto(true)}>
           Cambiar precio de {nombre}
         </button>
       )}
@@ -41,7 +42,7 @@ export function PrecioConDescuento({
             aria-label={`Tipo de descuento de ${nombre}`}
             value={cambio?.tipo ?? precio.descuento?.tipo ?? 'monto'}
             onChange={(e) => alCambiar({ tipo: e.target.value as TipoDescuento, texto: cambio?.texto ?? '' })}
-            className="h-10 rounded-lg border border-slate-300 bg-white px-2"
+            className="h-12 rounded-lg border border-slate-300 bg-white px-2"
           >
             <option value="monto">{moneda || 'Monto'} menos por unidad</option>
             <option value="porcentaje">% menos</option>
@@ -52,11 +53,11 @@ export function PrecioConDescuento({
             placeholder="0"
             value={cambio?.texto ?? ''}
             onChange={(e) => alCambiar({ tipo: cambio?.tipo ?? precio.descuento?.tipo ?? 'monto', texto: e.target.value })}
-            className={`h-10 w-24 rounded-lg border px-2 text-center ${precio.error ? 'border-red-500' : 'border-slate-300'}`}
+            className={`h-12 w-24 rounded-lg border px-2 text-center ${precio.error ? 'border-red-500' : 'border-slate-300'}`}
           />
           <button
             type="button"
-            className="text-slate-600 underline"
+            className={claseAccionNormal}
             onClick={() => {
               alCambiar(null)
               setAbierto(false)
