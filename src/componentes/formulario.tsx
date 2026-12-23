@@ -17,7 +17,7 @@ export function Campo({ etiqueta, error, id, ...props }: CampoProps) {
         id={idCampo}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${idCampo}-error` : undefined}
-        className={`min-h-13 rounded-xl border bg-white px-3.5 py-3 text-base text-slate-900 shadow-sm transition-colors duration-200 placeholder:text-slate-400 focus:outline-none focus:ring-4 ${
+        className={`min-h-13 rounded-xl border bg-superficie px-3.5 py-3 text-base text-slate-900 shadow-sm transition-colors duration-200 placeholder:text-slate-400 focus:outline-none focus:ring-4 ${
           error
             ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15'
             : 'border-slate-300 hover:border-slate-400 focus:border-marino-600 focus:ring-marino-600/15'
@@ -37,7 +37,7 @@ export function BotonPrincipal({ children, verde = false, ...props }: ButtonHTML
   return (
     <button
       className={`min-h-14 w-full rounded-2xl px-5 py-3 text-[17px] font-semibold text-white shadow-sm transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${
-        verde ? 'bg-emerald-700 hover:bg-emerald-800' : 'bg-marino-900 hover:bg-marino-800 active:bg-marino-950'
+        verde ? 'bg-exito hover:bg-exito-viva' : 'bg-marca hover:bg-marca-viva active:bg-marca-fuerte'
       }`}
       {...props}
     >
@@ -65,12 +65,12 @@ export const claseEnlace =
 
 export function PantallaAcceso({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center bg-slate-100 px-4 py-10">
+    <main className="flex min-h-dvh flex-col items-center justify-center bg-fondo px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex justify-center">
           <Logotipo />
         </div>
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-suave sm:p-8">
+        <div className="rounded-2xl border border-slate-200/80 bg-superficie p-6 shadow-suave sm:p-8">
           <h1 className="mb-6 text-2xl font-semibold tracking-tight text-marino-900">{titulo}</h1>
           {children}
         </div>

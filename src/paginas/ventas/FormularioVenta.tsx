@@ -282,7 +282,7 @@ function Formulario({ tipo }: { tipo: Tipo }) {
                 const linea = lineas.find((l) => l.m.producto_id === m.producto_id)
                 const nombre = m.productos?.nombre ?? ''
                 return (
-                  <li key={m.producto_id} className={`rounded-xl bg-white p-3 shadow-sm ${linea ? 'ring-2 ring-marino-600' : ''}`}>
+                  <li key={m.producto_id} className={`rounded-xl bg-superficie p-3 shadow-sm ${linea ? 'ring-2 ring-marino-600' : ''}`}>
                     <div className="flex items-start justify-between gap-2">
                       <span className="min-w-0">
                         <span className="block font-medium text-slate-900">{nombre}</span>
@@ -322,7 +322,7 @@ function Formulario({ tipo }: { tipo: Tipo }) {
                           aria-label={`Motivo de ${nombre}`}
                           value={motivosLinea[m.producto_id] ?? ''}
                           onChange={(e) => setMotivosLinea((x) => ({ ...x, [m.producto_id]: e.target.value }))}
-                          className="h-13 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2"
+                          className="h-13 min-w-0 flex-1 rounded-lg border border-slate-300 bg-superficie px-2"
                         >
                           <option value="">Motivo…</option>
                           {motivosActivos.map((mo) => (
@@ -347,7 +347,7 @@ function Formulario({ tipo }: { tipo: Tipo }) {
 
       {paso === 3 && tienda && (
         <>
-          <div className="rounded-xl bg-marino-900 p-4 text-white">
+          <div className="rounded-xl bg-marca p-4 text-white">
             <p className="text-sm opacity-80">{tipo === 'venta' ? 'Venta a' : 'Devolución de'}</p>
             <p className="text-2xl font-bold">{tienda.nombre}</p>
           </div>

@@ -2,11 +2,14 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../../auth/contexto'
 import { esAdministrador } from '../../auth/tipos'
+import { CirculoTienda } from '../../componentes/CirculoTienda'
 import { Encabezado } from '../../componentes/Encabezado'
 import { Buscador, EnlaceBoton, EstadoConsulta, Insignia, ListaVacia } from '../../componentes/ui'
 import { useDeudas, useMoneda, useTiendas } from '../../datos/consultas'
 import { puedeVerPagos } from '../../datos/pagos'
 import { coincide, formatoImporte } from '../../lib/formato'
+import { colorMonto } from '../../lib/montos'
+import { EtiquetaDeuda } from './EtiquetaDeuda'
 
 export function Tiendas() {
   const { usuario } = useAuth()
@@ -40,27 +43,26 @@ export function Tiendas() {
         <span className="text-base text-slate-700">Mostrar también las inactivas</span>
       </label>
       {verDeudas && deudas.data && (
-        <p className="rounded-xl bg-white px-4 py-3 text-sm text-slate-600">
-          Deuda total de las tiendas: <strong className="text-slate-900">{formatoImporte(deudaTotal, moneda)}</strong>
+        <p className="rounded-xl bg-superficie px-4 py-3 text-sm text-slate-600">
+          Deuda total de las tiendas: <strong className={`text-base ${colorMonto('pendiente', deudaTotal) || 'text-slate-900'}`}>{formatoImporte(deudaTotal, moneda)}</strong>
         </p>
       )}
       <EstadoConsulta cargando={isLoading} error={error}>
         {lista.length === 0 ? (
           <ListaVacia>{busqueda ? 'Ninguna tienda coincide con la búsqueda.' : 'Todavía no hay tiendas registradas.'}</ListaVacia>
         ) : (
-          <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Lista de tiendas">
+          <ul className="divide-y divide-slate-200 rounded-xl bg-superficie" aria-label="Lista de tiendas">
             {lista.map((t) => (
               <li key={t.id}>
-                <Link to={`/tiendas/${t.id}`} className="flex items-center justify-between gap-2 px-4 py-4 text-[17px] hover:bg-slate-50">
-                  <span>
-                    <span className="block font-medium text-slate-900">{t.nombre}</span>
+                <Link to={`/tiendas/${t.id}`} className="flex items-center gap-3 px-4 py-4 text-[17px] hover:bg-slate-50">
+                  <CirculoTienda id={t.id} nombre={t.nombre} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium wrap-break-word text-slate-900">{t.nombre}</span>
                     <span className="block text-sm text-slate-500">{[t.responsable, t.direccion].filter(Boolean).join(' · ')}</span>
                   </span>
-                  <span className="flex flex-col items-end gap-1">
-                    {(deudaDe.get(t.id) ?? 0) > 0 && (
-                      <span className="text-sm font-semibold text-amber-700">Debe {formatoImporte(deudaDe.get(t.id) ?? 0, moneda)}</span>
-                    )}
-                    {t.credito_autorizado && <Insignia tono="verde">Crédito</Insignia>}
+                  <span className="flex max-w-[45%] shrink-0 flex-col items-end gap-1">
+                    {verDeudas && deudas.data && <EtiquetaDeuda deuda={deudaDe.get(t.id) ?? 0} activa={t.activo} moneda={moneda} />}
+                    {t.credito_autorizado && <Insignia tono="azul">Crédito</Insignia>}
                     {!t.activo && <Insignia tono="gris">Inactiva</Insignia>}
                   </span>
                 </Link>

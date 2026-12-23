@@ -77,7 +77,7 @@ function Formulario({ id, inicial }: { id?: string; inicial?: DatosTienda }) {
     <section>
       <Volver to={id ? `/tiendas/${id}` : '/tiendas'} texto={id ? 'Ficha de la tienda' : 'Tiendas'} />
       <Encabezado titulo={id ? 'Editar tienda' : 'Nueva tienda'} />
-      <form onSubmit={enviar} noValidate className="flex flex-col gap-4 rounded-xl bg-white p-4">
+      <form onSubmit={enviar} noValidate className="flex flex-col gap-4 rounded-xl bg-superficie p-4">
         {guardar.mensajeError && <Mensaje tipo="error">{guardar.mensajeError}</Mensaje>}
         <Entrada
           etiqueta="Nombre o apodo"

@@ -1,3 +1,5 @@
+import type { TonoMonto } from './montos'
+
 /** Modelo común de un reporte: lo usan la pantalla, el PDF y el Excel. */
 export type TipoColumna = 'texto' | 'importe' | 'cantidad' | 'entero' | 'fecha'
 
@@ -7,6 +9,8 @@ export interface Columna {
   tipo: TipoColumna
   /** Suma la columna en la fila de totales. */
   sumar?: boolean
+  /** Color del monto en pantalla (el PDF y el Excel no llevan color). Una fila puede traer el suyo en `tono`. */
+  tono?: TonoMonto
 }
 
 export type Valor = string | number | null

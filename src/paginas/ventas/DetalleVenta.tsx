@@ -49,7 +49,7 @@ export function DetalleVenta() {
                 .
               </p>
             )}
-            <div className="rounded-xl bg-marino-900 p-4 text-white">
+            <div className="rounded-xl bg-marca p-4 text-white">
               <p className="text-sm opacity-80">Tienda</p>
               <p className="text-2xl font-bold">{v.tiendas?.nombre}</p>
             </div>
@@ -124,7 +124,7 @@ export function DetalleDevolucion() {
                 Anulada el {formatoFecha(d.anulado_en)}. Motivo: {d.motivo_anulacion}
               </Mensaje>
             )}
-            <div className="rounded-xl bg-marino-900 p-4 text-white">
+            <div className="rounded-xl bg-marca p-4 text-white">
               <p className="text-sm opacity-80">Tienda</p>
               <p className="text-2xl font-bold">{d.tiendas?.nombre}</p>
             </div>

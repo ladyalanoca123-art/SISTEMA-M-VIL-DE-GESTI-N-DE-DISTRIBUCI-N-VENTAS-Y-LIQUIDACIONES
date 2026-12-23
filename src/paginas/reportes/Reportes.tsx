@@ -18,7 +18,7 @@ export function Reportes() {
   return (
     <section className="flex flex-col gap-4">
       <Encabezado titulo="Reportes">Elige un reporte. Todos se pueden exportar en PDF y Excel.</Encabezado>
-      <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Reportes disponibles">
+      <ul className="divide-y divide-slate-200 rounded-xl bg-superficie" aria-label="Reportes disponibles">
         {visibles.map((r) => (
           <li key={r.tipo}>
             <Link to={`/reportes/${r.tipo}`} className="flex min-h-18 items-center justify-between gap-3 px-4 py-4 hover:bg-slate-50">

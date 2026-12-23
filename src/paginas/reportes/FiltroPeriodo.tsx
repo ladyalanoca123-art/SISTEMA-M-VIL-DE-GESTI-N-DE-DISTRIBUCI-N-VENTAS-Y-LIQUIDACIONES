@@ -27,7 +27,7 @@ export function FiltroPeriodo({
             type="button"
             aria-pressed={periodo.tipo === p.tipo}
             onClick={() => alCambiar((x) => ({ ...x, tipo: p.tipo }))}
-            className={`min-h-13 rounded-2xl px-3 py-2 text-base font-semibold ${periodo.tipo === p.tipo ? 'bg-marino-900 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'}`}
+            className={`min-h-13 rounded-2xl px-3 py-2 text-base font-semibold ${periodo.tipo === p.tipo ? 'bg-marca text-white' : 'bg-superficie text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'}`}
           >
             {p.nombre}
           </button>

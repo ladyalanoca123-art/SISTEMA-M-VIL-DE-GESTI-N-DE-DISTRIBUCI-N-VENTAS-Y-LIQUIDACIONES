@@ -28,12 +28,26 @@
   --color-dorado-400: #e2ac35;
   --color-dorado-500: #c98f1d;
   --color-dorado-600: #a77116;
-  --color-dorado-700: #845616;
+  --color-dorado-700: #8f5e08;
+
+  /* Fondos: de la página y de las tarjetas. */
+  --color-fondo: #f1f5f9;
+  --color-superficie: #ffffff;
+
+  /* Rellenos con texto blanco encima: son oscuros en los dos modos. */
+  --color-marca: #101c33;
+  --color-marca-viva: #182743;
+  --color-marca-fuerte: #0a1324;
+  --color-exito: #047857;
+  --color-exito-viva: #065f46;
+  --color-menu: #101c33;
+  --color-menu-suave: #b6c5dd;
 
   --shadow-suave: 0 1px 2px rgb(16 28 51 / 0.05), 0 2px 8px rgb(16 28 51 / 0.05);
 }
 
 :root {
+  color-scheme: light;
   font-family: var(--font-sans);
   color: var(--color-slate-900);
   -webkit-tap-highlight-color: transparent;
@@ -44,7 +58,69 @@
 
 body {
   margin: 0;
-  background: var(--color-slate-100);
+  background: var(--color-fondo);
+}
+
+/*
+ * Modo oscuro (Configuración, Apariencia). Las pantallas usan los mismos nombres
+ * de color: aquí las escalas se invierten (50 = fondo tenue, 900 = texto claro).
+ * El atributo lo pone public/tema.js antes de dibujar y src/lib/tema.ts al cambiarlo.
+ */
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+
+  --color-fondo: #0b1220;
+  --color-superficie: #151f35;
+
+  --color-marca: #2f4f8a;
+  --color-marca-viva: #3a5d9e;
+  --color-marca-fuerte: #27437a;
+  --color-menu: #0f1930;
+
+  --color-slate-50: #1c2844;
+  --color-slate-200: #2b3957;
+  --color-slate-100: #24304c;
+  --color-slate-300: #465679;
+  --color-slate-400: #8291b1;
+  --color-slate-500: #9fadc9;
+  --color-slate-600: #b5c1d8;
+  --color-slate-700: #cad4e6;
+  --color-slate-800: #dce3f0;
+  --color-slate-900: #eef2f9;
+
+  --color-marino-50: #1e2c4d;
+  --color-marino-100: #263862;
+  --color-marino-200: #3b507e;
+  --color-marino-300: #5b77a1;
+  --color-marino-600: #7f9fdb;
+  --color-marino-700: #a9c1ec;
+  --color-marino-800: #c4d4f2;
+  --color-marino-900: #e7edf9;
+
+  --color-dorado-50: #2b2415;
+  --color-dorado-100: #3b3017;
+  --color-dorado-200: #5e4b1e;
+  --color-dorado-600: #e2ac35;
+  --color-dorado-700: #f0c765;
+
+  --color-amber-100: #3b3017;
+  --color-amber-700: #f0c765;
+  --color-amber-800: #f3d07d;
+  --color-amber-900: #f6dc9c;
+
+  --color-emerald-50: #11291f;
+  --color-emerald-100: #15392b;
+  --color-emerald-200: #1f5a43;
+  --color-emerald-600: #2fa97a;
+  --color-emerald-700: #4fd19c;
+  --color-emerald-800: #72dfb3;
+  --color-emerald-900: #a8eed0;
+
+  --color-red-50: #35191f;
+  --color-red-200: #6d2c35;
+  --color-red-300: #8d3c46;
+  --color-red-700: #ff9d9d;
+  --color-red-800: #ffb5b5;
 }
 
 /* Foco visible y coherente con la identidad al navegar con teclado. */

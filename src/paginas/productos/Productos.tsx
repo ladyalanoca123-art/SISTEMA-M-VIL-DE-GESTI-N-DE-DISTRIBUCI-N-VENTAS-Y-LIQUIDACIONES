@@ -39,7 +39,7 @@ export function Productos() {
         {lista.length === 0 ? (
           <ListaVacia>{busqueda ? 'Ningún producto coincide con la búsqueda.' : 'Todavía no hay productos.'}</ListaVacia>
         ) : (
-          <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Lista de productos">
+          <ul className="divide-y divide-slate-200 rounded-xl bg-superficie" aria-label="Lista de productos">
             {lista.map((p) => (
               <li key={p.id}>
                 <Link

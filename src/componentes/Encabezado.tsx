@@ -11,7 +11,7 @@ export function Encabezado({ titulo, children }: { titulo: string; children?: Re
 
 /** Tarjeta blanca con borde suave y sombra discreta, usada en todas las secciones. */
 export function Tarjeta({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-slate-200/80 bg-white shadow-suave ${className}`}>{children}</div>
+  return <div className={`rounded-2xl border border-slate-200/80 bg-superficie shadow-suave ${className}`}>{children}</div>
 }
 
 /** Mensaje sencillo para cuando todavía no hay nada que mostrar. */

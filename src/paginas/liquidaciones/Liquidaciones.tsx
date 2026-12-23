@@ -69,7 +69,7 @@ export function Liquidaciones() {
         {lista.length === 0 ? (
           <ListaVacia>Todavía no hay liquidaciones.</ListaVacia>
         ) : (
-          <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Lista de liquidaciones">
+          <ul className="divide-y divide-slate-200 rounded-xl bg-superficie" aria-label="Lista de liquidaciones">
             {lista.map((l) => (
               <li key={l.id}>
                 <Link

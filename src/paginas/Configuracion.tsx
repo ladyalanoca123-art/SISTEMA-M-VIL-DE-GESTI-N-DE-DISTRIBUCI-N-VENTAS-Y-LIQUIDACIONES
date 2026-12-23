@@ -15,6 +15,7 @@ import {
   IconoTiendas,
   IconoUsuario,
 } from '../componentes/iconos'
+import { cambiarApariencia, useApariencia, type Apariencia } from '../lib/tema'
 import { SECCIONES_CONFIGURACION } from '../rutas/secciones'
 
 const ICONOS: Record<string, typeof IconoCaja> = {
@@ -62,12 +63,14 @@ export function Configuracion() {
         </ul>
       </Tarjeta>
 
+      <PanelApariencia />
+
       <Tarjeta className="p-5 sm:p-6">
         <h2 className="mb-4 text-lg font-semibold text-marino-900">Mi cuenta</h2>
         <div className="mb-5 flex items-center gap-4">
           <span
             aria-hidden="true"
-            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-marino-900 text-lg font-semibold text-dorado-300"
+            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-marca text-lg font-semibold text-dorado-300"
           >
             {usuario?.nombre?.trim().charAt(0).toUpperCase()}
           </span>
@@ -85,7 +88,7 @@ export function Configuracion() {
             setCerrando(true)
             await cerrarSesion()
           }}
-          className="flex w-full items-center justify-center gap-2 min-h-14 rounded-2xl border-2 border-red-200 bg-white px-5 py-3 text-[17px] font-semibold text-red-700 transition-colors duration-200 hover:border-red-300 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 min-h-14 rounded-2xl border-2 border-red-200 bg-superficie px-5 py-3 text-[17px] font-semibold text-red-700 transition-colors duration-200 hover:border-red-300 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <IconoSalir className="size-6" />
           Cerrar sesión
@@ -93,5 +96,39 @@ export function Configuracion() {
         <p className="mt-3 text-center text-xs text-slate-500">Al cerrar sesión se borran del celular los datos guardados por la app.</p>
       </Tarjeta>
     </section>
+  )
+}
+
+const APARIENCIAS: { valor: Apariencia; texto: string }[] = [
+  { valor: 'claro', texto: 'Claro' },
+  { valor: 'oscuro', texto: 'Oscuro' },
+  { valor: 'celular', texto: 'Como el celular' },
+]
+
+/** Modo claro u oscuro. Se guarda en este celular, para cualquier usuario que lo use. */
+function PanelApariencia() {
+  const actual = useApariencia()
+  return (
+    <Tarjeta className="p-5 sm:p-6">
+      <h2 id="titulo-apariencia" className="mb-3 text-lg font-semibold text-marino-900">
+        Apariencia
+      </h2>
+      <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby="titulo-apariencia">
+        {APARIENCIAS.map(({ valor, texto }) => (
+          <button
+            key={valor}
+            type="button"
+            aria-pressed={actual === valor}
+            onClick={() => cambiarApariencia(valor)}
+            className={`min-h-14 rounded-2xl border-2 px-2 py-2 text-base leading-tight font-semibold transition-colors duration-200 ${
+              actual === valor ? 'border-marino-900 bg-marino-50 text-marino-900' : 'border-slate-300 bg-superficie text-slate-700'
+            }`}
+          >
+            {texto}
+          </button>
+        ))}
+      </div>
+      <p className="mt-3 text-sm text-slate-500">El modo oscuro cansa menos la vista de noche. Se guarda solo en este celular.</p>
+    </Tarjeta>
   )
 }

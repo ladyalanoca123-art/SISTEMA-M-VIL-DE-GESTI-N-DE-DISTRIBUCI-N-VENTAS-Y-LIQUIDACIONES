@@ -13,6 +13,7 @@ import { useGuardar } from '../../datos/useGuardar'
 import type { VentaConLineas } from '../../datos/ventas'
 import type { ResumenPago } from '../../lib/pdfPago'
 import { formatoFecha, formatoImporte, leerImporte, numeroDocumento } from '../../lib/formato'
+import { colorMonto } from '../../lib/montos'
 import { InsigniaPago } from './comunes'
 
 const TEXTO_ESTADO = { pendiente: 'Pendiente', pago_parcial: 'Pago parcial', pagado: 'Pagado' } as const
@@ -41,10 +42,10 @@ export function PanelPagos({ venta }: { venta: VentaConLineas }) {
         <dt className="text-slate-500">Importe de la venta</dt>
         <dd className="text-right">{formatoImporte(venta.total, moneda)}</dd>
         <dt className="text-slate-500">Pagado</dt>
-        <dd className="text-right text-marino-800">{formatoImporte(estado.pagado, moneda)}</dd>
+        <dd className={`text-right ${colorMonto('cobrado', estado.pagado)}`}>{formatoImporte(estado.pagado, moneda)}</dd>
         <dt className="font-semibold">Saldo pendiente</dt>
         <dd
-          className={`text-right text-lg font-bold ${estado.saldo > 0 ? 'text-amber-700' : 'text-marino-800'}`}
+          className={`text-right text-lg font-bold ${colorMonto('pendiente', estado.saldo) || 'text-emerald-700'}`}
           aria-label="Saldo pendiente"
         >
           {formatoImporte(estado.saldo, moneda)}
@@ -110,7 +111,7 @@ function FilaPago({ p, moneda, medio, admin }: { p: PagoDeVenta; moneda: string;
           </span>
           {anulado && <span className="block text-slate-500">Anulado: {p.motivo_anulacion}</span>}
         </span>
-        <span className={`font-semibold ${anulado ? 'text-slate-400 line-through' : ''}`}>{formatoImporte(p.monto, moneda)}</span>
+        <span className={`font-semibold ${anulado ? 'text-slate-400 line-through' : colorMonto('cobrado', p.monto)}`}>{formatoImporte(p.monto, moneda)}</span>
       </div>
       {admin && !anulado && !p.es_contado && !anulando && (
         <button type="button" className={`${claseAccionPeligro} mt-2`} onClick={() => setAnulando(true)}>
@@ -238,7 +239,7 @@ function FormularioPago({
       <Entrada etiqueta="Referencia (opcional)" value={referencia} onChange={(e) => setReferencia(e.target.value)} />
       {saldoNuevo !== null && (
         <p className="text-sm text-slate-700">
-          Después de este pago el saldo quedará en <strong>{formatoImporte(saldoNuevo, moneda)}</strong>.
+          Después de este pago el saldo quedará en <strong className={colorMonto('pendiente', saldoNuevo)}>{formatoImporte(saldoNuevo, moneda)}</strong>.
         </p>
       )}
       <div className="flex gap-2">
@@ -261,7 +262,7 @@ function ResumenDelPago({ r, moneda, alCerrar }: { r: ResumenPago; moneda: strin
   return (
     <section className="mt-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 p-4 text-sm" aria-label="Resumen del pago">
       <p className="mb-3 flex items-center gap-2.5 text-lg font-semibold text-emerald-800">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-exito text-white">
           <IconoVisto className="size-6" strokeWidth={3} />
         </span>
         Pago registrado exitosamente
@@ -272,11 +273,11 @@ function ResumenDelPago({ r, moneda, alCerrar }: { r: ResumenPago; moneda: strin
         <dt>Pagado anteriormente</dt>
         <dd className="text-right">{formatoImporte(r.pagadoAntes, moneda)}</dd>
         <dt className="font-semibold">Este pago</dt>
-        <dd className="text-right font-semibold">{formatoImporte(r.pagoActual, moneda)}</dd>
+        <dd className={`text-right font-semibold ${colorMonto('cobrado', r.pagoActual)}`}>{formatoImporte(r.pagoActual, moneda)}</dd>
         <dt>Total pagado</dt>
         <dd className="text-right">{formatoImporte(r.totalPagado, moneda)}</dd>
         <dt className="font-semibold">Saldo pendiente</dt>
-        <dd className="text-right font-semibold">{formatoImporte(r.saldo, moneda)}</dd>
+        <dd className={`text-right font-semibold ${colorMonto('pendiente', r.saldo)}`}>{formatoImporte(r.saldo, moneda)}</dd>
         <dt>Estado</dt>
         <dd className="text-right">{r.estado}</dd>
       </dl>
@@ -325,7 +326,7 @@ export function ListaCobros() {
       {(data ?? []).length === 0 ? (
         <ListaVacia>Todavía no hay cobros.</ListaVacia>
       ) : (
-        <ul className="divide-y divide-slate-200 rounded-xl bg-white" aria-label="Lista de cobros">
+        <ul className="divide-y divide-slate-200 rounded-xl bg-superficie" aria-label="Lista de cobros">
           {(data ?? []).map((c) => {
             const venta = c.aplicacion_cobro[0]?.venta_id
             const contenido = (
@@ -337,7 +338,7 @@ export function ListaCobros() {
                   </span>
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-1">
-                  <span className={`font-semibold ${c.estado === 'anulado' ? 'text-slate-400 line-through' : 'text-marino-800'}`}>
+                  <span className={`font-semibold ${c.estado === 'anulado' ? 'text-slate-400 line-through' : colorMonto('cobrado', c.monto)}`}>
                     {formatoImporte(c.monto, moneda)}
                   </span>
                   <span className="text-xs text-slate-500">
@@ -381,7 +382,7 @@ export function DeudaDeTienda({ tiendaId }: { tiendaId: string }) {
     <Tarjeta titulo="Deuda y pagos">
       <EstadoConsulta cargando={ventas.isLoading} error={ventas.error}>
         <p className="text-sm text-slate-500">Saldo pendiente de esta tienda</p>
-        <p className={`text-2xl font-bold ${deuda > 0 ? 'text-amber-700' : 'text-slate-900'}`} aria-label="Deuda de la tienda">
+        <p className={`text-2xl font-bold ${colorMonto('pendiente', deuda) || 'text-slate-900'}`} aria-label="Deuda de la tienda">
           {formatoImporte(deuda, moneda)}
         </p>
         {conSaldo.length > 0 && (
@@ -396,7 +397,7 @@ export function DeudaDeTienda({ tiendaId }: { tiendaId: string }) {
                     </span>
                   </span>
                   <span className="flex flex-col items-end gap-1">
-                    <span className="font-semibold">{formatoImporte(v.ventas_estado_pago?.saldo ?? 0, moneda)}</span>
+                    <span className={`font-semibold ${colorMonto('pendiente', v.ventas_estado_pago?.saldo)}`}>{formatoImporte(v.ventas_estado_pago?.saldo ?? 0, moneda)}</span>
                     <InsigniaPago estado={v.ventas_estado_pago?.estado_pago} />
                   </span>
                 </Link>
@@ -419,7 +420,7 @@ export function DeudaDeTienda({ tiendaId }: { tiendaId: string }) {
                     {formatoFecha(c.fecha)} · {c.medios_pago?.nombre} · {c.venta_contado_id ? 'Contado' : 'Pago de crédito'}
                   </span>
                 </span>
-                <span className="font-semibold text-marino-800">{formatoImporte(c.monto, moneda)}</span>
+                <span className={`font-semibold ${colorMonto('cobrado', c.monto)}`}>{formatoImporte(c.monto, moneda)}</span>
               </li>
             ))}
           </ul>
