@@ -145,6 +145,44 @@ test('reporte por tienda con fila de totales', async ({ page }) => {
   await expect(tabla.locator('tfoot')).toContainText('Bs 220,00') // deuda 150 + 70
 })
 
+test('reporte por tienda: elegir tiendas cambia la tabla, el total y el archivo', async ({ page }) => {
+  await simular(page)
+  const tienda = (id: string, nombre: string, zona: string) => ({ id, nombre, zona, responsable: null, activo: true })
+  await page.route('**/rest/v1/tiendas**', (r) =>
+    r.fulfill({ json: [tienda('t3', 'Tienda Este', 'Mercado'), tienda('t1', 'Tienda Norte', 'Centro'), tienda('t2', 'Tienda Sur', 'Centro')] }),
+  )
+  await ingresar(page, ADMIN)
+  await expect(page.getByRole('heading', { name: 'Hola, Ana' })).toBeVisible()
+  await page.goto('/reportes/tiendas')
+  const tabla = page.getByRole('table', { name: 'Reporte por tienda' })
+  const pie = tabla.locator('tfoot')
+  await expect(page.getByText('Todas las tiendas')).toBeVisible()
+  await expect(pie).toContainText('Bs 500,00') // entregado 300 + 200
+
+  await page.getByRole('button', { name: 'Elegir tiendas' }).click()
+  await page.getByLabel('Tienda Sur').check()
+  await expect(tabla).not.toContainText('Tienda Norte')
+  await expect(pie).toContainText('Bs 200,00')
+  await expect(pie).toContainText('Bs 70,00')
+
+  await page.getByLabel('Buscar por nombre, responsable o zona').fill('mercado')
+  await page.getByLabel('Tienda Este').check()
+  await page.getByRole('button', { name: 'Listo' }).click()
+  await expect(page.getByText('2 tiendas elegidas', { exact: true })).toBeVisible()
+  await expect(page.getByText('Elegidas sin datos en este período: Tienda Este.')).toBeVisible()
+
+  // La selección se mantiene al cambiar el período.
+  await page.getByRole('button', { name: 'Mes anterior' }).click()
+  await expect(tabla).toContainText('Tienda Sur')
+  await expect(tabla).not.toContainText('Tienda Norte')
+
+  const [excel] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exportar Excel' }).click()])
+  expect(excel.suggestedFilename()).toMatch(/2-tiendas-elegidas\.xlsx$/)
+
+  await page.getByRole('button', { name: 'Quitar selección y ver todas' }).click()
+  await expect(pie).toContainText('Bs 500,00')
+})
+
 test('un operador sin permisos no ve deudas ni ganancias', async ({ page }) => {
   await simular(page)
   await ingresar(page, OPERADOR)

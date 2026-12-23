@@ -34,6 +34,27 @@ export function totales(r: Reporte): Record<string, number> | null {
   return t
 }
 
+/**
+ * Deja solo las filas de las tiendas elegidas; el total, el PDF y el Excel salen de esas filas.
+ * Sin ninguna elegida, el reporte queda igual (todas las tiendas).
+ */
+export function soloTiendas(r: Reporte, elegidas: string[], tiendas: { id: string; nombre: string }[]): Reporte {
+  if (elegidas.length === 0) return r
+  const filas = r.filas.filter((f) => elegidas.includes(f.tienda_id as string))
+  const conFila = new Set(filas.map((f) => f.tienda_id))
+  const sinDatos = tiendas.filter((t) => elegidas.includes(t.id) && !conFila.has(t.id)).map((t) => t.nombre)
+  return {
+    ...r,
+    subtitulo: `${r.subtitulo} · ${elegidas.length === 1 ? '1 tienda elegida' : `${elegidas.length} tiendas elegidas`}`,
+    filas,
+    notas: [
+      ...(r.notas ?? []),
+      'El total suma solo las tiendas elegidas.',
+      ...(sinDatos.length > 0 ? [`Elegidas sin datos en este período: ${sinDatos.join(', ')}.`] : []),
+    ],
+  }
+}
+
 /** Nombre de archivo sin acentos ni espacios. */
 export function nombreArchivo(r: Reporte, extension: string): string {
   const base = `${r.titulo} ${r.subtitulo}`

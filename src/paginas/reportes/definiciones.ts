@@ -23,6 +23,8 @@ export interface DefinicionReporte {
   permiso: Permiso
   /** false: el reporte es una foto de hoy y no usa el filtro de fechas. */
   usaPeriodo: boolean
+  /** true: se pueden elegir tiendas (cada fila lleva su tienda_id). */
+  eligeTiendas?: boolean
   cargar: (desde: string, hasta: string, subtitulo: string) => Promise<Reporte>
 }
 
@@ -110,9 +112,10 @@ export const REPORTES: DefinicionReporte[] = [
   {
     tipo: 'tiendas',
     titulo: 'Por tienda',
-    descripcion: 'Lo entregado, vendido, devuelto, cobrado y la deuda de cada tienda.',
+    descripcion: 'Lo entregado, vendido, devuelto, cobrado y la deuda de cada tienda. Puedes elegir cuáles sumar.',
     permiso: 'todos',
     usaPeriodo: true,
+    eligeTiendas: true,
     cargar: async (desde, hasta, subtitulo) => {
       const filas = await reportePorTienda(desde, hasta)
       const conPagos = filas.some((f) => f.cobrado !== null)

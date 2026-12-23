@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { limites } from '../paginas/reportes/periodo'
 import { reporteEnExcel, reporteEnPdf } from './exportar'
-import { nombreArchivo, totales, type Reporte } from './reporte'
+import { nombreArchivo, soloTiendas, totales, type Reporte } from './reporte'
 
 const reporte: Reporte = {
   titulo: 'Reporte por tienda',
@@ -23,6 +23,21 @@ const negocio = { nombre: 'Mi negocio', identificacion_fiscal: '', telefono: '',
 describe('reportes', () => {
   it('suma las columnas sin errores de redondeo e ignora los vacíos', () => {
     expect(totales(reporte)).toEqual({ vendido: 0.3, cantidad: 3.375, deuda: 10 })
+  })
+
+  it('deja solo las tiendas elegidas y recalcula el total', () => {
+    const tiendas = [
+      { id: 'a', nombre: 'Doña Rosa' },
+      { id: 'b', nombre: 'Norte' },
+      { id: 'c', nombre: 'Sur' },
+    ]
+    const r = { ...reporte, filas: reporte.filas.map((f, i) => ({ ...f, tienda_id: tiendas[i].id })) }
+    expect(soloTiendas(r, [], tiendas)).toBe(r)
+    const elegido = soloTiendas(r, ['b', 'c'], tiendas)
+    expect(elegido.filas.map((f) => f.tienda)).toEqual(['Norte'])
+    expect(totales(elegido)).toEqual({ vendido: 0.2, cantidad: 2.25, deuda: 10 })
+    expect(elegido.subtitulo).toBe('1 dic 2026 al 15 dic 2026 · 2 tiendas elegidas')
+    expect(elegido.notas).toContain('Elegidas sin datos en este período: Sur.')
   })
 
   it('arma un nombre de archivo sin acentos ni espacios', () => {
