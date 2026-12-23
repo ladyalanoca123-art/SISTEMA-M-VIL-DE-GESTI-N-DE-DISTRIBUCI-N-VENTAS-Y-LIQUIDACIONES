@@ -5,11 +5,12 @@ import { Encabezado } from '../../componentes/Encabezado'
 import { Mensaje } from '../../componentes/formulario'
 import { Boton, EstadoConsulta, ListaVacia, Tarjeta, Volver } from '../../componentes/ui'
 import { leerDatosNegocio } from '../../datos/catalogos'
-import { useMoneda } from '../../datos/consultas'
+import { useMoneda, useTiendas } from '../../datos/consultas'
 import { textoCelda } from '../../lib/exportar'
-import { totales, type Reporte } from '../../lib/reporte'
+import { soloTiendas, totales, type Reporte } from '../../lib/reporte'
 import { REPORTES } from './definiciones'
 import { FiltroPeriodo } from './FiltroPeriodo'
+import { FiltroTiendas } from './FiltroTiendas'
 import { aTexto, limites, type Periodo } from './periodo'
 import { usePermisoReporte } from './permisos'
 
@@ -21,6 +22,7 @@ export function PaginaReporte() {
     const hoy = aTexto(new Date())
     return { tipo: 'mes', desde: hoy, hasta: hoy }
   })
+  const [elegidas, setElegidas] = useState<string[]>([])
   const rango = def?.usaPeriodo ? limites(periodo) : { desde: '', hasta: '', texto: '' }
   const consulta = useQuery({
     queryKey: ['reportes', tipo, rango?.desde, rango?.hasta],
@@ -36,11 +38,18 @@ export function PaginaReporte() {
       <Volver to="/reportes" texto="Reportes" />
       <Encabezado titulo={def.titulo}>{def.descripcion}</Encabezado>
       {def.usaPeriodo && <FiltroPeriodo periodo={periodo} valido={Boolean(rango)} alCambiar={setPeriodo} />}
+      {def.eligeTiendas && <FiltroTiendas elegidas={elegidas} alCambiar={setElegidas} />}
       <EstadoConsulta cargando={consulta.isLoading} error={consulta.error}>
-        {consulta.data && <TablaReporte r={consulta.data} />}
+        {consulta.data &&
+          (def.eligeTiendas ? <TablaPorTiendas r={consulta.data} elegidas={elegidas} /> : <TablaReporte r={consulta.data} />)}
       </EstadoConsulta>
     </section>
   )
+}
+
+function TablaPorTiendas({ r, elegidas }: { r: Reporte; elegidas: string[] }) {
+  const { data } = useTiendas()
+  return <TablaReporte r={soloTiendas(r, elegidas, data ?? [])} />
 }
 
 function TablaReporte({ r }: { r: Reporte }) {

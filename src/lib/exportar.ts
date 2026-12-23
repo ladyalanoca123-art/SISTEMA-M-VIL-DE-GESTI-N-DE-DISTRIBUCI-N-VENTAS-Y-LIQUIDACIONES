@@ -83,7 +83,14 @@ export async function reporteEnPdf(r: Reporte, negocio: DatosNegocio): Promise<F
   }
   for (const n of r.notas ?? []) {
     doc.setFont('helvetica', 'normal').setFontSize(7)
-    for (const l of doc.splitTextToSize(n, util) as string[]) doc.text(l, m, (y += 4.5))
+    for (const l of doc.splitTextToSize(n, util) as string[]) {
+      y += 4.5
+      if (y > alto - 10) {
+        doc.addPage()
+        y = 14
+      }
+      doc.text(l, m, y)
+    }
   }
   return new File([doc.output('blob')], nombreArchivo(r, 'pdf'), { type: 'application/pdf' })
 }
